@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ensurePlannedMeals, ensureRoutines } from "@/lib/data/routines";
-import { BookOpen, ChevronRight, ScanBarcode } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getDiary, getGoalOn, getLoggedDates, getProfile } from "@/lib/data";
 import { getQuickPicks, getWater } from "@/lib/data/tracking";
@@ -12,7 +12,7 @@ import { PLAN_AHEAD_DAYS, addDays, formatDate, isIsoDate, startOfWeek } from "@/
 import { sumItems } from "@/lib/nutrition/calc";
 import { rankForMeal } from "@/lib/nutrition/quick-picks";
 import { mealName, mealSlotsOf, visibleMeals } from "@/lib/nutrition/meal-slots";
-import { Card, Page, PageHeader, buttonClass } from "@/components/ui";
+import { Card, Page, PageHeader } from "@/components/ui";
 import { DaySummary } from "@/components/day-summary";
 import { NutrientDetails } from "./nutrient-details";
 import { WaterCard } from "./water-card";
@@ -56,16 +56,7 @@ export default async function NutritionPage({ searchParams }: PageProps<"/nutrit
 
   return (
     <Page>
-      <PageHeader
-        title={t.nutrition.title}
-        subtitle={label}
-        action={
-          <Link href={`/nutrition/add?date=${date}&tab=scan`} className={buttonClass("secondary", "sm")} aria-label={t.dashboard.scan}>
-            <ScanBarcode className="size-4" />
-            {t.dashboard.scan}
-          </Link>
-        }
-      />
+      <PageHeader title={t.nutrition.title} subtitle={label} />
       <WeekStrip date={date} today={today} lastDay={lastDay} logged={logged} locale={locale} t={t} />
 
       <div className="space-y-4">
