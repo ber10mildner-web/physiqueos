@@ -10,6 +10,7 @@ import { CARDIO_ACTIVITIES } from "@/lib/data/types";
 import type { CardioWithEstimate } from "@/lib/cardio";
 import { fmt } from "@/lib/i18n";
 import { cx } from "@/components/ui";
+import { CollapsibleList } from "@/components/collapsible-list";
 import { CardioDetails } from "./cardio-details";
 import { Button, EmptyState, Field, Input, Notice, Select } from "@/components/ui";
 import { addCardioAction, deleteCardioAction } from "./actions";
@@ -100,12 +101,16 @@ export function CardioList({
   const [open, setOpen] = useState<string | null>(null);
   if (!sessions.length) return <EmptyState>{t.training.noCardio}</EmptyState>;
   return (
-    <ul className="divide-y divide-line">
-      {sessions.map((c) => {
+    <CollapsibleList
+      items={sessions}
+      initial={3}
+      keyOf={(c) => c.id}
+      itemClassName="py-3"
+      render={(c) => {
         const machineEmpty = !hasMachineData(c);
         const showEstimate = c.estimate && c.estimate.sources.length > 1;
         return (
-          <li key={c.id} className="py-3">
+          <>
             <div className="flex items-center gap-3">
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
                 <div className="flex items-center gap-1.5 font-medium">
@@ -159,9 +164,9 @@ export function CardioList({
             {open === c.id && (
               <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} onClose={() => setOpen(null)} />
             )}
-          </li>
+          </>
         );
-      })}
-    </ul>
+      }}
+    />
   );
 }
