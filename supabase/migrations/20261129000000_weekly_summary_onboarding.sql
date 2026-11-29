@@ -1,5 +1,5 @@
--- Sigma: weekly summary (switch in the settings, push on Sundays) and the
--- first-start guide that connects Claude.
+-- Sigma: weekly summary (switch in the settings, push on Sundays), the
+-- first-start guide that connects Claude, and machine-specific cardio values.
 -- Run once in the Supabase SQL Editor after the earlier migrations.
 
 -- Off by default: nobody gets a notification they did not ask for.
@@ -32,3 +32,11 @@ create policy "push_subscriptions: own rows" on public.push_subscriptions for al
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
 grant all on public.push_subscriptions to service_role;
 revoke all on public.push_subscriptions from anon;
+
+-- Cardio values typed in from the machine display, depending on the machine
+-- (bike/cross trainer: resistance and watts; rower: metres and watts).
+-- Treadmill speed and incline use the existing speed_kmh / incline_pct columns.
+alter table public.cardio_sessions
+  add column if not exists machine_resistance numeric(4, 1) check (machine_resistance >= 0 and machine_resistance <= 40),
+  add column if not exists machine_watts integer check (machine_watts between 0 and 2000),
+  add column if not exists machine_meters integer check (machine_meters between 0 and 100000);

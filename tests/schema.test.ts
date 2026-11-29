@@ -356,4 +356,11 @@ describe("schema", () => {
     const c = await db.query<{ onboarded_at: string | null }>(`select onboarded_at from public.profiles where id = '${C}'`);
     expect(c.rows).toEqual([{ onboarded_at: null }]);
   });
+
+  it("stores machine values per cardio machine with plausible limits", async () => {
+    await as(A, () => db.exec(`insert into public.cardio_sessions (user_id, session_date, activity, duration_min, machine_watts, machine_meters, machine_resistance) values ('${A}', '2026-11-29', 'row', 20, 200, 5000, 8)`));
+    const r = await as(A, () => db.query<{ machine_watts: number }>("select machine_watts from public.cardio_sessions where activity = 'row'"));
+    expect(r.rows).toEqual([{ machine_watts: 200 }]);
+    await expect(as(A, () => db.exec(`insert into public.cardio_sessions (user_id, session_date, activity, duration_min, machine_watts) values ('${A}', '2026-11-29', 'bike', 20, 5000)`))).rejects.toThrow(/check constraint/);
+  });
 });

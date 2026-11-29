@@ -25,6 +25,7 @@ import { getHealthRange, upsertHealth } from "@/lib/data/health";
 import { getMedicationLogs, getSkinRange, listMedications, logMedicationByName, upsertSkin } from "@/lib/data/wellbeing";
 import { addToDayNote, getDayNote } from "@/lib/data/day-notes";
 import { withKcalEstimates } from "@/lib/cardio";
+import { hasMachineData } from "@/lib/training/cardio-kcal";
 import { PHOTO_BUCKET } from "@/lib/data";
 import { CARDIO_ACTIVITIES, DAY_TAGS, SKIN_AREAS } from "@/lib/data/types";
 import { periodSummary } from "@/lib/summary";
@@ -67,7 +68,7 @@ Coach: get_overview -> coach has the goal weight, the weight trend as a line thr
 
 Nutrition goals can differ by weekday (e.g. more calories on cardio days): get_day and get_period_summary report the target that applies to each day.
 
-Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, kcal), and save them with set_cardio_machine_data. Sigma then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
+Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, speed, incline, resistance, watts, metres, kcal), and save them with set_cardio_machine_data. Sigma then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
 
 Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes. Suggest ones that fit the user's goals or nutrient gaps; add_recipe_idea copies one into their recipes (ask first), then log_recipe. Say that bioavailability notes are rough rules of thumb.
 
@@ -387,7 +388,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     const sessions = (await listCardio({}, ctx)).filter((c) => c.machine_photo_path);
     return json(
       sessions
-        .map((c) => ({ cardio_id: c.id, date: c.session_date, activity: c.activity, duration_min: c.duration_min, read: [c.machine_minutes, c.machine_level, c.machine_floors, c.machine_steps, c.machine_kcal].some((v) => v !== null) }))
+        .map((c) => ({ cardio_id: c.id, date: c.session_date, activity: c.activity, duration_min: c.duration_min, read: hasMachineData(c) }))
         .filter((c) => !only_unread || !c.read),
     );
   });
@@ -506,7 +507,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "set_cardio_machine_data",
-    "Save values read from a machine display photo (only values visible on the display). Omitted fields stay unchanged.",
+    "Save values from a machine display (read from a photo or told by the user; only values actually shown). Stair climber: level, floors, steps. Treadmill: speed_kmh, incline_pct. Bike/cross trainer: resistance, watts. Rower: meters, watts. Any machine: minutes, kcal. Omitted fields stay unchanged.",
     z.object({
       cardio_id: z.string().uuid(),
       minutes: z.number().positive().max(1440).optional(),
@@ -514,9 +515,25 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
       floors: z.number().int().min(0).max(5000).optional(),
       steps: z.number().int().min(0).max(100000).optional(),
       kcal: z.number().int().min(0).max(10000).optional(),
+      speed_kmh: z.number().positive().max(40).optional(),
+      incline_pct: z.number().min(0).max(40).optional(),
+      resistance: z.number().min(0).max(40).optional(),
+      watts: z.number().int().min(0).max(2000).optional(),
+      meters: z.number().int().min(0).max(100000).optional(),
     }),
-    async (a: { cardio_id: string; minutes?: number; level?: number; floors?: number; steps?: number; kcal?: number }) => {
-      const values = { machine_minutes: a.minutes, machine_level: a.level, machine_floors: a.floors, machine_steps: a.steps, machine_kcal: a.kcal };
+    async (a: { cardio_id: string; minutes?: number; level?: number; floors?: number; steps?: number; kcal?: number; speed_kmh?: number; incline_pct?: number; resistance?: number; watts?: number; meters?: number }) => {
+      const values = {
+        machine_minutes: a.minutes,
+        machine_level: a.level,
+        machine_floors: a.floors,
+        machine_steps: a.steps,
+        machine_kcal: a.kcal,
+        speed_kmh: a.speed_kmh,
+        incline_pct: a.incline_pct,
+        machine_resistance: a.resistance,
+        machine_watts: a.watts,
+        machine_meters: a.meters,
+      };
       const res = await setCardioMachine(a.cardio_id, Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)), ctx);
       if (!res.ok) return fail(res.error);
       const c = await getCardio(a.cardio_id, ctx);

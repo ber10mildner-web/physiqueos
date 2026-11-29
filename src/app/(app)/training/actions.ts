@@ -25,6 +25,7 @@ import {
   logCardioTemplate,
   startWorkout,
   updateSet,
+  type MachineData,
 } from "@/lib/data/training";
 import { exerciseHint, type ExerciseHint } from "@/lib/training/hints";
 import type { Exercise, TrainingRating } from "@/lib/data/types";
@@ -188,7 +189,7 @@ export async function rateTrainingAction(kind: "workout" | "cardio", id: string,
 
 export async function saveMachineAction(
   id: string,
-  input: { machine_minutes: number | null; machine_level: number | null; machine_floors: number | null; machine_steps: number | null; machine_kcal: number | null },
+  input: Partial<MachineData>,
 ): Promise<R> {
   const res = await setCardioMachine(id, input, await requireUser());
   if (res.ok) done();

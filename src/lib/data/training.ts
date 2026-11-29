@@ -269,7 +269,7 @@ export async function getSetsForExercises(exerciseIds: string[], ctx?: Ctx): Pro
 }
 
 const CARDIO_COLUMNS =
-  "id, session_date, activity, duration_min, distance_km, avg_hr, kcal, notes, source, feeling, energy, effort, rating_note, machine_minutes, machine_level, machine_floors, machine_steps, machine_kcal, machine_photo_path, incline_pct, speed_kmh, template_id";
+  "id, session_date, activity, duration_min, distance_km, avg_hr, kcal, notes, source, feeling, energy, effort, rating_note, machine_minutes, machine_level, machine_floors, machine_steps, machine_kcal, machine_resistance, machine_watts, machine_meters, machine_photo_path, incline_pct, speed_kmh, template_id";
 
 function mapCardio(r: Record<string, unknown>): CardioSession {
   return {
@@ -278,6 +278,7 @@ function mapCardio(r: Record<string, unknown>): CardioSession {
     distance_km: num(r.distance_km),
     machine_minutes: num(r.machine_minutes),
     machine_level: num(r.machine_level),
+    machine_resistance: num(r.machine_resistance),
     incline_pct: num(r.incline_pct),
     speed_kmh: num(r.speed_kmh),
   };
@@ -327,6 +328,12 @@ export const machineSchema = z.object({
   machine_floors: z.number().int().min(0).max(5000).nullable(),
   machine_steps: z.number().int().min(0).max(100000).nullable(),
   machine_kcal: z.number().int().min(0).max(10000).nullable(),
+  machine_resistance: z.number().min(0).max(40).nullable(),
+  machine_watts: z.number().int().min(0).max(2000).nullable(),
+  machine_meters: z.number().int().min(0).max(100000).nullable(),
+  /** Treadmill settings, stored in the session's own speed/incline columns. */
+  speed_kmh: z.number().positive().max(40).nullable(),
+  incline_pct: z.number().min(0).max(40).nullable(),
 });
 export type MachineData = z.infer<typeof machineSchema>;
 

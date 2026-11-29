@@ -12,10 +12,11 @@ import type { KcalSource } from "@/lib/training/cardio-kcal";
 import { Button, Field, Input, Notice, buttonClass, cx } from "@/components/ui";
 import { RatingFields, emptyRating, isRated } from "@/components/rating-form";
 import { resizeImage } from "../body/photos/resize";
+import { INTEGER_FIELDS, MACHINE_VALUE_FIELDS, fieldsFor, type MachineValueField } from "@/lib/training/machine-fields";
 import { rateTrainingAction, saveMachineAction, setMachinePhotoAction } from "./actions";
 
-const MACHINE_FIELDS = ["machine_minutes", "machine_level", "machine_floors", "machine_steps", "machine_kcal"] as const;
-type MachineField = (typeof MACHINE_FIELDS)[number];
+const MACHINE_FIELDS = MACHINE_VALUE_FIELDS;
+type MachineField = MachineValueField;
 
 const parse = (s: string) => {
   const v = s.trim().replace(",", ".");
@@ -26,15 +27,19 @@ const parse = (s: string) => {
 function toValues(m: Record<MachineField, string>): Record<MachineField, number | null> | null {
   const values = Object.fromEntries(MACHINE_FIELDS.map((k) => [k, parse(m[k])])) as Record<MachineField, number | null>;
   if (Object.values(values).some((v) => v !== null && !Number.isFinite(v))) return null;
-  for (const k of ["machine_floors", "machine_steps", "machine_kcal"] as const) if (values[k] !== null) values[k] = Math.round(values[k]!);
+  for (const k of INTEGER_FIELDS) if (values[k] !== null) values[k] = Math.round(values[k]!);
+  if (values.speed_kmh === 0) values.speed_kmh = null;
+  if (values.machine_minutes === 0) values.machine_minutes = null;
   return values;
 }
 
 export function SourceList({ sources, source }: { sources: KcalSource[]; source: string }) {
   const { t, locale } = useI18n();
   const label = (s: KcalSource) => {
-    if (s.kind === "work")
-      return fmt(t.machine.sourceWork, { basis: s.note === "steps" ? t.machine.basisSteps : s.note === "floors" ? t.machine.basisFloors : t.machine.basisLevel });
+    if (s.kind === "work") {
+      const basis = { steps: t.machine.basisSteps, floors: t.machine.basisFloors, level: t.machine.basisLevel, speed: t.machine.basisSpeed, watts: t.machine.basisWatts, meters: t.machine.basisMeters };
+      return fmt(t.machine.sourceWork, { basis: basis[s.note ?? "level"] });
+    }
     if (s.kind === "watch") return source === "garmin" ? t.machine.sourceWatch : t.machine.sourceEntered;
     if (s.kind === "heart_rate") return t.machine.sourceHeartRate;
     return t.machine.sourceMachine;
@@ -111,7 +116,13 @@ export function CardioDetails({
     machine_floors: t.machine.floors,
     machine_steps: t.machine.steps,
     machine_kcal: t.machine.kcal,
+    speed_kmh: t.machine.speed,
+    incline_pct: t.machine.incline,
+    machine_resistance: t.machine.resistance,
+    machine_watts: t.machine.watts,
+    machine_meters: t.machine.meters,
   };
+  const shown = fieldsFor(session.activity);
 
   return (
     <div className="mt-3 space-y-5 rounded-2xl bg-surface-2/50 p-3">
@@ -123,6 +134,22 @@ export function CardioDetails({
       <section>
         <h4 className="font-semibold">{t.machine.title}</h4>
         <p className="mb-3 text-xs text-muted">{t.machine.intro}</p>
+        <div className="mb-4 grid grid-cols-2 gap-3">
+          {shown.map((k) => (
+            <Field key={k} label={labels[k]} className={k === "machine_kcal" && shown.length % 2 === 1 ? "col-span-2" : undefined}>
+              <Input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                min={0}
+                value={machine[k]}
+                onChange={(e) => setMachine((m) => ({ ...m, [k]: e.target.value }))}
+                className="num"
+              />
+            </Field>
+          ))}
+        </div>
+        <p className="mb-2 text-xs text-muted">{t.machine.photoAlternative}</p>
         {photoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photoUrl} alt={t.machine.photo} className="mb-3 max-h-64 w-full rounded-xl object-contain" />
@@ -159,22 +186,7 @@ export function CardioDetails({
         )}
         <p className="mt-2 text-xs text-faint">{t.machine.viaClaude}</p>
 
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          {MACHINE_FIELDS.map((k) => (
-            <Field key={k} label={labels[k]}>
-              <Input
-                type="number"
-                inputMode="decimal"
-                step="any"
-                min={0}
-                value={machine[k]}
-                onChange={(e) => setMachine((m) => ({ ...m, [k]: e.target.value }))}
-                className="num"
-              />
-            </Field>
-          ))}
-        </div>
-        {session.activity === "stairs" && !hasWeight && <p className="mt-2 text-xs text-warn">{t.machine.needWeight}</p>}
+        {shown.length > 2 && !hasWeight && <p className="mt-2 text-xs text-warn">{t.machine.needWeight}</p>}
       </section>
 
       {session.estimate && (

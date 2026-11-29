@@ -213,6 +213,11 @@ export interface CardioSession {
   machine_floors: number | null;
   machine_steps: number | null;
   machine_kcal: number | null;
+  /** Bike / cross trainer resistance level. */
+  machine_resistance: number | null;
+  machine_watts: number | null;
+  /** Rower distance. */
+  machine_meters: number | null;
   machine_photo_path: string | null;
   incline_pct: number | null;
   speed_kmh: number | null;
