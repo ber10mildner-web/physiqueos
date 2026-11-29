@@ -152,3 +152,9 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [x] Einrichtung nach der Registrierung (/willkommen) mit „Claude verbinden“ als Hauptschritt und Beispiel-Prompts
 - [ ] Idee: Push-Erinnerung, wenn bis abends nichts eingetragen ist (gleicher Push-Weg, Schalter)
 
+
+## Umzug, Gesundheitsdaten, Freunde werben (2026-11-29, Leo)
+
+- [ ] **Import von anderen Apps (MyFitnessPal, Fit IA, Yazio, Cronometer …):** Gewichtsverlauf, Tagebuch und eigene Lebensmittel/Favoriten übernehmen, damit der Umstieg in ein paar Minuten geht. Weg: CSV-Export der jeweiligen App hochladen (MyFitnessPal und Cronometer bieten ihn an), wo es keinen Export gibt, Screenshots über die eigene KI (Claude-Konnektor) einlesen. Passt zur Idee „Umzug in 2 Minuten“.
+- [ ] **Apple Health und Google Health Connect verbinden, nicht nur Garmin:** Schritte, Schlaf, Gewicht, Training und Herzfrequenz von jeder Uhr/Waage (Apple Watch, Fitbit, Polar, Samsung …) über eine Schnittstelle. Wichtig: Eine Web-App (PWA) kommt an Apple Health nicht ran, dafür braucht es eine native App-Hülle (z. B. Capacitor) im App Store; Health Connect auf Android genauso. Zusammen mit dem echten Widget angehen (siehe „Andere Wearables“ oben).
+- [ ] **Freunde werben:** Jeder Nutzer bekommt einen eigenen Einladungslink; wer darüber Pro abschließt, bringt dem Werbenden (und evtl. auch dem Neuen) Gratis-Monate Pro. Braucht erst das Bezahlmodell; Missbrauch begrenzen (z. B. Gutschrift erst nach erster bezahlter Zahlung, Obergrenze pro Jahr).
