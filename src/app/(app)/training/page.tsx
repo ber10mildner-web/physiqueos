@@ -11,6 +11,7 @@ import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/
 import { ensureRoutines } from "@/lib/data/routines";
 import { volume, workoutMinutes } from "@/lib/training/calc";
 import { Card, EmptyState, Page, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
+import { CollapsibleItems } from "@/components/collapsible-list";
 import { StartButton } from "./start-button";
 import { CardioForm, CardioList } from "./cardio";
 import { CardioRoutines } from "./cardio-routines";
@@ -121,24 +122,22 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
           {workouts.length === 0 ? (
             <EmptyState>{t.training.noHistory}</EmptyState>
           ) : (
-            <ul className="divide-y divide-line">
+            <CollapsibleItems initial={3} itemClassName="">
               {workouts.slice(0, 15).map((w) => (
-                <li key={w.id}>
-                  <Link href={`/training/workout/${w.id}`} className="flex items-center gap-3 py-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium">{w.name}</div>
-                      <div className="text-xs text-muted">
-                        {formatDate(w.workout_date, locale)} · {fmt(t.training.setsCount, { n: w.sets.filter((s) => !s.is_warmup).length })} ·{" "}
-                        {formatNumber(volume(w.sets), locale)} kg
-                        {workoutMinutes(w.started_at, w.finished_at) !== null && ` · ${workoutMinutes(w.started_at, w.finished_at)} min`}
-                        {w.finished_at ? "" : ` · ${t.training.active}`}
-                      </div>
+                <Link key={w.id} href={`/training/workout/${w.id}`} className="flex items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{w.name}</div>
+                    <div className="text-xs text-muted">
+                      {formatDate(w.workout_date, locale)} · {fmt(t.training.setsCount, { n: w.sets.filter((s) => !s.is_warmup).length })} ·{" "}
+                      {formatNumber(volume(w.sets), locale)} kg
+                      {workoutMinutes(w.started_at, w.finished_at) !== null && ` · ${workoutMinutes(w.started_at, w.finished_at)} min`}
+                      {w.finished_at ? "" : ` · ${t.training.active}`}
                     </div>
-                    <ChevronRight className="size-4 text-faint" />
+                  </div>
+                  <ChevronRight className="size-4 text-faint" />
                   </Link>
-                </li>
               ))}
-            </ul>
+            </CollapsibleItems>
           )}
         </Card>
 
