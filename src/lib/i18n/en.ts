@@ -872,6 +872,7 @@ const en: Dictionary = {
     balanceDays: "over {n} days",
     nutrition: "Nutrition",
     avgHint: "Average of the days with entries.",
+    showAllNutrients: "Show all nutrients",
     weighIns: "{n} weigh-ins",
     cardio: "{n}× cardio, {min} min",
     recovery: "Sleep & activity",
