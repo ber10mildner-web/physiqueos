@@ -875,6 +875,7 @@ const de = {
     balanceDays: "über {n} Tage",
     nutrition: "Ernährung",
     avgHint: "Durchschnitt der Tage mit Einträgen.",
+    showAllNutrients: "Alle Nährwerte anzeigen",
     weighIns: "{n}× gewogen",
     cardio: "{n}× Cardio, {min} min",
     recovery: "Schlaf & Alltag",

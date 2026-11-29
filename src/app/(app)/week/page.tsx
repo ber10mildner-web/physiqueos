@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { getToday } from "@/lib/auth";
@@ -81,9 +81,25 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
           <SectionTitle>{t.week.nutrition}</SectionTitle>
           <div className="space-y-3">
             <Bar label={t.nutrients.protein_g} value={w.avgProtein} goal={w.proteinGoal} unit="g" color="var(--protein)" locale={locale} />
-            <Bar label={t.nutrients.fiber_g} value={w.avgFiber} goal={w.fiberGoal} unit="g" color="var(--fiber)" locale={locale} />
-            {w.waterTracking && <Bar label={t.tracking.water} value={w.avgWater === null ? null : w.avgWater / 1000} goal={w.waterTarget / 1000} unit="l" color="var(--protein)" locale={locale} decimals={1} />}
           </div>
+          <details className="group mt-3">
+            <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
+              <span className="group-open:hidden">{t.week.showAllNutrients}</span>
+              <span className="hidden group-open:inline">{t.common.showLess}</span>
+              <ChevronDown className="size-4 transition group-open:rotate-180" />
+            </summary>
+            <div className="space-y-3">
+              <Bar label={t.nutrients.carbs_g} value={w.avgCarbs} goal={w.carbsGoal} unit="g" color="var(--carbs)" locale={locale} />
+              <Bar label={t.nutrients.fat_g} value={w.avgFat} goal={w.fatGoal} unit="g" color="var(--fat)" locale={locale} />
+              <Bar label={t.nutrients.fiber_g} value={w.avgFiber} goal={w.fiberGoal} unit="g" color="var(--fiber)" locale={locale} />
+              {w.waterTracking && <Bar label={t.tracking.water} value={w.avgWater === null ? null : w.avgWater / 1000} goal={w.waterTarget / 1000} unit="l" color="var(--protein)" locale={locale} decimals={1} />}
+              <div className="divide-y divide-line">
+                <Amount label={t.nutrients.sugar_g} value={w.avgSugar} locale={locale} />
+                <Amount label={t.nutrients.saturated_fat_g} value={w.avgSaturatedFat} locale={locale} />
+                <Amount label={t.nutrients.salt_g} value={w.avgSalt} locale={locale} decimals={1} />
+              </div>
+            </div>
+          </details>
           <p className="mt-2 text-[11px] text-faint">{t.week.avgHint}</p>
         </Card>
 
@@ -170,6 +186,19 @@ function Bar({ label, value, goal, unit, color, locale, decimals = 0 }: { label:
         </span>
       </div>
       <ProgressBar value={value ?? 0} max={goal ?? 0} color={color} />
+    </div>
+  );
+}
+
+/** An average without a goal (sugar, saturated fat, salt): just the number. */
+function Amount({ label, value, locale, decimals = 0 }: { label: string; value: number | null; locale: string; decimals?: number }) {
+  return (
+    <div className="flex items-baseline justify-between py-2 text-[13px]">
+      <span className="text-muted">Ø {label}</span>
+      <span className="num">
+        {value === null ? "–" : formatNumber(value, locale, decimals)}
+        <span className="text-faint"> g</span>
+      </span>
     </div>
   );
 }
