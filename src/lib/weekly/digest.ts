@@ -43,11 +43,6 @@ export function digestWeekStart(today: string): string {
   return today === addDays(monday, 6) ? monday : addDays(monday, -7);
 }
 
-/** Shown on the start page on Sunday and Monday (when the summary is switched on). */
-export function showDigestOn(isoWeekday: number): boolean {
-  return isoWeekday === 7 || isoWeekday === 1;
-}
-
 const withGoal = (value: string, goal: string | null, t: Dictionary) => (goal ? `${value} (${fmt(t.weekly.goal, { value: goal })})` : value);
 
 export function buildDigest(d: DigestInput, t: Dictionary, locale: string): Digest {

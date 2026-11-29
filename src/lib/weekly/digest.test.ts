@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import de from "@/lib/i18n/de";
 import en from "@/lib/i18n/en";
-import { buildDigest, digestWeekStart, showDigestOn, type DigestInput } from "./digest";
+import { buildDigest, digestWeekStart, type DigestInput } from "./digest";
 
 const week: DigestInput = {
   monday: "2026-11-23",
@@ -24,10 +24,6 @@ describe("weekly digest", () => {
     expect(digestWeekStart("2026-11-29")).toBe("2026-11-23"); // Sunday
     expect(digestWeekStart("2026-11-30")).toBe("2026-11-23"); // Monday after
     expect(digestWeekStart("2026-11-26")).toBe("2026-11-16"); // Thursday: last complete week
-  });
-
-  it("shows on the start page on Sunday and Monday only", () => {
-    expect([1, 2, 3, 4, 5, 6, 7].filter(showDigestOn)).toEqual([1, 7]);
   });
 
   it("summarises calories, protein, fibre, weight trend and training against the goals", () => {
