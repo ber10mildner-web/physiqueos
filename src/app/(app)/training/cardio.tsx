@@ -87,13 +87,11 @@ export function CardioList({
   sessions,
   userId,
   photoUrls,
-  aiEnabled,
   hasWeight,
 }: {
   sessions: CardioWithEstimate[];
   userId: string;
   photoUrls: Record<string, string>;
-  aiEnabled: boolean;
   hasWeight: boolean;
 }) {
   const { t, locale } = useI18n();
@@ -158,7 +156,7 @@ export function CardioList({
               </button>
             </div>
             {open === c.id && (
-              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} aiEnabled={aiEnabled} hasWeight={hasWeight} onClose={() => setOpen(null)} />
+              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} onClose={() => setOpen(null)} />
             )}
           </li>
         );

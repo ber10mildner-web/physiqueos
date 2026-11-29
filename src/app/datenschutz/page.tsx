@@ -73,14 +73,13 @@ export default function DatenschutzPage() {
         dem Hochladen auf deinem Gerät verkleinert; dabei fallen eingebettete Zusatzdaten wie der Aufnahmeort (GPS) weg.
       </p>
 
-      <H2>6. KI-Auswertung von Fotos</H2>
+      <H2>6. Push-Benachrichtigungen</H2>
       <p>
-        Wenn du ein Foto einer Mahlzeit, einer Nährwerttabelle oder eines Cardio-Displays auswerten lässt, senden wir das verkleinerte Foto und gegebenenfalls deinen
-        Hinweistext an <strong className="text-text">Anthropic PBC</strong> (USA). Die KI erkennt darauf Lebensmittel und Mengen bzw. Werte; die Nährwerte kommen danach
-        aus der Sigma-Datenbank. Fotos von Mahlzeiten und Nährwerttabellen speichern wir nicht. Anthropic verarbeitet die Daten als Auftragsverarbeiter nach seinen
-        kommerziellen Bedingungen, die einen Vertrag zur Auftragsverarbeitung mit Standardvertragsklauseln enthalten, und verwendet sie nicht zum Training seiner
-        Modelle. Diese Funktion ist freiwillig; Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Für jede Auswertung
-        speichern wir nur Datum, Funktion und Kosten, nicht das Foto.
+        Schaltest du die wöchentliche Zusammenfassung ein und erlaubst Benachrichtigungen, gibt dein Browser uns eine Push-Adresse mit zwei Schlüsseln. Diese speichern
+        wir, um dir sonntags deine Wochenzahlen zu schicken. Die Nachricht geht verschlüsselt über den Push-Dienst deines Browser- bzw. Geräteherstellers (z. B.
+        Apple, Google, Mozilla), der dabei deine Push-Adresse, aber nicht den Inhalt erfährt. Die Zusammenfassung rechnet Sigma selbst aus; es ist keine KI beteiligt.
+        Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Schaltest du die Zusammenfassung aus, löschen wir die
+        Push-Adressen.
       </p>
 
       <H2>7. Lebensmitteldatenbanken</H2>

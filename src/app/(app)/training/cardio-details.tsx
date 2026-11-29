@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Camera, ExternalLink, Image as ImageIcon, Repeat, ScanText } from "lucide-react";
+import { Camera, ExternalLink, Image as ImageIcon, Repeat } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
@@ -12,7 +12,7 @@ import type { KcalSource } from "@/lib/training/cardio-kcal";
 import { Button, Field, Input, Notice, buttonClass, cx } from "@/components/ui";
 import { RatingFields, emptyRating, isRated } from "@/components/rating-form";
 import { resizeImage } from "../body/photos/resize";
-import { rateTrainingAction, readMachinePhotoAction, saveMachineAction, setMachinePhotoAction } from "./actions";
+import { rateTrainingAction, saveMachineAction, setMachinePhotoAction } from "./actions";
 
 const MACHINE_FIELDS = ["machine_minutes", "machine_level", "machine_floors", "machine_steps", "machine_kcal"] as const;
 type MachineField = (typeof MACHINE_FIELDS)[number];
@@ -55,14 +55,12 @@ export function CardioDetails({
   session,
   userId,
   photoUrl,
-  aiEnabled,
   hasWeight,
   onClose,
 }: {
   session: CardioWithEstimate;
   userId: string;
   photoUrl: string | null;
-  aiEnabled: boolean;
   hasWeight: boolean;
   onClose: () => void;
 }) {
@@ -75,8 +73,8 @@ export function CardioDetails({
   const [machine, setMachine] = useState<Record<MachineField, string>>(
     () => Object.fromEntries(MACHINE_FIELDS.map((k) => [k, session[k] === null ? "" : String(session[k])])) as Record<MachineField, string>,
   );
-  const [status, setStatus] = useState<null | "saved" | "error" | "readDone" | "readUnsaved" | "readFailed">(null);
-  const [busy, setBusy] = useState<null | "upload" | "read">(null);
+  const [status, setStatus] = useState<null | "saved" | "error">(null);
+  const [busy, setBusy] = useState<null | "upload">(null);
 
   const upload = async (file: File) => {
     setBusy("upload");
@@ -88,32 +86,8 @@ export function CardioDetails({
       if (error) throw error;
       const res = await setMachinePhotoAction(session.id, path);
       if (!res.ok) throw new Error(res.error);
-      if (aiEnabled) await read();
     } catch {
       setStatus("error");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const read = async () => {
-    setBusy("read");
-    try {
-      const res = await readMachinePhotoAction(session.id);
-      if (!res.ok) return setStatus("readFailed");
-      const v = res.values;
-      const next: Record<MachineField, string> = {
-        machine_minutes: v.minutes !== null ? String(v.minutes) : machine.machine_minutes,
-        machine_level: v.level !== null ? String(v.level) : machine.machine_level,
-        machine_floors: v.floors !== null ? String(Math.round(v.floors)) : machine.machine_floors,
-        machine_steps: v.steps !== null ? String(Math.round(v.steps)) : machine.machine_steps,
-        machine_kcal: v.kcal !== null ? String(Math.round(v.kcal)) : machine.machine_kcal,
-      };
-      setMachine(next);
-      // Save right away so the Sigma estimate and the Garmin comparison appear without an extra tap.
-      const values = toValues(next);
-      const saved = values ? await saveMachineAction(session.id, values) : { ok: false };
-      setStatus(saved.ok ? "readDone" : "readUnsaved");
     } finally {
       setBusy(null);
     }
@@ -178,20 +152,12 @@ export function CardioDetails({
             <ImageIcon className="size-4" /> {t.machine.gallery}
           </Button>
         </div>
-        {aiEnabled && photoUrl && (
-          <Button type="button" variant="secondary" size="sm" className="mt-2 w-full" disabled={busy !== null} onClick={() => void read()}>
-            <ScanText className="size-4" /> {busy === "read" ? t.machine.reading : t.machine.read}
-          </Button>
-        )}
-        {!aiEnabled && photoUrl && (
+        {photoUrl && (
           <a href={claudeUrl} target="_blank" rel="noreferrer" className="mt-2 flex items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
             <ExternalLink className="size-4" /> {t.machine.readWithClaude}
           </a>
         )}
-        {!aiEnabled && <p className="mt-2 text-xs text-faint">{t.machine.viaClaude}</p>}
-        {status === "readDone" && <div className="mt-2"><Notice tone="success">{t.machine.readDone}</Notice></div>}
-        {status === "readUnsaved" && <div className="mt-2"><Notice tone="warn">{t.machine.readUnsaved}</Notice></div>}
-        {status === "readFailed" && <div className="mt-2"><Notice tone="warn">{t.machine.readFailed}</Notice></div>}
+        <p className="mt-2 text-xs text-faint">{t.machine.viaClaude}</p>
 
         <div className="mt-3 grid grid-cols-2 gap-3">
           {MACHINE_FIELDS.map((k) => (

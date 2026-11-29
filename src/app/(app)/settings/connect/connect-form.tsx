@@ -1,42 +1,21 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Copy } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
 import { Button, EmptyState, Field, Input, Notice, cx } from "@/components/ui";
 import { createConnection, revokeConnection } from "./actions";
+import { ConnectorUrl } from "@/components/claude-connect";
 
 export function ConnectForm() {
   const { t } = useI18n();
   const [name, setName] = useState("Claude");
   const [canWrite, setCanWrite] = useState(true);
   const [url, setUrl] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   const [pending, start] = useTransition();
 
-  if (url) {
-    return (
-      <div className="space-y-3">
-        <h3 className="font-semibold">{t.connect.urlTitle}</h3>
-        <div className="rounded-2xl border border-line bg-surface-2 p-3 font-mono text-xs break-all select-all">{url}</div>
-        <Button
-          type="button"
-          variant="secondary"
-          className="w-full"
-          onClick={async () => {
-            await navigator.clipboard.writeText(url);
-            setCopied(true);
-          }}
-        >
-          <Copy className="size-4" /> {copied ? t.connect.copiedOk : t.connect.copy}
-        </Button>
-        <Notice tone="warn">{t.connect.urlWarning}</Notice>
-        <p className="text-sm text-muted">{t.connect.steps}</p>
-      </div>
-    );
-  }
+  if (url) return <ConnectorUrl url={url} />;
 
   return (
     <form

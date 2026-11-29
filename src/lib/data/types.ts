@@ -27,6 +27,10 @@ export interface Profile {
   water_tracking: boolean;
   /** The user's meals in their order (null = default). */
   meal_slots: MealSetting[] | null;
+  /** Weekly summary switched on (push on Sundays, card on the start page). */
+  weekly_summary: boolean;
+  /** When the first-start guide was finished or skipped (null = not yet). */
+  onboarded_at: string | null;
 }
 
 export interface NutritionGoal {

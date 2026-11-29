@@ -23,10 +23,10 @@ Nach dem Setzen neu deployen (Vercel → Deployments → Redeploy).
 Die Erklärung beschreibt die echten Datenflüsse (Stand 25.11.2026). Bevor fremde Nutzer Sigma nutzen, müssen diese Punkte erledigt sein, sonst stimmt sie nicht:
 
 - [ ] Einwilligung für Gesundheitsdaten beim Registrieren (eigenes Häkchen), Widerruf in den Einstellungen
-- [ ] Einwilligung vor der ersten KI-Fotoauswertung
+- [x] ~~Einwilligung vor der ersten KI-Fotoauswertung~~ (entfällt: Sigma hat keine eigene Foto-KI mehr, Fotos liest Claude im Konto des Nutzers)
 - [ ] Konto löschen (inkl. Fotos im Storage, Garmin-Verbindung, Tokens) und Daten-Export
-- [ ] Auftragsverarbeitungsvertrag mit Supabase abschließen (im Supabase-Dashboard anfordern); bei Vercel und Anthropic sind sie Teil der Bedingungen: prüfen und ablegen
-- [ ] Anthropic-Bedingungen prüfen (Auftragsverarbeitung, Standardvertragsklauseln, Speicherdauer, kein Training)
+- [ ] Auftragsverarbeitungsvertrag mit Supabase abschließen (im Supabase-Dashboard anfordern); bei Vercel ist er Teil der Bedingungen: prüfen und ablegen
+- [x] ~~Anthropic-Bedingungen prüfen~~ (entfällt: kein Anthropic-API-Aufruf mehr durch Sigma)
 - [ ] Inoffiziellen Garmin-Abgleich für Fremdnutzer abschalten
 - [ ] Optional: Produktbilder von Open Food Facts über den eigenen Server laden, dann entfällt Abschnitt 7 Satz 3
 - [ ] Prüfung durch eine Fachperson (Gesundheitsdaten)
