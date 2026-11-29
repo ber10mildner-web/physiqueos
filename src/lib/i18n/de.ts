@@ -32,6 +32,8 @@ const de = {
     nextDay: "Nächster Tag",
     of: "von",
     grams: "Gramm",
+    showAll: "Alle anzeigen ({n})",
+    showLess: "Weniger anzeigen",
   },
   nav: {
     dashboard: "Übersicht",

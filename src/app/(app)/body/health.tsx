@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { CollapsibleList } from "@/components/collapsible-list";
 import { fmt } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
@@ -82,8 +83,10 @@ export function HealthList({ days }: { days: DailyHealth[] }) {
   const { t, locale } = useI18n();
   if (!days.length) return <EmptyState>{t.health.empty}</EmptyState>;
   return (
-    <ul className="divide-y divide-line">
-      {days.map((d) => {
+    <CollapsibleList
+      items={days}
+      keyOf={(d) => d.entry_date}
+      render={(d) => {
         const parts = [
           d.sleep_score !== null && `${t.health.sleepScore} ${d.sleep_score}`,
           d.sleep_minutes !== null && fmt(t.health.minutesShort, { h: Math.floor(d.sleep_minutes / 60), m: d.sleep_minutes % 60 }),
@@ -94,13 +97,13 @@ export function HealthList({ days }: { days: DailyHealth[] }) {
           d.steps !== null && `${formatNumber(d.steps, locale)} ${t.health.steps}`,
         ].filter(Boolean);
         return (
-          <li key={d.entry_date} className="py-2.5">
+          <>
             <div className="text-sm font-medium">{formatDate(d.entry_date, locale)}</div>
             <div className="num text-xs text-muted">{parts.join(" · ")}</div>
-          </li>
+          </>
         );
-      })}
-    </ul>
+      }}
+    />
   );
 }
 

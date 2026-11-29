@@ -29,6 +29,8 @@ const en: Dictionary = {
     nextDay: "Next day",
     of: "of",
     grams: "grams",
+    showAll: "Show all ({n})",
+    showLess: "Show less",
   },
   nav: {
     dashboard: "Overview",

@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { Check, Pencil, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import { CollapsibleList } from "@/components/collapsible-list";
 import { formatDate } from "@/lib/dates";
 import { fmt } from "@/lib/i18n";
 import { MEDICATION_KINDS, SKIN_AREAS, type Medication, type MedicationLog, type SkinArea, type SkinLog } from "@/lib/data/types";
@@ -368,9 +369,11 @@ export function WellbeingHistory({ skin, logs, days }: { skin: SkinLog[]; logs: 
     .filter((r) => r.s || r.m.length);
   if (!rows.length) return <EmptyState>{t.wellbeing.empty}</EmptyState>;
   return (
-    <ul className="divide-y divide-line">
-      {rows.map(({ d, s, m }) => (
-        <li key={d} className="py-2.5">
+    <CollapsibleList
+      items={rows}
+      keyOf={(r) => r.d}
+      render={({ d, s, m }) => (
+        <>
           <div className="flex items-center gap-2 text-sm font-medium">
             {formatDate(d, locale)}
             {s && <span className={cx("rounded-full px-2 py-0.5 text-xs", SKIN_COLORS[s.score])}>{t.wellbeing.skinScale[s.score]}</span>}
@@ -378,9 +381,9 @@ export function WellbeingHistory({ skin, logs, days }: { skin: SkinLog[]; logs: 
           <div className="text-xs text-muted">
             {[s?.areas.map((a) => t.wellbeing.areaNames[a]).join(", "), s?.note, [...new Set(m.map((l) => l.name))].join(", ")].filter(Boolean).join(" · ")}
           </div>
-        </li>
-      ))}
-    </ul>
+        </>
+      )}
+    />
   );
 }
 
