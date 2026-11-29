@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Camera, ChevronRight, LayoutGrid, Sparkles, Watch } from "lucide-react";
+import { ChevronRight, LayoutGrid, Sparkles, Watch } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getGoalOn, getLatestWeight, getProfile } from "@/lib/data";
-import { getTimeZone, getToday, requireUser } from "@/lib/auth";
-import { aiEnabled, getAiUsage } from "@/lib/ai/usage";
-import { formatNumber } from "@/lib/format";
+import { getToday, requireUser } from "@/lib/auth";
 import { Card, Page, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { ProfileForm } from "./profile-form";
 import { MealSlotsForm } from "./meal-slots-form";
@@ -16,21 +14,13 @@ import { LanguageSwitch } from "./language-switch";
 import { signOut } from "@/app/login/actions";
 import { fmt } from "@/lib/i18n";
 import { LegalLinks } from "@/components/legal/legal-page";
+import { WeeklySummaryToggle } from "@/components/weekly-summary-toggle";
+import { vapidPublicKey } from "@/lib/push";
 
 export default async function SettingsPage() {
-  const [{ t, locale }, profile, weight, today, ctx, timeZone] = await Promise.all([
-    getI18n(),
-    getProfile(),
-    getLatestWeight(),
-    getToday(),
-    requireUser(),
-    getTimeZone(),
-  ]);
+  const [{ t }, profile, weight, today, ctx] = await Promise.all([getI18n(), getProfile(), getLatestWeight(), getToday(), requireUser()]);
   const { email } = ctx;
   const [goal, coach] = await Promise.all([getGoalOn(today), loadCoach(today, ctx, { profile })]);
-  // Without the ai_usage migration the card simply stays hidden.
-  const ai = aiEnabled() ? await getAiUsage(ctx, today, timeZone).catch(() => null) : null;
-  const eur = (v: number) => `${formatNumber(v, locale, 2)} €`;
 
   return (
     <Page>
@@ -48,6 +38,21 @@ export default async function SettingsPage() {
         <Card>
           <SectionTitle>{t.settings.profile}</SectionTitle>
           <ProfileForm profile={profile} />
+        </Card>
+        <Link href="/settings/connect" className="block">
+          <Card className="flex items-center gap-3 transition hover:bg-surface-2">
+            <div className="grid size-11 place-items-center rounded-2xl bg-surface-3">
+              <Sparkles className="size-5 text-accent" />
+            </div>
+            <div className="flex-1">
+              <div className="font-medium">{t.connect.title}</div>
+              <div className="text-sm text-muted">{t.connect.settingsHint}</div>
+            </div>
+            <ChevronRight className="size-5 text-faint" />
+          </Card>
+        </Link>
+        <Card>
+          <WeeklySummaryToggle enabled={profile?.weekly_summary ?? false} vapidKey={vapidPublicKey()} />
         </Card>
         <Link href="/settings/garmin" className="block">
           <Card className="flex items-center gap-3 transition hover:bg-surface-2">
@@ -73,31 +78,6 @@ export default async function SettingsPage() {
             <ChevronRight className="size-5 text-faint" />
           </Card>
         </Link>
-        <Link href="/settings/connect" className="block">
-          <Card className="flex items-center gap-3 transition hover:bg-surface-2">
-            <div className="grid size-11 place-items-center rounded-2xl bg-surface-3">
-              <Sparkles className="size-5 text-accent" />
-            </div>
-            <div className="flex-1">
-              <div className="font-medium">{t.connect.title}</div>
-              <div className="text-sm text-muted">MCP</div>
-            </div>
-            <ChevronRight className="size-5 text-faint" />
-          </Card>
-        </Link>
-        <Card className="flex items-start gap-3">
-          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface-3">
-            <Camera className="size-5 text-accent" />
-          </div>
-          <div className="flex-1">
-            <div className="font-medium">{t.photoMeal.usageTitle}</div>
-            <div className="num text-sm text-muted">
-              {ai
-                ? fmt(t.photoMeal.usage, { month: eur(ai.monthEur), budget: eur(ai.monthlyBudgetEur), today: ai.todayPhotos, limit: ai.dailyPhotoLimit })
-                : t.photoMeal.usageOff}
-            </div>
-          </div>
-        </Card>
         <Card>
           <SectionTitle>{t.settings.language}</SectionTitle>
           <LanguageSwitch />

@@ -5,17 +5,17 @@ import { fmt } from "@/lib/i18n";
 import { BARCODE_RE, type FoodCandidate } from "@/lib/food-sources/types";
 import { Button, Card, Field, Input, Notice } from "@/components/ui";
 import { BarcodeScanner } from "./barcode-scanner";
-import { LabelPhoto, type LabelRead } from "./label-photo";
+import { LabelViaClaude } from "./label-via-claude";
 
 export function BarcodeTab({
   onFound,
   onNotFound,
-  onLabel,
+  labelHref,
 }: {
   onFound: (f: FoodCandidate) => void;
   onNotFound: (barcode: string) => void;
-  /** Set when the nutrition-label photo is available; offered only when the barcode found nothing. */
-  onLabel?: (r: LabelRead, barcode: string | null) => void;
+  /** Link that opens Claude to read a nutrition-label photo; offered only when the barcode found nothing. */
+  labelHref?: (barcode: string | null) => string;
 }) {
   const { t } = useI18n();
   const [manual, setManual] = useState("");
@@ -43,9 +43,9 @@ export function BarcodeTab({
       {state.kind === "error" && (
         <Notice tone="error">
           <p>{t.common.error}</p>
-          {onLabel && (
+          {labelHref && (
             <div className="mt-3">
-              <LabelPhoto onRead={(r) => onLabel(r, null)} />
+              <LabelViaClaude href={labelHref(null)} />
             </div>
           )}
         </Notice>
@@ -53,12 +53,12 @@ export function BarcodeTab({
       {state.kind === "notfound" && (
         <Notice tone="warn">
           <p>{fmt(t.scanner.notFound, { code: state.code })}</p>
-          {onLabel && (
+          {labelHref && (
             <div className="mt-3">
-              <LabelPhoto onRead={(r) => onLabel(r, state.code)} />
+              <LabelViaClaude href={labelHref(state.code)} />
             </div>
           )}
-          <Button type="button" size="sm" variant={onLabel ? "ghost" : "secondary"} className="mt-3" onClick={() => onNotFound(state.code)}>
+          <Button type="button" size="sm" variant={labelHref ? "ghost" : "secondary"} className="mt-3" onClick={() => onNotFound(state.code)}>
             {t.scanner.createManual}
           </Button>
         </Notice>

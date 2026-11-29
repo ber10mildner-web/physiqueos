@@ -27,6 +27,10 @@ export interface Profile {
   water_tracking: boolean;
   /** The user's meals in their order (null = default). */
   meal_slots: MealSetting[] | null;
+  /** Weekly summary switched on (push on Sundays, card on the start page). */
+  weekly_summary: boolean;
+  /** When the first-start guide was finished or skipped (null = not yet). */
+  onboarded_at: string | null;
 }
 
 export interface NutritionGoal {
@@ -209,6 +213,11 @@ export interface CardioSession {
   machine_floors: number | null;
   machine_steps: number | null;
   machine_kcal: number | null;
+  /** Bike / cross trainer resistance level. */
+  machine_resistance: number | null;
+  machine_watts: number | null;
+  /** Rower distance. */
+  machine_meters: number | null;
   machine_photo_path: string | null;
   incline_pct: number | null;
   speed_kmh: number | null;

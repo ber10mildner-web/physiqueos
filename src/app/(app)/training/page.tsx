@@ -5,7 +5,6 @@ import { fmt } from "@/lib/i18n";
 import { getToday, requireUser } from "@/lib/auth";
 import { PHOTO_BUCKET, getLatestWeight } from "@/lib/data";
 import { withKcalEstimates } from "@/lib/cardio";
-import { displayReaderEnabled } from "@/lib/ai/display-reader";
 import { addDays, formatDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
@@ -161,7 +160,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
         </Card>
         <Card>
           <SectionTitle>{t.training.recentCardio}</SectionTitle>
-          <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} aiEnabled={displayReaderEnabled()} hasWeight={Boolean(latestWeight)} />
+          <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} />
         </Card>
       </div>
     </Page>

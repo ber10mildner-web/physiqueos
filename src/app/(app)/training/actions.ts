@@ -1,8 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getTimeZone, getToday, requireUser } from "@/lib/auth";
-import { todayIn } from "@/lib/dates";
+import { getToday, requireUser } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import {
   addCardio,
@@ -26,12 +25,11 @@ import {
   logCardioTemplate,
   startWorkout,
   updateSet,
+  type MachineData,
 } from "@/lib/data/training";
 import { exerciseHint, type ExerciseHint } from "@/lib/training/hints";
 import type { Exercise, TrainingRating } from "@/lib/data/types";
 import { PHOTO_BUCKET } from "@/lib/data";
-import { displayReaderEnabled, readDisplay, type DisplayValues } from "@/lib/ai/display-reader";
-import { canSpend, recordUsage } from "@/lib/ai/usage";
 
 type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -191,7 +189,7 @@ export async function rateTrainingAction(kind: "workout" | "cardio", id: string,
 
 export async function saveMachineAction(
   id: string,
-  input: { machine_minutes: number | null; machine_level: number | null; machine_floors: number | null; machine_steps: number | null; machine_kcal: number | null },
+  input: Partial<MachineData>,
 ): Promise<R> {
   const res = await setCardioMachine(id, input, await requireUser());
   if (res.ok) done();
@@ -211,25 +209,4 @@ export async function setMachinePhotoAction(id: string, path: string): Promise<R
   if (old.machine_photo_path && old.machine_photo_path !== path) await ctx.supabase.storage.from(PHOTO_BUCKET).remove([old.machine_photo_path]);
   done();
   return { ok: true };
-}
-
-/** Reads the display photo with the Claude API (only if ANTHROPIC_API_KEY is configured). */
-export async function readMachinePhotoAction(id: string): Promise<R<{ values: DisplayValues }>> {
-  if (!displayReaderEnabled()) return { ok: false, error: "disabled" };
-  const ctx = await requireUser();
-  const session = await getCardio(id, ctx);
-  if (!session?.machine_photo_path) return { ok: false, error: "no_photo" };
-  const file = await ctx.supabase.storage.from(PHOTO_BUCKET).download(session.machine_photo_path);
-  if (file.error || !file.data) return { ok: false, error: "download" };
-  const timeZone = await getTimeZone();
-  const budget = await canSpend(ctx, todayIn(timeZone), timeZone, "cardio_display");
-  if (!budget.ok) return { ok: false, error: budget.reason };
-  try {
-    const { values, model, usage } = await readDisplay(Buffer.from(await file.data.arrayBuffer()));
-    await recordUsage(ctx, "cardio_display", model, usage);
-    return values && values.readable ? { ok: true, values } : { ok: false, error: "unreadable" };
-  } catch (e) {
-    console.error("display reader", e);
-    return { ok: false, error: "api" };
-  }
 }

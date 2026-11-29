@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronDown, Repeat, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import { hasMachineData } from "@/lib/training/cardio-kcal";
 import { formatDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 import { CARDIO_ACTIVITIES } from "@/lib/data/types";
@@ -87,13 +88,11 @@ export function CardioList({
   sessions,
   userId,
   photoUrls,
-  aiEnabled,
   hasWeight,
 }: {
   sessions: CardioWithEstimate[];
   userId: string;
   photoUrls: Record<string, string>;
-  aiEnabled: boolean;
   hasWeight: boolean;
 }) {
   const { t, locale } = useI18n();
@@ -103,7 +102,7 @@ export function CardioList({
   return (
     <ul className="divide-y divide-line">
       {sessions.map((c) => {
-        const machineEmpty = [c.machine_minutes, c.machine_level, c.machine_floors, c.machine_steps, c.machine_kcal].every((v) => v === null);
+        const machineEmpty = !hasMachineData(c);
         const showEstimate = c.estimate && c.estimate.sources.length > 1;
         return (
           <li key={c.id} className="py-3">
@@ -158,7 +157,7 @@ export function CardioList({
               </button>
             </div>
             {open === c.id && (
-              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} aiEnabled={aiEnabled} hasWeight={hasWeight} onClose={() => setOpen(null)} />
+              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} onClose={() => setOpen(null)} />
             )}
           </li>
         );

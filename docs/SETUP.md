@@ -80,16 +80,27 @@ Ohne eigenen Schlüssel nutzt die App den `DEMO_KEY`, der nur wenige Anfragen pr
 
 Verbindung verloren oder Adresse geteilt? In der App widerrufen und eine neue erstellen.
 
-## Optional: KI-Fotos in der App (Mahlzeiten und Gerätefotos)
+## Fotos von Mahlzeiten, Rezepten und Etiketten
 
-Ohne weitere Einrichtung liest Claude Fotos kostenlos über den Konnektor aus (Knopf **Claude** bei jeder Mahlzeit, oder in der Claude-App „Lies meine Gerätefotos in Sigma aus“). Wenn die App Fotos selbst auswerten soll (Knopf mit der Kamera bei jeder Mahlzeit, **Foto auslesen** beim Cardio):
+Sigma hat keine eigene, bezahlte Foto-KI. Fotos liest die KI des Nutzers über den Claude-Konnektor (Knopf **Claude** bei jeder Mahlzeit, **Etikett mit Claude eintragen** wenn ein Barcode nicht gefunden wird, **Kostenlos mit Claude auslesen** beim Cardio-Display). Dafür braucht es keinen API-Schlüssel und es entstehen keine Kosten.
 
-1. Auf <https://platform.claude.com> anmelden, unter **Billing** etwas Guthaben aufladen (5 $ reichen lange) und unter **API Keys** einen Schlüssel erstellen. Gleich kopieren, er wird nur einmal angezeigt.
-2. In Vercel: Projekt → **Settings → Environment Variables** → `ANTHROPIC_API_KEY` mit dem Schlüssel anlegen.
-3. Optional ebenda: `AI_MONTHLY_BUDGET_EUR` (Monatsdeckel pro Person, Standard 2) und `AI_DAILY_PHOTO_LIMIT` (Mahlzeitfotos pro Tag, Standard 15).
-4. **Deployments** → beim neuesten Eintrag **⋯ → Redeploy**.
+Ein alter `ANTHROPIC_API_KEY` in Vercel wird nicht mehr benutzt und kann gelöscht werden. Die Tabelle `ai_usage` bleibt in der Datenbank, wird aber nicht mehr beschrieben.
 
-Ein Mahlzeitfoto kostet etwa 1 bis 2 Cent. Jede Anfrage wird mit ihren echten Kosten gespeichert (Tabelle `ai_usage`, Migration `20261123000100_ai_usage.sql`); unter **Profil → KI-Fotos** siehst du den Stand. Ist der Monatsdeckel erreicht, startet keine neue Anfrage mehr. Zusätzlich kannst du bei platform.claude.com unter **Limits** ein festes Ausgabenlimit für den ganzen Schlüssel setzen.
+## Wöchentliche Zusammenfassung (Push)
+
+Nutzer schalten sie unter **Profil → Wöchentliche Zusammenfassung** ein. Sigma rechnet jeden Sonntag gegen 18 Uhr die Woche aus (ohne KI) und schickt sie als Push-Nachricht. Ohne Push steht sie sonntags und montags auf der Startseite.
+
+Einmalig einrichten:
+
+1. Migration `20261129000000_weekly_summary_onboarding.sql` im SQL Editor ausführen.
+2. Ein VAPID-Schlüsselpaar erzeugen (`npx web-push generate-vapid-keys`) und in Vercel unter **Settings → Environment Variables** eintragen:
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = Public Key
+   - `VAPID_PRIVATE_KEY` = Private Key (geheim halten)
+   - optional `VAPID_SUBJECT` = `mailto:deine@adresse.de` (sonst wird `LEGAL_EMAIL` genommen)
+3. `CRON_SECRET` muss gesetzt sein (gibt es schon für Garmin). Der Zeitplan steht in `vercel.json` (`0 17 * * 0` = Sonntag 17 Uhr UTC).
+4. **Redeploy**. Auf dem iPhone funktioniert Push nur, wenn Sigma zum Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer).
+
+Zum Ausprobieren gibt es unter dem Schalter **Jetzt eine Test-Nachricht schicken**.
 
 ## Garmin verbinden (Versuch)
 

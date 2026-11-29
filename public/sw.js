@@ -5,8 +5,9 @@
  *   and shown when there is no connection.
  * - Everything else (data requests, saving) goes straight to the network.
  *   Entries made offline are queued by the app itself (src/lib/offline/queue.ts).
+ * - Push: shows the weekly summary (src/lib/push.ts) and opens its page on tap.
  */
-const VERSION = "2026-11-22";
+const VERSION = "2026-11-29";
 const STATIC = `sigma-static-${VERSION}`;
 const PAGES = "sigma-pages";
 const OFFLINE_URL = "/offline.html";
@@ -73,4 +74,35 @@ self.addEventListener("fetch", (event) => {
       })(),
     );
   }
+});
+
+self.addEventListener("push", (event) => {
+  let msg = { title: "Sigma", body: "", url: "/" };
+  try {
+    msg = { ...msg, ...event.data.json() };
+  } catch {
+    if (event.data) msg.body = event.data.text();
+  }
+  event.waitUntil(
+    self.registration.showNotification(msg.title, {
+      body: msg.body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: "weekly-summary",
+      data: { url: msg.url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      const win = wins.find((w) => new URL(w.url).origin === self.location.origin);
+      if (win) return win.focus().then((w) => (w && "navigate" in w ? w.navigate(target.href) : undefined));
+      return self.clients.openWindow(target.href);
+    }),
+  );
 });

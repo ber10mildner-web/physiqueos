@@ -144,3 +144,11 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 
 - [x] Warnung, wenn das Gewicht schneller fällt als geplant (über 1 % Körpergewicht pro Woche oder 1,5-mal so schnell wie der Plan, auch in den letzten 2 Wochen): auf Start- und Körperseite, mit Vorschlag, wie viele kcal mehr; Claude bekommt die Warnung auch
 - [ ] Neue Bestleistungen im Training automatisch hervorheben (z. B. „Neuer Rekord: Bankdrücken 80 kg × 6“ direkt beim Eintragen und im Wochen-Check-in)
+
+## KI-Verbindung als Mittelpunkt (2026-11-29, Leo)
+
+- [x] Bezahlte Foto-Erkennung in der App entfernt (Mahlzeit, Etikett, Cardio-Display): Fotos liest die eigene KI des Nutzers über den Claude-Konnektor, Sigma hat keine KI-Kosten
+- [x] Wöchentliche Zusammenfassung mit Schalter: Sigma rechnet sonntags selbst (ohne KI), Push + Karte auf der Startseite, Knopf „Mit Claude besprechen“
+- [x] Einrichtung nach der Registrierung (/willkommen) mit „Claude verbinden“ als Hauptschritt und Beispiel-Prompts
+- [ ] Idee: Push-Erinnerung, wenn bis abends nichts eingetragen ist (gleicher Push-Weg, Schalter)
+

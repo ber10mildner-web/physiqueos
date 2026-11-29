@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, estimateCardioKcal, keytelKcalPerMin, stairWorkKcal, stepsPerMinuteForLevel, type KcalInput } from "./cardio-kcal";
+import { ageOn, cyclingVo2, estimateCardioKcal, keytelKcalPerMin, rowerWatts, stairWorkKcal, stepsPerMinuteForLevel, treadmillVo2, type KcalInput } from "./cardio-kcal";
+import { fieldsFor, machineKind } from "./machine-fields";
 
 const base: KcalInput = {
   activity: "stairs",
@@ -63,5 +64,37 @@ describe("cardio calories", () => {
     expect(ageOn("2000-11-21", "2026-11-20")).toBe(25);
     expect(ageOn("2000-11-20", "2026-11-20")).toBe(26);
     expect(ageOn(null, "2026-11-20")).toBeNull();
+  });
+
+  it("uses the ACSM walking equation on an incline treadmill and running above 6.5 km/h", () => {
+    // 5 km/h = 83.3 m/min, 10 %: 8.33 + 15 + 3.5 = 26.83 ml/kg/min
+    expect(treadmillVo2(5, 10)).toBeCloseTo(26.83, 1);
+    // 10 km/h = 166.7 m/min, flat: 33.3 + 3.5
+    expect(treadmillVo2(10, 0)).toBeCloseTo(36.83, 1);
+    const e = estimateCardioKcal({ ...base, activity: "walk", duration_min: 30, speed_kmh: 5, incline_pct: 10, kcal: 300 }, leo)!;
+    expect(e.sources.map((s) => [s.kind, s.note])).toEqual([["work", "speed"], ["watch", undefined]]);
+    expect(e.sources[0].kcal).toBe(Math.round((26.83 * 80 * 30 * 5) / 1000));
+  });
+
+  it("uses watts on a bike and metres or watts on a rower; resistance alone is not converted", () => {
+    expect(cyclingVo2(150, 80)).toBeCloseTo(27.66, 1);
+    expect(estimateCardioKcal({ ...base, activity: "bike", duration_min: 40, machine_watts: 150 }, leo)!.sources[0]).toMatchObject({ kind: "work", note: "watts" });
+    expect(estimateCardioKcal({ ...base, activity: "bike", duration_min: 40, machine_resistance: 8 }, leo)).toBeNull();
+    // 2:00 per 500 m = 0.24 s/m → 2.8 / 0.24³ ≈ 202.5 W
+    expect(rowerWatts(5000, 20)).toBeCloseTo(202.5, 0);
+    const row = estimateCardioKcal({ ...base, activity: "row", duration_min: 20, machine_meters: 5000 }, leo)!;
+    expect(row.sources[0]).toMatchObject({ kind: "work", note: "meters" });
+    expect(row.kcal).toBeGreaterThan(220);
+    expect(row.kcal).toBeLessThan(280);
+  });
+
+  it("asks for the right display values per machine", () => {
+    expect(machineKind("stairs")).toBe("stairs");
+    expect(fieldsFor("stairs")).toEqual(["machine_level", "machine_minutes", "machine_floors", "machine_steps", "machine_kcal"]);
+    expect(fieldsFor("walk")).toEqual(["speed_kmh", "incline_pct", "machine_minutes", "machine_kcal"]);
+    expect(fieldsFor("elliptical")).toEqual(["machine_resistance", "machine_minutes", "machine_watts", "machine_kcal"]);
+    expect(fieldsFor("row")).toEqual(["machine_minutes", "machine_meters", "machine_watts", "machine_kcal"]);
+    expect(fieldsFor("swim")).toEqual(["machine_minutes", "machine_kcal"]);
+    for (const a of ["stairs", "run", "bike", "row", "hike", "other"]) expect(fieldsFor(a).at(-1)).toBe("machine_kcal");
   });
 });

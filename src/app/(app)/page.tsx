@@ -33,6 +33,10 @@ import { EnergyBalance } from "@/components/energy-balance";
 import { NutrientGaps } from "@/components/nutrient-gaps";
 import { WaterCard } from "./nutrition/water-card";
 import { TodayTraining } from "./today-training";
+import { WeeklyDigestCard } from "@/components/weekly-digest-card";
+import { loadWeeklyDigest } from "@/lib/weekly/load";
+import { showDigestOn } from "@/lib/weekly/digest";
+import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
   const { t, locale } = await getI18n();
@@ -55,6 +59,9 @@ export default async function DashboardPage() {
     getGoalsBetween(from, today),
     getDayNote(today),
   ]);
+  // New accounts first see the short guide that connects Claude.
+  if (profile && !profile.onboarded_at) redirect("/willkommen");
+  const digest = profile?.weekly_summary && showDigestOn(isoWeekday(today)) ? await loadWeeklyDigest(today, locale === "en" ? "en" : "de").catch(() => null) : null;
   const todays = entries.filter((e) => e.entry_date === today);
   const totals = sumItems(todays);
   const fraction = dayFractionIn(await getTimeZone());
@@ -108,6 +115,8 @@ export default async function DashboardPage() {
             <blockquote className="mt-0.5 text-[15px] leading-snug">{quoteOfDay(today, locale)}</blockquote>
           </div>
         </figure>
+
+        {digest && <WeeklyDigestCard digest={digest} t={t} />}
 
         <Card>
           <DaySummary totals={totals} goal={goal} t={t} locale={locale} entries={todays.map(({ food_name, amount_g, nutrients_per_100g }) => ({ food_name, amount_g, nutrients_per_100g }))} />
