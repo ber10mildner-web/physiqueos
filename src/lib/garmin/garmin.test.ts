@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { jwtExp, mapActivity, mapHealth, parseTokens } from "./map";
+import { deviceSyncTime, jwtExp, mapActivity, mapHealth, parseTokens } from "./map";
 import { decrypt, encrypt } from "./crypto";
 import { needsRefresh, refreshTokens } from "./client";
 
@@ -9,6 +9,16 @@ const tokens = { di_token: jwt({ exp: 2_000_000_000, client_id: "GARMIN_CONNECT_
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+describe("garmin device sync time", () => {
+  it("reads lastSyncTimestampGMT as GMT", () => {
+    expect(deviceSyncTime({ lastSyncTimestampGMT: "2026-11-30T04:10:12.0" })).toBe("2026-11-30T04:10:12.000Z");
+    expect(deviceSyncTime({ lastSyncTimestampGMT: 1_795_000_000_000 })).toBe(new Date(1_795_000_000_000).toISOString());
+    expect(deviceSyncTime({ lastSyncTimestampGMT: null })).toBeNull();
+    expect(deviceSyncTime({ lastSyncTimestampGMT: "kaputt" })).toBeNull();
+    expect(deviceSyncTime(null)).toBeNull();
+  });
 });
 
 describe("garmin tokens", () => {

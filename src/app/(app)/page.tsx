@@ -11,6 +11,8 @@ import { getDayNote } from "@/lib/data/day-notes";
 import { DayNoteCard } from "@/components/day-note-card";
 import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
 import { burnForRange } from "@/lib/burn-data";
+import { getHealthFreshness } from "@/lib/data/health";
+import { formatSyncTime, garminFreshness } from "@/lib/garmin/freshness";
 import { getTimeZone, getToday } from "@/lib/auth";
 import { addDays, dayFractionIn, formatDate, startOfWeek } from "@/lib/dates";
 import { sumItems } from "@/lib/nutrition/calc";
@@ -61,7 +63,24 @@ export default async function DashboardPage() {
   const todays = entries.filter((e) => e.entry_date === today);
   const totals = sumItems(todays);
   const fraction = dayFractionIn(await getTimeZone());
-  const burn = (await burnForRange(today, today, { [today]: totals.energy_kcal.value }, undefined, { date: today, fraction }))[today];
+  // Burn: yesterday is final (the one to judge), today only "so far" and as fresh as the last Garmin sync.
+  const yesterday = addDays(today, -1);
+  const yesterdays = entries.filter((e) => e.entry_date === yesterday);
+  const yesterdayKcal = sumItems(yesterdays).energy_kcal.value;
+  const timeZone = await getTimeZone();
+  const [burns, freshRows] = await Promise.all([
+    burnForRange(yesterday, today, { [yesterday]: yesterdayKcal, [today]: totals.energy_kcal.value }, undefined, { date: today, fraction }),
+    getHealthFreshness(yesterday, today),
+  ]);
+  const fresh = garminFreshness(freshRows, today, timeZone);
+  const syncAt = fresh.kind === "none" ? "" : formatSyncTime(fresh.at, today, timeZone, locale, t.common.yesterday.toLowerCase());
+  const garmin =
+    fresh.kind === "none"
+      ? null
+      : {
+          todayLabel: fresh.kind === "today" ? fmt(fresh.device ? t.burn.garminAt : t.burn.garminFetchedAt, { at: syncAt }) : fresh.device ? fmt(t.burn.garminNotTodaySince, { at: syncAt }) : t.burn.garminNotToday,
+          yesterdayIncomplete: fresh.yesterdayIncomplete ? syncAt : null,
+        };
   const trend = movingAverage(weights.map((w) => ({ date: w.entry_date, weight: w.weight_kg })));
   const latest = trend.at(-1);
   const change = trendChange(trend);
@@ -139,7 +158,13 @@ export default async function DashboardPage() {
 
         <Card>
           <SectionTitle>{t.burn.title}</SectionTitle>
-          <EnergyBalance intake={totals.energy_kcal.value} burn={burn} isToday t={t} locale={locale} />
+          <EnergyBalance
+            yesterday={{ intake: yesterdayKcal, entries: yesterdays.length, burn: burns[yesterday] ?? null }}
+            today={{ intake: totals.energy_kcal.value, entries: todays.length, burn: burns[today] ?? null }}
+            garmin={garmin}
+            t={t}
+            locale={locale}
+          />
         </Card>
 
         {profile?.water_tracking && (

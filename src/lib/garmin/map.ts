@@ -118,3 +118,15 @@ export function mapActivity(a: unknown): CardioRow | null {
     source_id: String(id),
   };
 }
+
+/**
+ * When the watch last synced with Garmin Connect, from the daily summary's
+ * lastSyncTimestampGMT ("2026-11-30T04:10:12.0", GMT without zone, or epoch ms).
+ */
+export function deviceSyncTime(summary: unknown): string | null {
+  const v = obj(summary)?.lastSyncTimestampGMT;
+  let d: Date | null = null;
+  if (typeof v === "number" && Number.isFinite(v)) d = new Date(v);
+  else if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) d = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(v) ? v : `${v}Z`);
+  return d && !Number.isNaN(d.getTime()) && d.getUTCFullYear() > 2000 ? d.toISOString() : null;
+}

@@ -30,6 +30,8 @@ export const healthSchema = z.object({
   active_kcal: int(0, 20000),
   bmr_kcal: int(500, 6000),
   source: z.enum(["manual", "garmin", "claude"]).default("manual"),
+  /** Garmin only: when the watch last synced with Garmin Connect. */
+  device_synced_at: z.string().datetime().nullish(),
 });
 
 /** Upserts one day. Fields that are not given are left unchanged. */
@@ -40,6 +42,30 @@ export async function upsertHealth(input: z.input<typeof healthSchema>, ctx?: Ct
   const { date, ...values } = parsed.data;
   const row: Record<string, unknown> = { user_id: userId, entry_date: date, updated_at: new Date().toISOString(), source: values.source };
   for (const [k, v] of Object.entries(values)) if (v !== undefined && k !== "source") row[k] = v;
-  const { error } = await supabase.from("daily_health").upsert(row, { onConflict: "user_id,entry_date" });
+  let { error } = await supabase.from("daily_health").upsert(row, { onConflict: "user_id,entry_date" });
+  // Database without the device_synced_at column yet: save the rest.
+  if (error && "device_synced_at" in row && /device_synced_at/.test(error.message)) {
+    delete row.device_synced_at;
+    ({ error } = await supabase.from("daily_health").upsert(row, { onConflict: "user_id,entry_date" }));
+  }
   return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export interface HealthFreshness {
+  entry_date: string;
+  source: DailyHealth["source"];
+  /** When Sigma last saved the row. */
+  updated_at: string;
+  /** When the watch last synced with Garmin Connect (null if unknown). */
+  device_synced_at: string | null;
+}
+
+/** How fresh the health rows of these days are. Works before the device_synced_at migration too. */
+export async function getHealthFreshness(from: string, to: string, ctx?: Ctx): Promise<HealthFreshness[]> {
+  const { supabase, userId } = await ctxOr(ctx);
+  const query = (cols: string) => supabase.from("daily_health").select(cols).eq("user_id", userId).gte("entry_date", from).lte("entry_date", to);
+  const res = await query("entry_date, source, updated_at, device_synced_at");
+  if (!res.error) return (res.data ?? []) as unknown as HealthFreshness[];
+  const old = await query("entry_date, source, updated_at");
+  return ((old.data ?? []) as unknown as Omit<HealthFreshness, "device_synced_at">[]).map((r) => ({ ...r, device_synced_at: null }));
 }

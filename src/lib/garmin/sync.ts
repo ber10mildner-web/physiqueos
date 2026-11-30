@@ -5,7 +5,7 @@ import { addCardio } from "@/lib/data/training";
 import { upsertHealth } from "@/lib/data/health";
 import { decrypt, encrypt } from "./crypto";
 import { GarminError, getActivities, getDay, getDisplayName, needsRefresh, refreshTokens } from "./client";
-import { mapActivity, mapHealth, parseTokens, type GarminTokens } from "./map";
+import { deviceSyncTime, mapActivity, mapHealth, parseTokens, type GarminTokens } from "./map";
 
 export interface SyncResult {
   ok: boolean;
@@ -69,7 +69,7 @@ export async function syncUser(admin: SupabaseClient, userId: string, days = 3):
         diag.add(`${date}: sleep{${shape(day.sleep)}} hrv{${shape(day.hrv)}} summary{${shape(day.summary)}}`);
         continue;
       }
-      const res = await upsertHealth({ date, ...values, source: "garmin" }, ctx);
+      const res = await upsertHealth({ date, ...values, source: "garmin", device_synced_at: deviceSyncTime(day.summary) ?? undefined }, ctx);
       if (res.ok) written++;
       else writeError ??= res.error;
     }
