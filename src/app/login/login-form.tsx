@@ -23,6 +23,17 @@ export function LoginForm({ initialError, initialInfo }: { initialError?: string
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
         />
       </Field>
+      {mode === "signup" && (
+        <label className="flex gap-3 text-sm leading-snug text-muted">
+          <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" />
+          <span>
+            {t.auth.consent}{" "}
+            <a href="/datenschutz" target="_blank" rel="noreferrer" className="text-text underline underline-offset-2">
+              {t.auth.privacyLink}
+            </a>
+          </span>
+        </label>
+      )}
       {state?.error && <Notice tone="error">{state.error}</Notice>}
       {state?.info && <Notice tone="success">{state.info}</Notice>}
       <Button type="submit" className="w-full" disabled={pending}>

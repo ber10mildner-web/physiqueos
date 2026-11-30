@@ -6,7 +6,7 @@ import { LegalLinks } from "@/components/legal/legal-page";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { t } = await getI18n();
-  const { error, confirmed } = await searchParams;
+  const { error, confirmed, deleted } = await searchParams;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
       <ClearOfflinePages />
@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <h1 className="text-3xl font-semibold tracking-tight">{t.auth.title}</h1>
         <p className="mt-2 text-muted">{t.auth.subtitle}</p>
       </div>
-      <LoginForm initialError={error === "confirm" ? t.auth.confirmFailed : undefined} initialInfo={confirmed ? t.auth.confirmedSignIn : undefined} />
+      <LoginForm initialError={error === "confirm" ? t.auth.confirmFailed : undefined} initialInfo={deleted ? t.auth.accountDeleted : confirmed ? t.auth.confirmedSignIn : undefined} />
       <LegalLinks className="mt-12 justify-center" />
     </main>
   );

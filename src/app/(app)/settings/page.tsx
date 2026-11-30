@@ -16,6 +16,7 @@ import { fmt } from "@/lib/i18n";
 import { LegalLinks } from "@/components/legal/legal-page";
 import { WeeklySummaryToggle } from "@/components/weekly-summary-toggle";
 import { vapidPublicKey } from "@/lib/push";
+import { AccountData } from "./account-data";
 
 export default async function SettingsPage() {
   const [{ t }, profile, weight, today, ctx] = await Promise.all([getI18n(), getProfile(), getLatestWeight(), getToday(), requireUser()]);
@@ -90,6 +91,10 @@ export default async function SettingsPage() {
               {t.auth.signOut}
             </button>
           </form>
+        </Card>
+        <Card>
+          <SectionTitle>{t.account.title}</SectionTitle>
+          <AccountData />
         </Card>
         <LegalLinks className="justify-center pt-2" />
       </div>
