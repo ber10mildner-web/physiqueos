@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ensureRoutines } from "@/lib/data/routines";
-import { CalendarDays, Camera, ChevronRight, Plus, Quote, Scale, ScanBarcode, Sparkles } from "lucide-react";
+import { CalendarDays, Camera, ChevronRight, Quote, Scale, Sparkles } from "lucide-react";
 import { quoteOfDay } from "@/lib/quotes";
 import { claudeLink } from "@/lib/claude-link";
 import { getI18n } from "@/lib/i18n/server";
@@ -88,8 +88,6 @@ export default async function DashboardPage() {
   const weekKcal = weekDays.length ? weekDays.reduce((s, d) => s + sumItems(entries.filter((e) => e.entry_date === d)).energy_kcal.value, 0) / weekDays.length : null;
 
   const actions = [
-    { href: `/nutrition/add?tab=scan`, label: t.dashboard.scan, icon: ScanBarcode },
-    { href: `/nutrition/add`, label: t.dashboard.addFood, icon: Plus },
     { href: `/body`, label: t.dashboard.logWeight, icon: Scale },
     { href: `/body/photos`, label: t.dashboard.addPhoto, icon: Camera },
   ];
@@ -122,10 +120,10 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {actions.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className="flex flex-col items-center justify-start gap-2 rounded-3xl border border-line bg-surface px-1 py-4 text-center text-xs leading-tight text-muted transition hover:bg-surface-2 active:scale-[0.97]">
-              <Icon className="size-[22px] text-accent" strokeWidth={1.9} />
+            <Link key={href} href={href} className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5 text-sm text-muted transition hover:bg-surface-2 active:scale-[0.97]">
+              <Icon className="size-[18px] text-accent" strokeWidth={1.9} />
               {label}
             </Link>
           ))}

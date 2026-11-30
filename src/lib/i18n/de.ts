@@ -82,8 +82,6 @@ const de = {
     weekChange: "Veränderung (7 Tage)",
     noWeight: "Noch kein Gewicht eingetragen.",
     quickActions: "Schnellzugriff",
-    scan: "Scannen",
-    addFood: "Essen eintragen",
     logWeight: "Gewicht",
     addPhoto: "Foto",
     phase: "Phase",
