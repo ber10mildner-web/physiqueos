@@ -149,3 +149,30 @@ export function strengthHistory(sets: (SetLike & { workout_id: string; workout_d
   const points = [...byWorkout.values()].sort((a, b) => a.date.localeCompare(b.date));
   return { metric, points };
 }
+
+export interface WeightBest {
+  weight_kg: number;
+  reps: number;
+}
+
+/** Most reps in one working set at each weight, heaviest first. */
+export function bestRepsByWeight(sets: SetLike[]): WeightBest[] {
+  const best = new Map<number, number>();
+  for (const s of sets) {
+    if (s.is_warmup || s.reps <= 0) continue;
+    best.set(s.weight_kg, Math.max(best.get(s.weight_kg) ?? 0, s.reps));
+  }
+  return [...best].map(([weight_kg, reps]) => ({ weight_kg, reps })).sort((a, b) => b.weight_kg - a.weight_kg);
+}
+
+/**
+ * Today's sets that beat the earlier best reps at the same weight (one per weight, the best).
+ * A weight that was never done before is not counted: there is nothing to compare with.
+ */
+export function repRecords(today: SetLike[], before: WeightBest[]): WeightBest[] {
+  const prev = new Map(before.map((b) => [b.weight_kg, b.reps]));
+  return bestRepsByWeight(today).filter((t) => {
+    const p = prev.get(t.weight_kg);
+    return p !== undefined && t.reps > p;
+  });
+}

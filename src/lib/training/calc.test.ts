@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coachNext, estimate1RM, records, strengthHistory, volume } from "./calc";
+import { bestRepsByWeight, coachNext, estimate1RM, records, repRecords, strengthHistory, volume } from "./calc";
 
 describe("training calc", () => {
   it("estimates 1RM with Epley", () => {
@@ -89,5 +89,26 @@ describe("strengthHistory", () => {
 
   it("is empty without working sets", () => {
     expect(strengthHistory([set("a", "2026-11-01", 50, 10, true)]).points).toEqual([]);
+  });
+});
+
+describe("repRecords", () => {
+  const s = (weight_kg: number, reps: number, is_warmup = false) => ({ weight_kg, reps, is_warmup });
+
+  it("keeps the most reps per weight, ignoring warm-ups", () => {
+    expect(bestRepsByWeight([s(10, 4), s(7.5, 5), s(7.5, 3), s(7.5, 9, true)])).toEqual([
+      { weight_kg: 10, reps: 4 },
+      { weight_kg: 7.5, reps: 5 },
+    ]);
+  });
+
+  it("finds a better set at the same weight even if it is not the strongest set", () => {
+    const before = bestRepsByWeight([s(10, 4), s(7.5, 5)]);
+    expect(repRecords([s(10, 4), s(7.5, 7)], before)).toEqual([{ weight_kg: 7.5, reps: 7 }]);
+  });
+
+  it("ignores equal reps and weights never done before", () => {
+    const before = bestRepsByWeight([s(10, 4)]);
+    expect(repRecords([s(10, 4), s(12.5, 3)], before)).toEqual([]);
   });
 });
