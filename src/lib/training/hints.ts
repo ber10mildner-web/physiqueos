@@ -1,7 +1,7 @@
 import "server-only";
 import { getExerciseSets } from "@/lib/data/training";
 import type { Ctx } from "@/lib/data/core";
-import { records, strengthHistory, type Records, type StrengthHistory } from "./calc";
+import { bestRepsByWeight, records, strengthHistory, type Records, type StrengthHistory, type WeightBest } from "./calc";
 
 type HintSet = { reps: number; weight_kg: number; is_warmup: boolean };
 
@@ -14,6 +14,8 @@ export interface ExerciseHint {
   records: Records;
   /** Best set per earlier session (oldest first, last 12), for the strength chart. */
   history: StrengthHistory;
+  /** Most reps at each weight in earlier sessions, to spot "more reps than ever at this weight". */
+  bestReps: WeightBest[];
 }
 
 /** "Last time" sets and all-time records of an exercise, ignoring the given (current) workout. */
@@ -26,7 +28,7 @@ export async function exerciseHint(exerciseId: string, excludeWorkoutId?: string
       .sort((a, b) => a.position - b.position)
       .map((s) => ({ reps: s.reps, weight_kg: s.weight_kg, is_warmup: s.is_warmup })),
   );
-  return { exerciseId, lastDate: all[0]?.workout_date ?? null, lastSets: sessions[0] ?? [], sessions, records: records(all), history: last12(strengthHistory(all)) };
+  return { exerciseId, lastDate: all[0]?.workout_date ?? null, lastSets: sessions[0] ?? [], sessions, records: records(all), history: last12(strengthHistory(all)), bestReps: bestRepsByWeight(all) };
 }
 
 function last12(h: StrengthHistory): StrengthHistory {

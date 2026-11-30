@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
 import type { Exercise, ExerciseNote, Workout, WorkoutSet } from "@/lib/data/types";
-import { coachNext, estimate1RM, strengthHistory, volume } from "@/lib/training/calc";
+import { coachNext, estimate1RM, repRecords, strengthHistory, volume } from "@/lib/training/calc";
 import type { ExerciseHint } from "@/lib/training/hints";
 import { Button, Card, Notice, cx } from "@/components/ui";
 import { ExercisePicker, exerciseName } from "../../exercise-picker";
@@ -157,6 +157,8 @@ export function ExerciseBlock({
   };
 
   const done = sets.filter((s) => !s.is_warmup).length;
+  // Sets with more reps than ever before at their weight (also when they are not today's strongest set).
+  const weightRecords = hint?.bestReps ? repRecords(sets, hint.bestReps) : [];
   // Today's best set so far, appended to the chart while logging.
   const todayPoint = (metric: "e1rm" | "reps") => {
     const h = strengthHistory(sets.map((s) => ({ ...s, workout_id: workoutId, workout_date: workoutDate })));
@@ -261,6 +263,17 @@ export function ExerciseBlock({
               >
                 <X className="size-4" />
               </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {weightRecords.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {weightRecords.map((w) => (
+            <li key={w.weight_kg} className="num flex items-center gap-1.5 px-1 text-xs text-accent">
+              <Trophy className="size-3.5 shrink-0" aria-hidden="true" />
+              {fmt(t.training.repRecord, { set: `${formatNumber(w.weight_kg, locale, 1)} kg × ${w.reps}` })}
             </li>
           ))}
         </ul>

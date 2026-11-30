@@ -126,6 +126,14 @@ export function StrengthChart({ history, today, compact = false }: { history: St
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {/* which set the line is based on, so "±0" is not a mystery when another set improved */}
+      {!reps && (
+        <p className="num mt-1 px-1 text-[11px] leading-snug text-muted">
+          {fmt(last.today ? t.training.chartBasisToday : t.training.chartBasis, {
+            set: `${formatNumber(last.weight_kg, locale, 1)} kg × ${last.reps} (≈ ${value(last.value)})`,
+          })}
+        </p>
+      )}
     </div>
   );
 }
