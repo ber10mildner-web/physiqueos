@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, LayoutGrid, Sparkles, Watch } from "lucide-react";
+import { ChevronRight, FileUp, LayoutGrid, Sparkles, Watch } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getGoalOn, getLatestWeight, getProfile } from "@/lib/data";
 import { getToday, requireUser } from "@/lib/auth";
@@ -48,6 +48,18 @@ export default async function SettingsPage() {
             <div className="flex-1">
               <div className="font-medium">{t.connect.title}</div>
               <div className="text-sm text-muted">{t.connect.settingsHint}</div>
+            </div>
+            <ChevronRight className="size-5 text-faint" />
+          </Card>
+        </Link>
+        <Link href="/settings/import" className="block">
+          <Card className="flex items-center gap-3 transition hover:bg-surface-2">
+            <div className="grid size-11 place-items-center rounded-2xl bg-surface-3">
+              <FileUp className="size-5 text-accent" />
+            </div>
+            <div className="flex-1">
+              <div className="font-medium">{t.dataImport.title}</div>
+              <div className="text-sm text-muted">{t.dataImport.settingsHint}</div>
             </div>
             <ChevronRight className="size-5 text-faint" />
           </Card>

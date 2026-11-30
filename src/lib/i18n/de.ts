@@ -874,6 +874,7 @@ const de = {
       { label: "Rezept eintragen", prompt: "Leg aus diesem Rezept (Foto anbei) ein Rezept in Sigma an und trag 300 g davon als Mittagessen ein. Zeig mir vorher deine Treffer." },
       { label: "Wochenauswertung", prompt: "Mach mit Sigma eine Wochenauswertung der letzten 7 Tage gemessen an meinem Ziel. Was lief gut, was sollte ich nächste Woche ändern?" },
       { label: "Was esse ich heute noch?", prompt: "Schau in Sigma, was ich heute gegessen habe. Was könnte ich heute Abend noch essen, um mein Eiweiß- und Ballaststoffziel zu erreichen?" },
+      { label: "Alte App übernehmen", prompt: "Ich habe bisher eine andere Tracking-App genutzt. Ich hänge den Export an: Übernimm meinen Gewichtsverlauf und meine Tageswerte in Sigma. Zeig mir vorher eine Übersicht." },
     ],
     weeklyTitle: "Woche automatisch zusammengefasst",
     weeklyText: "Sigma rechnet deine Woche jeden Sonntag selbst aus und schickt sie dir. Von dort aus öffnest du mit einem Tipp die ausführliche Auswertung in Claude.",
@@ -1163,6 +1164,69 @@ const de = {
     invalidInput: "Bitte prüfe deine Eingaben.",
     notFound: "Nicht gefunden.",
     unauthorized: "Bitte melde dich erneut an.",
+  },
+  dataImport: {
+    title: "Daten aus anderer App",
+    settingsHint: "Gewichtsverlauf und Tageswerte über Claude übernehmen",
+    intro: "Du musst nicht bei null anfangen. Lade den Export deiner alten App in Claude hoch, Claude liest ihn und trägt deinen Gewichtsverlauf und deine Tageswerte (Kalorien, Makros und was die Datei sonst hat) in Sigma ein. Einzelne Mahlzeiten werden nicht übernommen.",
+    benefit: "Mit deinem alten Verlauf kann Sigma deinen echten Verbrauch und deinen Gewichtstrend sofort berechnen statt erst nach zwei Wochen.",
+    needsClaude: "Dafür muss Claude mit Sigma verbunden sein.",
+    connectLink: "Claude verbinden",
+    step1: "1. Daten aus der alten App holen",
+    pickApp: "Wähle deine App:",
+    step2: "2. In Claude hochladen",
+    step2Text: "Tipp auf den Knopf. Claude öffnet sich mit fertigem Auftrag. Häng dort mit „+“ deine Datei an (ZIP geht auch) und schick ab. Claude zeigt dir erst eine Übersicht und trägt erst ein, wenn du zustimmst.",
+    otherApp: "meiner alten App",
+    button: "Mit Claude importieren",
+    safe: "Tage, die du schon in Sigma eingetragen hast, bleiben unverändert. Wenn du den Import wiederholst, wird nichts doppelt gezählt.",
+    prompt: "Ich möchte meine Daten aus {app} in Sigma übernehmen. Die Exportdatei hänge ich an. Bitte lies daraus meinen Gewichtsverlauf und meine Tageswerte (Kalorien, Eiweiß, Kohlenhydrate, Fett und alle weiteren Nährstoffe, die drinstehen), keine einzelnen Lebensmittel. Zeig mir zuerst eine kurze Übersicht (Zeitraum, Anzahl Wiegungen und Tage, ein paar Beispielzeilen) und trag nach meinem OK alles mit import_weights und import_day_totals in Sigma ein.",
+    apps: [
+      {
+        id: "mfp",
+        name: "MyFitnessPal",
+        steps: [
+          "Der Export ist nur mit Premium möglich: In der App oder auf myfitnesspal.com in den Einstellungen „Export Data“ (Daten exportieren) öffnen.",
+          "Zeitraum wählen. Du bekommst eine ZIP-Datei mit CSV-Tabellen per E-Mail.",
+          "Ohne Premium: auf myfitnesspal.com unter „Food“ den Bericht „View Full Report (Printable)“ als PDF speichern, oder über die Datenschutz-Einstellungen eine Kopie deiner Daten anfordern (DSGVO).",
+        ],
+      },
+      {
+        id: "cronometer",
+        name: "Cronometer",
+        steps: [
+          "Auf cronometer.com einloggen (die Web-Version kann mehr als die App).",
+          "Unter „Account“ bzw. Einstellungen „Export Data“ öffnen. Das ist kostenlos.",
+          "„Daily Nutrition“ (Tageswerte) und „Biometrics“ (Gewicht) für den ganzen Zeitraum als CSV herunterladen.",
+        ],
+      },
+      {
+        id: "loseit",
+        name: "Lose It!",
+        steps: [
+          "Auf loseit.com einloggen.",
+          "In den Kontoeinstellungen den Datenexport („Export Data“) suchen und starten.",
+          "Du bekommst eine Datei mit CSV-Tabellen (Download oder per E-Mail).",
+        ],
+      },
+      {
+        id: "yazio",
+        name: "Yazio",
+        steps: [
+          "Yazio hat keinen CSV-Export. Mit PRO kannst du im Tagebuch einen PDF-Bericht exportieren, den Claude lesen kann.",
+          "Für alle Daten: per E-Mail an den Datenschutz-Kontakt aus der Yazio-Datenschutzerklärung eine Kopie deiner Daten nach Art. 15 DSGVO anfordern. Die Antwort kann einige Tage dauern.",
+          "Nur das Gewicht: das steht oft auch in Apple Health bzw. Health Connect, ein Screenshot vom Verlauf reicht.",
+        ],
+      },
+      {
+        id: "other",
+        name: "Andere App",
+        steps: [
+          "In den Einstellungen nach „Export“, „Daten herunterladen“ oder „Datenschutz“ suchen.",
+          "Gibt es keinen Export, kannst du eine Kopie deiner Daten nach Art. 15 DSGVO anfordern.",
+          "Notfalls gehen auch Screenshots vom Gewichtsverlauf oder von Wochenübersichten. Claude liest die Werte ab.",
+        ],
+      },
+    ],
   },
 };
 

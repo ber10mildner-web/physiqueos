@@ -871,6 +871,7 @@ const en: Dictionary = {
       { label: "Log a recipe", prompt: "Create a recipe in Sigma from this recipe (photo attached) and log 300 g of it as lunch. Show me your matches first." },
       { label: "Weekly review", prompt: "Do a weekly review of the last 7 days with Sigma, measured against my goal. What went well, what should I change next week?" },
       { label: "What else today?", prompt: "Check in Sigma what I've eaten today. What could I still eat tonight to reach my protein and fibre goals?" },
+      { label: "Bring over my old app", prompt: "I used another tracking app before. I'm attaching the export: bring my weight history and daily totals into Sigma. Show me a summary first." },
     ],
     weeklyTitle: "Your week, summed up automatically",
     weeklyText: "Sigma works out your week every Sunday and sends it to you. From there, one tap opens the detailed review in Claude.",
@@ -1160,6 +1161,69 @@ const en: Dictionary = {
     invalidInput: "Please check your input.",
     notFound: "Not found.",
     unauthorized: "Please sign in again.",
+  },
+  dataImport: {
+    title: "Data from another app",
+    settingsHint: "Bring over weight history and daily totals via Claude",
+    intro: "You don't have to start from zero. Upload your old app's export to Claude, and Claude reads it and adds your weight history and daily totals (calories, macros and whatever else the file has) to Sigma. Single meals are not imported.",
+    benefit: "With your old history, Sigma can work out your real energy use and weight trend right away instead of after two weeks.",
+    needsClaude: "Claude needs to be connected to Sigma for this.",
+    connectLink: "Connect Claude",
+    step1: "1. Get your data from the old app",
+    pickApp: "Pick your app:",
+    step2: "2. Upload it to Claude",
+    step2Text: "Tap the button. Claude opens with the request filled in. Attach your file there with “+” (a ZIP works too) and send. Claude shows you a summary first and only writes once you agree.",
+    otherApp: "my old app",
+    button: "Import with Claude",
+    safe: "Days you already logged in Sigma stay as they are. Repeating the import never counts anything twice.",
+    prompt: "I want to bring my data from {app} into Sigma. I'm attaching the export file. Please read my weight history and daily totals from it (calories, protein, carbs, fat and every other nutrient it has), not single foods. First show me a short summary (date range, number of weigh-ins and days, a few sample rows), and after my OK add everything to Sigma with import_weights and import_day_totals.",
+    apps: [
+      {
+        id: "mfp",
+        name: "MyFitnessPal",
+        steps: [
+          "Export needs Premium: open “Export Data” in the settings of the app or on myfitnesspal.com.",
+          "Pick the date range. You get a ZIP file with CSV tables by email.",
+          "Without Premium: on myfitnesspal.com under “Food”, save “View Full Report (Printable)” as a PDF, or request a copy of your data in the privacy settings (GDPR).",
+        ],
+      },
+      {
+        id: "cronometer",
+        name: "Cronometer",
+        steps: [
+          "Log in on cronometer.com (the web version can do more than the app).",
+          "Open “Export Data” under “Account” or the settings. It's free.",
+          "Download “Daily Nutrition” (daily totals) and “Biometrics” (weight) for the whole period as CSV.",
+        ],
+      },
+      {
+        id: "loseit",
+        name: "Lose It!",
+        steps: [
+          "Log in on loseit.com.",
+          "Find the data export (“Export Data”) in the account settings and start it.",
+          "You get a file with CSV tables (download or email).",
+        ],
+      },
+      {
+        id: "yazio",
+        name: "Yazio",
+        steps: [
+          "Yazio has no CSV export. With PRO you can export a PDF report from the diary, which Claude can read.",
+          "For all your data: email the privacy contact from Yazio's privacy policy and request a copy under Art. 15 GDPR. The answer can take a few days.",
+          "Weight only: it's often in Apple Health or Health Connect too, a screenshot of the chart is enough.",
+        ],
+      },
+      {
+        id: "other",
+        name: "Other app",
+        steps: [
+          "Look in the settings for “Export”, “Download data” or “Privacy”.",
+          "If there's no export, request a copy of your data under Art. 15 GDPR.",
+          "Screenshots of your weight chart or weekly overviews work too. Claude reads the values off them.",
+        ],
+      },
+    ],
   },
 };
 

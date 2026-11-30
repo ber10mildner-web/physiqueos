@@ -44,6 +44,8 @@ import de from "@/lib/i18n/de";
 import { fmt } from "@/lib/i18n";
 import { energyMismatch } from "@/lib/nutrition/energy-check";
 import { hasSchedule, isDue } from "@/lib/medication-schedule";
+import { importDayTotals, importWeights } from "@/lib/data/import";
+import { summarizeDates } from "@/lib/import/plan";
 
 export const INSTRUCTIONS = `Sigma is the user's personal nutrition, body, training and wellbeing tracker (German/English).
 Conventions: dates are YYYY-MM-DD in the user's time zone (Europe/Berlin unless told otherwise). Food nutrients are per 100 g; amounts in grams.
@@ -74,7 +76,9 @@ Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, lig
 
 Day notes: the user keeps an optional journal per day (day_notes in get_period_summary, day_note in get_day) with tags (sick, pain, poor_sleep, stress, travel, alcohol, eating_out). In reviews, link tagged days to weight (e.g. water after alcohol or eating out), training (skipped or lighter sessions, lower ratings) and nutrition. When the user tells you about something special on a day (illness, pain, little sleep, a changed training plan because of it), offer to save it with log_day_note; it adds to the existing note and never overwrites what the user wrote.
 
-Skin and medication: log_skin and log_medication record what the user tells you. You may point out patterns, but never give medical advice or suggest changing medication; refer to a doctor.`;
+Skin and medication: log_skin and log_medication record what the user tells you. You may point out patterns, but never give medical advice or suggest changing medication; refer to a doctor.
+
+Import from other apps (MyFitnessPal, Cronometer, Lose It, Yazio, FDDB, Fit IA …): the user uploads their export (CSV/ZIP/JSON/PDF or screenshots) to you. Take over only the weight history and the daily nutrition totals, never single foods. Read the file, convert units (lb -> kg: x 0.4536; kJ -> kcal: / 4.184; sodium vs. salt as printed), drop obviously broken rows, then show the user a short summary before writing: date range, number of weigh-ins and days, a few sample rows. After they confirm, call import_weights and import_day_totals with up to 1000 rows per call (several calls for longer histories, never splitting one day across calls). Per-meal totals may be passed with a meal; otherwise each day becomes one entry. Days the user already logged in Sigma are skipped and re-imports replace earlier imports, so repeating is safe. Report what was written and skipped. Only use values that are in the file.`;
 
 const date = z.string().refine(isIsoDate, "YYYY-MM-DD");
 const meal = z.enum(["breakfast", "pre_workout", "lunch", "post_workout", "dinner", "snack"]);
@@ -592,6 +596,41 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     async (a: { name: string; dose?: string; date?: string }) => {
       const res = await logMedicationByName({ name: a.name, dose: a.dose ?? null, date: a.date ?? today(), source: "claude" }, ctx);
       return res.ok ? json({ ok: true }) : fail(res.error);
+    },
+    true,
+  );
+
+  const nutrientTotals = Object.fromEntries(NUTRIENT_KEYS.map((k) => [k, z.number().min(0).optional().describe(`${NUTRIENTS[k].unit} for the whole day (or meal)`)])) as Record<
+    (typeof NUTRIENT_KEYS)[number],
+    z.ZodOptional<z.ZodNumber>
+  >;
+
+  tool(
+    "import_weights",
+    "Bulk import of a weight history from another app's export (up to 1000 rows per call, kg). Days that already have a weight in Sigma are kept unless overwrite=true. Show the user a summary and get their OK first.",
+    z.object({ weights: z.array(z.object({ date, weight_kg: z.number().min(20).max(400) })).min(1).max(1000), overwrite: z.boolean().default(false) }),
+    async (a: { weights: { date: string; weight_kg: number }[]; overwrite: boolean }) => {
+      if (a.weights.some((w) => w.date > today())) return fail("Dates in the future are not allowed");
+      const res = await importWeights(a.weights, a.overwrite, ctx);
+      return res.ok ? json({ ok: true, written: res.written, skipped_existing: res.skipped.length, skipped_dates: summarizeDates(res.skipped) }) : fail(res.error);
+    },
+    true,
+  );
+
+  tool(
+    "import_day_totals",
+    "Bulk import of daily nutrition totals from another app's export (up to 1000 rows per call). Each row is one day (or one meal of a day, with meal) with the totals as printed in the file; energy_kcal is required, give every other nutrient the file has. Rows become diary entries named \"Import aus <app>\" and count in all totals, averages and the measured maintenance calories. Days the user already logged in Sigma are skipped; days imported before are replaced, so keep all rows of one day in the same call. Show the user a summary and get their OK first.",
+    z.object({
+      app: z.string().min(1).max(60).describe("Name of the source app, e.g. MyFitnessPal"),
+      days: z.array(z.object({ date, meal: meal.optional().describe("Only when the file has per-meal totals"), ...nutrientTotals })).min(1).max(1000),
+    }),
+    async (a: { app: string; days: ({ date: string; meal?: z.infer<typeof meal> } & Record<string, number | string | undefined>)[] }) => {
+      if (a.days.some((d) => d.date > today())) return fail("Dates in the future are not allowed");
+      const rows = a.days.map(({ date: d, meal: m, ...n }) => ({ date: d, meal: m, nutrients: n as Record<string, number | undefined> }));
+      const res = await importDayTotals({ app: a.app, rows }, ctx);
+      return res.ok
+        ? json({ ok: true, entries_written: res.written, days_written: res.days, earlier_import_entries_replaced: res.replaced, skipped_already_logged_days: summarizeDates(res.skippedLoggedDays), skipped_without_kcal: summarizeDates(res.emptyRows) })
+        : fail(res.error);
     },
     true,
   );
