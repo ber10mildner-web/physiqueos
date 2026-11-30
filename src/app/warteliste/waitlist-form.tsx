@@ -42,7 +42,7 @@ export function WaitlistForm({ source, contact }: { source?: string; contact?: s
         <label className="space-y-1 text-xs text-muted">
           <span>Nutzt du KI im Alltag?</span>
           <select name="ai_use" defaultValue="" className={cx(inputClass, "px-3 text-[15px]")}>
-            <option value="">Keine Angabe</option>
+            <option value="">Wählen …</option>
             {AI_USE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -53,7 +53,7 @@ export function WaitlistForm({ source, contact }: { source?: string; contact?: s
         <label className="space-y-1 text-xs text-muted">
           <span>Deine App gerade?</span>
           <select name="current_app" defaultValue="" className={cx(inputClass, "px-3 text-[15px]")}>
-            <option value="">Keine Angabe</option>
+            <option value="">Wählen …</option>
             {CURRENT_APP_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
