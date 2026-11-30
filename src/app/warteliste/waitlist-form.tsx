@@ -2,7 +2,8 @@
 import { useActionState } from "react";
 import { Check } from "lucide-react";
 import { joinWaitlist, type WaitlistState } from "./actions";
-import { Button, Input, Notice } from "@/components/ui";
+import { Button, Input, Notice, inputClass, cx } from "@/components/ui";
+import { AI_USE_OPTIONS, CURRENT_APP_OPTIONS } from "./options";
 
 export function WaitlistForm({ source, contact }: { source?: string; contact?: string }) {
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, undefined);
@@ -37,10 +38,34 @@ export function WaitlistForm({ source, contact }: { source?: string; contact?: s
         E-Mail-Adresse
       </label>
       <Input id="waitlist-email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="deine@email.de" required className="h-12 text-base" />
+      <div className="grid grid-cols-2 gap-2">
+        <label className="space-y-1 text-xs text-muted">
+          <span>Nutzt du KI im Alltag?</span>
+          <select name="ai_use" defaultValue="" className={cx(inputClass, "px-3 text-[15px]")}>
+            <option value="">Keine Angabe</option>
+            {AI_USE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1 text-xs text-muted">
+          <span>Deine App gerade?</span>
+          <select name="current_app" defaultValue="" className={cx(inputClass, "px-3 text-[15px]")}>
+            <option value="">Keine Angabe</option>
+            {CURRENT_APP_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <label className="flex items-start gap-3 text-sm text-muted">
         <input name="consent" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" />
         <span>
-          Ich bin einverstanden, dass Sigma meine E-Mail-Adresse speichert, um mich zum Start zu informieren. Ich kann das jederzeit widerrufen. Details unter{" "}
+          Ich bin einverstanden, dass Sigma meine E-Mail-Adresse (und meine freiwilligen Antworten) speichert, um mich zum Start zu informieren. Ich kann das jederzeit widerrufen. Details unter{" "}
           <a href="#datenschutz" className="text-text underline underline-offset-2">
             Datenschutz
           </a>

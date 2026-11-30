@@ -18,7 +18,7 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [x] Haut (Pickel) und Medikamente als Tagesprotokoll
 - [x] Stairmaster-/Gerätefoto mit Garmin verrechnen (genauere Kalorien)
 - [x] Mahlzeit per Foto in der App: Foto, optional Rezept und Abweichungen, Gewicht; KI erkennt nur Zutaten, Werte aus der Sigma-Datenbank, Wasserverlust-Aufschlag, Kostendeckel pro Person
-- [x] Tageszitat
+- [x] Tageszitat (2026-11-30 wieder entfernt: kostete nur Zeit beim Öffnen)
 - [x] Kalorienziel pro Wochentag (z. B. Cardio-Tage Di/Do mehr)
 - [x] Claude-Auswertung aus der App heraus (öffnet die Claude-App, kostenlos über den Konnektor)
 - [x] Grundnahrungsmittel in der Suche (Apfel, Kiwi, Zwiebel, Reis …): ca. 260 Lebensmittel mit deutschen Namen, Ballaststoffen und Vitaminen, erscheinen vor Open Food Facts (2026-11-21)

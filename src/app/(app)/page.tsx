@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ensureRoutines } from "@/lib/data/routines";
-import { CalendarDays, Camera, ChevronRight, Quote, Scale, Sparkles } from "lucide-react";
-import { quoteOfDay } from "@/lib/quotes";
+import { CalendarDays, Camera, ChevronRight, Scale, Sparkles } from "lucide-react";
 import { claudeLink } from "@/lib/claude-link";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
@@ -121,15 +120,6 @@ export default async function DashboardPage() {
       </header>
 
       <div className="space-y-4">
-        <figure className="flex gap-3 rounded-3xl border border-line bg-surface px-4 py-3.5">
-          <Quote className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-          <div>
-            <figcaption className="text-xs text-muted">{t.quote.title}</figcaption>
-            <blockquote className="mt-0.5 text-[15px] leading-snug">{quoteOfDay(today, locale)}</blockquote>
-          </div>
-        </figure>
-
-
         <Card>
           <DaySummary totals={totals} goal={goal} t={t} locale={locale} entries={todays.map(({ food_name, amount_g, nutrients_per_100g }) => ({ food_name, amount_g, nutrients_per_100g }))} />
           {!goal && (
