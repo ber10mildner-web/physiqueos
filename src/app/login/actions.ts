@@ -11,6 +11,7 @@ const schema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(8),
   mode: z.enum(["signin", "signup"]),
+  consent: z.string().optional(),
 });
 
 export async function authenticate(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -20,7 +21,7 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
     const pwIssue = parsed.error.issues.some((i) => i.path[0] === "password");
     return { error: pwIssue ? t.auth.passwordTooShort : t.errors.invalidInput };
   }
-  const { email, password, mode } = parsed.data;
+  const { email, password, mode, consent } = parsed.data;
   const supabase = await createClient();
 
   if (mode === "signin") {
@@ -29,12 +30,15 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
     redirect("/");
   }
 
+  // Health data (Art. 9 GDPR) needs explicit consent before an account exists.
+  if (consent !== "yes") return { error: t.auth.consentMissing };
+
   const h = await headers();
   const origin = process.env.NEXT_PUBLIC_SITE_URL || h.get("origin") || `https://${h.get("host")}`;
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback`, data: { locale } },
+    options: { emailRedirectTo: `${origin}/auth/callback`, data: { locale, health_consent_at: new Date().toISOString() } },
   });
   if (error) return { error: error.message };
   // If email confirmation is disabled in Supabase, the user is signed in right away.
