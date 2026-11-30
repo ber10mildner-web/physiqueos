@@ -79,8 +79,6 @@ const en: Dictionary = {
     weekChange: "Change (7 days)",
     noWeight: "No weight logged yet.",
     quickActions: "Quick actions",
-    scan: "Scan",
-    addFood: "Log food",
     logWeight: "Weight",
     addPhoto: "Photo",
     phase: "Phase",
