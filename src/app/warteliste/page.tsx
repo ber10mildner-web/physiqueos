@@ -113,7 +113,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/warteli
       <section id="datenschutz" className="mt-12 scroll-mt-6 border-t border-line pt-6 text-xs leading-relaxed text-faint">
         <h2 className="mb-2 text-sm font-medium text-muted">Datenschutz</h2>
         <p>
-          Wir speichern nur deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung und, falls vorhanden, über welchen Link du gekommen bist. Wir nutzen die Adresse
+          Wir speichern nur deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung, falls vorhanden über welchen Link du gekommen bist, und deine freiwilligen Antworten zu KI und bisheriger App. Die Antworten nutzen wir nur gesammelt, um Sigma besser auf die Interessierten auszurichten. Wir nutzen die Adresse
           ausschließlich, um dich über den Start von Sigma zu informieren, und geben sie nicht weiter. Gespeichert wird bei Supabase auf Servern in Frankfurt, die
           Seite läuft bei Vercel. Du kannst deine Einwilligung jederzeit widerrufen, dann löschen wir deine Adresse
           {contact ? (

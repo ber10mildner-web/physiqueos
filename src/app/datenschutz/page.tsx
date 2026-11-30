@@ -105,8 +105,8 @@ export default function DatenschutzPage() {
 
       <H2>9. Warteliste</H2>
       <p>
-        Trägst du dich auf der Warteliste ein, speichern wir deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung und gegebenenfalls, über welchen Link du gekommen
-        bist. Wir nutzen sie nur, um dich über den Start von Sigma zu informieren (Art. 6 Abs. 1 lit. a DSGVO). Nach dem Start löschen wir die Warteliste.
+        Trägst du dich auf der Warteliste ein, speichern wir deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung, gegebenenfalls über welchen Link du gekommen
+        bist, und deine freiwilligen Antworten, welche KI und welche Tracking-App du nutzt (nur gesammelt ausgewertet, um Sigma auszurichten). Wir nutzen sie nur, um dich über den Start von Sigma zu informieren (Art. 6 Abs. 1 lit. a DSGVO). Nach dem Start löschen wir die Warteliste.
       </p>
 
       <H2>10. Cookies und Speicher auf deinem Gerät</H2>

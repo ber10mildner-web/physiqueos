@@ -962,9 +962,6 @@ const de = {
     waiting: "{n} warten",
     queuedShort: "gespeichert, wird gesendet",
   },
-  quote: {
-    title: "Gedanke des Tages",
-  },
   askClaude: {
     title: "Mit Claude auswerten",
     hint: "Öffnet die Claude-App mit einer fertigen Frage. Claude liest deine Sigma-Daten über den Konnektor, ohne Zusatzkosten.",

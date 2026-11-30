@@ -959,9 +959,6 @@ const en: Dictionary = {
     waiting: "{n} waiting",
     queuedShort: "saved, will be sent",
   },
-  quote: {
-    title: "Thought of the day",
-  },
   askClaude: {
     title: "Analyse with Claude",
     hint: "Opens the Claude app with a ready-made question. Claude reads your Sigma data through the connector, at no extra cost.",

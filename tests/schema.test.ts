@@ -37,7 +37,7 @@ beforeAll(async () => {
   `);
   const sql = readFileSync(path.join(import.meta.dirname, "../supabase/migrations/20261119000000_init.sql"), "utf8");
   await db.exec(sql.replace("create extension if not exists pgcrypto;", ""));
-  for (const f of ["20261120000000_grants.sql", "20261120000100_recipes_training_api.sql", "20261120000200_garmin.sql", "20261120000300_service_role_grants.sql", "20261120000400_sigma.sql", "20261121000000_routines.sql", "20261122000000_today_week.sql", "20261122000100_meal_slots.sql", "20261123000000_entry_order.sql", "20261123000100_ai_usage.sql", "20261123000200_waitlist.sql", "20261123000300_body_goal.sql", "20261124000000_body_goal_type.sql", "20261124000100_label_off_cache.sql", "20261125000000_fixed_meals_water.sql", "20261126000000_medication_schedule.sql", "20261128000000_day_notes.sql", "20261129000000_weekly_summary_onboarding.sql"]) {
+  for (const f of ["20261120000000_grants.sql", "20261120000100_recipes_training_api.sql", "20261120000200_garmin.sql", "20261120000300_service_role_grants.sql", "20261120000400_sigma.sql", "20261121000000_routines.sql", "20261122000000_today_week.sql", "20261122000100_meal_slots.sql", "20261123000000_entry_order.sql", "20261123000100_ai_usage.sql", "20261123000200_waitlist.sql", "20261123000300_body_goal.sql", "20261124000000_body_goal_type.sql", "20261124000100_label_off_cache.sql", "20261125000000_fixed_meals_water.sql", "20261126000000_medication_schedule.sql", "20261128000000_day_notes.sql", "20261129000000_weekly_summary_onboarding.sql", "20261130000100_waitlist_questions.sql"]) {
     await db.exec(readFileSync(path.join(import.meta.dirname, "../supabase/migrations", f), "utf8"));
   }
   await db.exec(`
@@ -52,6 +52,9 @@ describe("schema", () => {
       await db.exec(`select public.join_waitlist('  Max@Example.de ', 'TikTok')`);
       await db.exec(`select public.join_waitlist('max@example.de', 'instagram')`);
       await db.exec(`select public.join_waitlist('eva@example.de', 'x; drop table')`);
+      await db.exec(`select public.join_waitlist('eva@example.de', null, 'Claude', 'yazio')`);
+      await db.exec(`select public.join_waitlist('eva@example.de', null, null, null)`);
+      await db.exec(`select public.join_waitlist('max@example.de', null, 'nonsense', 'drop table')`);
       await expect(db.exec(`select public.join_waitlist('kein-at-zeichen', null)`)).rejects.toThrow(/check constraint/);
       await expect(db.exec(`select * from public.waitlist`)).rejects.toThrow(/permission denied/);
       await expect(db.exec(`insert into public.waitlist (email) values ('a@b.de')`)).rejects.toThrow(/permission denied/);
@@ -60,10 +63,12 @@ describe("schema", () => {
       await db.exec("reset role;");
     }
     await expect(as(A, () => db.exec(`select * from public.waitlist`))).rejects.toThrow(/permission denied/);
-    const r = await db.query<{ email: string; source: string | null }>(`select email, source from public.waitlist order by email`);
+    const r = await db.query<{ email: string; source: string | null; ai_use: string | null; current_app: string | null }>(
+      `select email, source, ai_use, current_app from public.waitlist order by email`,
+    );
     expect(r.rows).toEqual([
-      { email: "eva@example.de", source: null },
-      { email: "max@example.de", source: "tiktok" },
+      { email: "eva@example.de", source: null, ai_use: "claude", current_app: "yazio" },
+      { email: "max@example.de", source: "tiktok", ai_use: null, current_app: null },
     ]);
   });
 
