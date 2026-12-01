@@ -1,5 +1,5 @@
 /**
- * Weekly summary ("Wöchentliche Zusammenfassung"): turns the numbers Sigma already
+ * Weekly summary ("Wöchentliche Zusammenfassung"): turns the numbers Metra already
  * computes for the week page and the Sunday check-in into a few short lines for a
  * push notification and the start page. Plain arithmetic, no AI. Pure (tested).
  */

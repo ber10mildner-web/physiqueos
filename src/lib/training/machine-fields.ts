@@ -1,6 +1,6 @@
 /**
  * Which display values make sense for which cardio machine. The user types them
- * in after the session (about 10 seconds, no photo, no AI); Sigma combines them
+ * in after the session (about 10 seconds, no photo, no AI); Metra combines them
  * with the watch data in cardio-kcal.ts. Pure (tested).
  */
 import type { CardioActivity } from "@/lib/data/types";

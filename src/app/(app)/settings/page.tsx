@@ -11,6 +11,9 @@ import { GoalForm } from "./goal-form";
 import { CoachCard } from "@/components/coach-card";
 import { loadCoach } from "@/lib/coach";
 import { LanguageSwitch } from "./language-switch";
+import { ThemeSwitch } from "./theme-switch";
+import { cookies } from "next/headers";
+import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { signOut } from "@/app/login/actions";
 import { fmt } from "@/lib/i18n";
 import { LegalLinks } from "@/components/legal/legal-page";
@@ -22,6 +25,7 @@ export default async function SettingsPage() {
   const [{ t }, profile, weight, today, ctx] = await Promise.all([getI18n(), getProfile(), getLatestWeight(), getToday(), requireUser()]);
   const { email } = ctx;
   const [goal, coach] = await Promise.all([getGoalOn(today), loadCoach(today, ctx, { profile })]);
+  const themeCookie = (await cookies()).get(THEME_COOKIE)?.value;
 
   return (
     <Page>
@@ -94,6 +98,10 @@ export default async function SettingsPage() {
         <Card>
           <SectionTitle>{t.settings.language}</SectionTitle>
           <LanguageSwitch />
+        </Card>
+        <Card>
+          <SectionTitle>{t.settings.theme}</SectionTitle>
+          <ThemeSwitch current={isTheme(themeCookie) ? themeCookie : "system"} />
         </Card>
         <Card>
           <SectionTitle>{t.settings.account}</SectionTitle>

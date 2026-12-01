@@ -41,7 +41,7 @@ export default function ImpressumPage() {
       <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
       <H2>Hinweis zu Gesundheitsthemen</H2>
       <p>
-        Sigma ist eine App für Ernährung, Training und Fortschritt und kein Medizinprodukt. Hinweise und Auswertungen beruhen auf deinen Einträgen und auf Schätzungen.
+        Metra ist eine App für Ernährung, Training und Fortschritt und kein Medizinprodukt. Hinweise und Auswertungen beruhen auf deinen Einträgen und auf Schätzungen.
         Sie ersetzen keine ärztliche Beratung.
       </p>
       <H2>Lebensmitteldaten</H2>

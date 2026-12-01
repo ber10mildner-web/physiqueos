@@ -20,7 +20,7 @@ Du brauchst zwei kostenlose Konten: **Supabase** (Datenbank, Login, Fotospeicher
 5. Und zuletzt mit [`supabase/migrations/20261120000100_recipes_training_api.sql`](../supabase/migrations/20261120000100_recipes_training_api.sql) (Rezepte, Training, Wasser, Schlaf, Claude-Zugang).
 6. Für den Garmin-Abgleich: [`supabase/migrations/20261120000200_garmin.sql`](../supabase/migrations/20261120000200_garmin.sql).
 7. Rechte für Claude-Anbindung und Garmin: [`supabase/migrations/20261120000300_service_role_grants.sql`](../supabase/migrations/20261120000300_service_role_grants.sql).
-8. Sigma-Funktionen (Trainingsbewertung, Gerätefoto, Haut & Medikamente, Ziele pro Wochentag): [`supabase/migrations/20261120000400_sigma.sql`](../supabase/migrations/20261120000400_sigma.sql).
+8. Metra-Funktionen (Trainingsbewertung, Gerätefoto, Haut & Medikamente, Ziele pro Wochentag): [`supabase/migrations/20261120000400_sigma.sql`](../supabase/migrations/20261120000400_sigma.sql).
 9. Trainingszeiten, Gefühl pro Übung, wiederkehrendes Cardio, Supplemente mit Nährwerten: [`supabase/migrations/20261121000000_routines.sql`](../supabase/migrations/20261121000000_routines.sql).
 10. Trainingstage für Pläne (Startseite „heute & morgen“) und Garmin-Kalorien für den Tagesverbrauch: [`supabase/migrations/20261122000000_today_week.sql`](../supabase/migrations/20261122000000_today_week.sql).
 
@@ -75,20 +75,20 @@ Ohne eigenen Schlüssel nutzt die App den `DEMO_KEY`, der nur wenige Anfragen pr
 ## Claude verbinden
 
 1. In der App: **Profil → Claude verbinden → Verbindung erstellen**. Die angezeigte Adresse kopieren (sie wird nur einmal gezeigt und ist wie ein Passwort).
-2. Auf <https://claude.ai>: **Einstellungen → Konnektoren → Eigenen Konnektor hinzufügen**. Name `Sigma`, als URL die kopierte Adresse.
+2. Auf <https://claude.ai>: **Einstellungen → Konnektoren → Eigenen Konnektor hinzufügen**. Name `Metra`, als URL die kopierte Adresse.
 3. In einem Chat den Konnektor einschalten und z. B. schreiben: „Mach mir eine Wochenauswertung“ oder ein Foto einer Zutatenliste schicken: „Leg daraus ein Rezept an, gekocht 1.150 g“.
 
 Verbindung verloren oder Adresse geteilt? In der App widerrufen und eine neue erstellen.
 
 ## Fotos von Mahlzeiten, Rezepten und Etiketten
 
-Sigma hat keine eigene, bezahlte Foto-KI. Fotos liest die KI des Nutzers über den Claude-Konnektor (Knopf **Claude** bei jeder Mahlzeit, **Etikett mit Claude eintragen** wenn ein Barcode nicht gefunden wird, **Kostenlos mit Claude auslesen** beim Cardio-Display). Dafür braucht es keinen API-Schlüssel und es entstehen keine Kosten.
+Metra hat keine eigene, bezahlte Foto-KI. Fotos liest die KI des Nutzers über den Claude-Konnektor (Knopf **Claude** bei jeder Mahlzeit, **Etikett mit Claude eintragen** wenn ein Barcode nicht gefunden wird, **Kostenlos mit Claude auslesen** beim Cardio-Display). Dafür braucht es keinen API-Schlüssel und es entstehen keine Kosten.
 
 Ein alter `ANTHROPIC_API_KEY` in Vercel wird nicht mehr benutzt und kann gelöscht werden. Die Tabelle `ai_usage` bleibt in der Datenbank, wird aber nicht mehr beschrieben.
 
 ## Wöchentliche Zusammenfassung (Push)
 
-Nutzer schalten sie unter **Profil → Wöchentliche Zusammenfassung** ein. Sigma rechnet jeden Sonntag gegen 18 Uhr die Woche aus (ohne KI) und schickt sie als Push-Nachricht. Ohne Push steht sie sonntags und montags auf der Startseite.
+Nutzer schalten sie unter **Profil → Wöchentliche Zusammenfassung** ein. Metra rechnet jeden Sonntag gegen 18 Uhr die Woche aus (ohne KI) und schickt sie als Push-Nachricht. Ohne Push steht sie sonntags und montags auf der Startseite.
 
 Einmalig einrichten:
 
@@ -98,7 +98,7 @@ Einmalig einrichten:
    - `VAPID_PRIVATE_KEY` = Private Key (geheim halten)
    - optional `VAPID_SUBJECT` = `mailto:deine@adresse.de` (sonst wird `LEGAL_EMAIL` genommen)
 3. `CRON_SECRET` muss gesetzt sein (gibt es schon für Garmin). Der Zeitplan steht in `vercel.json` (`0 17 * * 0` = Sonntag 17 Uhr UTC).
-4. **Redeploy**. Auf dem iPhone funktioniert Push nur, wenn Sigma zum Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer).
+4. **Redeploy**. Auf dem iPhone funktioniert Push nur, wenn Metra zum Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer).
 
 Zum Ausprobieren gibt es unter dem Schalter **Jetzt eine Test-Nachricht schicken**.
 

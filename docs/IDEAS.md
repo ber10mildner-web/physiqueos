@@ -11,13 +11,13 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [x] Training: Übungsbibliothek, eigene Übungen, Pläne, Sätze/Wiederholungen/Gewicht, Bestleistungen, Kraftverlauf, Cardio
 - [~] Garmin (Versuch gebaut 2026-11-20: einmalige Anmeldung am Computer, danach täglicher Abgleich; muss sich im Alltag bewähren): Schlaf-Score, HRV, Ruhepuls, Aktivitäten (offizielle API nur für Firmen; privat inoffiziell oder über Strava)
 
-## Sigma-Ausbau (2026-11-20)
+## Metra-Ausbau (2026-11-20)
 
-- [x] Name „Sigma“
+- [x] Name „Metra“
 - [x] Subjektive Trainingsbewertung (Gefühl, Energie, Anstrengung, Notiz)
 - [x] Haut (Pickel) und Medikamente als Tagesprotokoll
 - [x] Stairmaster-/Gerätefoto mit Garmin verrechnen (genauere Kalorien)
-- [x] Mahlzeit per Foto in der App: Foto, optional Rezept und Abweichungen, Gewicht; KI erkennt nur Zutaten, Werte aus der Sigma-Datenbank, Wasserverlust-Aufschlag, Kostendeckel pro Person
+- [x] Mahlzeit per Foto in der App: Foto, optional Rezept und Abweichungen, Gewicht; KI erkennt nur Zutaten, Werte aus der Metra-Datenbank, Wasserverlust-Aufschlag, Kostendeckel pro Person
 - [x] Tageszitat (2026-11-30 wieder entfernt: kostete nur Zeit beim Öffnen)
 - [x] Kalorienziel pro Wochentag (z. B. Cardio-Tage Di/Do mehr)
 - [x] Claude-Auswertung aus der App heraus (öffnet die Claude-App, kostenlos über den Konnektor)
@@ -41,7 +41,7 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [x] Gesamter Kalorienverbrauch pro Tag (Grundumsatz + Schritte/Garmin + Cardio + Krafttraining + Verdauung) und Bilanz zum Gegessenen
 - [x] Wochenrückblick als eigene Seite (Kalorien pro Tag, Bilanz, Eiweiß, Ballaststoffe, Wasser, Gewicht, Training, Schlaf, Nährstoff-Hinweise, Knopf für Claude)
 - [x] Offline: installierte App zeigt besuchte Seiten ohne Netz; Wasser, Favoriten-Tipps und Gewicht werden gespeichert und später gesendet
-- [x] Visuell: Bilder (Emoji-Icons) für Lebensmittel, Mahlzeit-Karten mit Makros, Wochenleiste oben (eigener Sigma-Stil, nicht Fitia nachgebaut)
+- [x] Visuell: Bilder (Emoji-Icons) für Lebensmittel, Mahlzeit-Karten mit Makros, Wochenleiste oben (eigener Metra-Stil, nicht Fitia nachgebaut)
 - [x] Wasser mit einem Tipp auf der Startseite (Gläser)
 - [x] Hinweis bei fehlenden Nährstoffen (Vergleich mit DGE-Referenzwerten, nur wenn genug Daten da sind)
 - [x] Eiweiß pro Mahlzeit (Ziel ≈ 0,4 g/kg pro Mahlzeit)
@@ -79,7 +79,7 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 
 ## Kommerzialisierung / für andere Leute
 
-- [ ] **Supplement-Empfehlungen mit Affiliate-Links (Idee Leo, 2026-11-21):** Sigma erkennt aus den Ernährungsdaten, welche Nährstoffe dauerhaft fehlen (z. B. Vitamin D im Winter, Omega 3 ohne Fisch, Magnesium), und schlägt passende Supplemente vor, mit Affiliate-Codes (Sigma verdient mit). Voraussetzungen: genug Tage mit Mikronährstoff-Daten (Abdeckung anzeigen), Referenzwerte (DGE/EFSA), vorsichtige Formulierung (keine Heilversprechen, Hinweis „kein Ersatz für ärztlichen Rat“), Affiliate-Links klar als Werbung kennzeichnen (Pflicht in DE/AT), Höchstmengen beachten (z. B. Vitamin D, Zink).
+- [ ] **Supplement-Empfehlungen mit Affiliate-Links (Idee Leo, 2026-11-21):** Metra erkennt aus den Ernährungsdaten, welche Nährstoffe dauerhaft fehlen (z. B. Vitamin D im Winter, Omega 3 ohne Fisch, Magnesium), und schlägt passende Supplemente vor, mit Affiliate-Codes (Metra verdient mit). Voraussetzungen: genug Tage mit Mikronährstoff-Daten (Abdeckung anzeigen), Referenzwerte (DGE/EFSA), vorsichtige Formulierung (keine Heilversprechen, Hinweis „kein Ersatz für ärztlichen Rat“), Affiliate-Links klar als Werbung kennzeichnen (Pflicht in DE/AT), Höchstmengen beachten (z. B. Vitamin D, Zink).
 - [ ] **Für andere Leute nutzbar machen.** Stand 2026-11-21: Die Grundlage ist da. Jede Tabelle hat eine Nutzer-ID und Row Level Security (jeder sieht nur seine Daten, mit Tests abgesichert), Login per E-Mail-Link, Deutsch/Englisch, Claude-Zugang pro Nutzer mit eigenem Token. Was für echte Fremdnutzer noch fehlt:
   - **Vor dem Launch ausmisten (Leo, 2026-11-24):** Was Leo selbst ein paar Wochen nicht benutzt, fliegt raus oder wandert in die Einstellungen; doppelte Funktionen zusammenlegen. Neue Nutzer sehen am Anfang nur Essen, Gewicht und Training, der Rest kommt nach und nach dazu
   - Registrierung öffnen + Onboarding (Ziel, Größe, Gewicht in 3 Schritten)
@@ -123,18 +123,18 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 
 - (hier landet alles, was du beim Testen schreibst)
 - Kalender verknüpfen, z. B. geplante Trainings und Cardio-Tage im Handykalender (später)
-- Trading Journal verknüpfen. Vorschlag: als eigene kleine App, damit Sigma bei Körper und Gesundheit bleibt; Claude kann beide später gemeinsam auswerten
-- Eigener Claude-Chat direkt in Sigma (kostet API-Guthaben, ca. 2–10 Cent pro Frage). Entschieden 2026-11-20: vorerst kostenlos über die Claude-App
+- Trading Journal verknüpfen. Vorschlag: als eigene kleine App, damit Metra bei Körper und Gesundheit bleibt; Claude kann beide später gemeinsam auswerten
+- Eigener Claude-Chat direkt in Metra (kostet API-Guthaben, ca. 2–10 Cent pro Frage). Entschieden 2026-11-20: vorerst kostenlos über die Claude-App
 
 ## Rezepte & Wearables (2026-11-24)
 
 - [x] Rezeptbereich mit Filtern (Viel Protein, Ballaststoffe, unter 500 kcal, gut für die Haut, Eisen gut verwertbar, Omega-3, Calcium, Vitamin D, vegetarisch/vegan, „Passt zu deinen Lücken“) mit kurzer Erklärung und „Gut zu wissen“ zur Aufnahme (Bioverfügbarkeit nur als grobe Faustregel); 19 Rezeptideen mit USDA-Werten zum Übernehmen
 - [ ] Mehr Rezeptideen (z. B. Leos Lieblingsgerichte, Thermomix-Klassiker) und weitere Filter (z. B. „gut für den Schlaf“, „vor dem Training“)
-- [ ] Andere Wearables neben Garmin (Polar, Fitbit, Whoop, Apple Watch …): am besten über Apple Health bzw. Health Connect (Android). Braucht eine native App-Hülle, eine reine Web-App kommt da nicht ran. Strava ginge schon jetzt direkt. Angehen, wenn Sigma in den App Store soll.
+- [ ] Andere Wearables neben Garmin (Polar, Fitbit, Whoop, Apple Watch …): am besten über Apple Health bzw. Health Connect (Android). Braucht eine native App-Hülle, eine reine Web-App kommt da nicht ran. Strava ginge schon jetzt direkt. Angehen, wenn Metra in den App Store soll.
 
 ## Datenqualität, Widget, Einnahme-Rhythmus (2026-11-26)
 
-- [x] Kalorien-Plausibilitätscheck: passen kcal nicht zu Eiweiß/KH/Fett (z. B. REWE Bio Zwiebel rot mit 326 statt ~27 kcal in Open Food Facts), warnt Sigma beim Eintragen und bietet den berechneten Wert an; Claude bekommt die Warnung auch
+- [x] Kalorien-Plausibilitätscheck: passen kcal nicht zu Eiweiß/KH/Fett (z. B. REWE Bio Zwiebel rot mit 326 statt ~27 kcal in Open Food Facts), warnt Metra beim Eintragen und bietet den berechneten Wert an; Claude bekommt die Warnung auch
 - [x] Widget mit übrigen kcal und Makros für Home- und Sperrbildschirm (iPhone über die kostenlose App Scriptable), App-Schnellzugriffe am Icon (Android)
 - [ ] Echtes Widget ohne Umweg: braucht eine native App-Hülle (z. B. Capacitor), zusammen mit Apple Health / Health Connect angehen
 - [x] Supplements und Medikamente: alle X Tage und Zyklen (z. B. 3 Wochen nehmen, 1 Woche Pause), zusätzlich zu festen Wochentagen
@@ -147,8 +147,8 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 
 ## KI-Verbindung als Mittelpunkt (2026-11-29, Leo)
 
-- [x] Bezahlte Foto-Erkennung in der App entfernt (Mahlzeit, Etikett, Cardio-Display): Fotos liest die eigene KI des Nutzers über den Claude-Konnektor, Sigma hat keine KI-Kosten
-- [x] Wöchentliche Zusammenfassung mit Schalter: Sigma rechnet sonntags selbst (ohne KI), Push + Karte auf der Startseite, Knopf „Mit Claude besprechen“
+- [x] Bezahlte Foto-Erkennung in der App entfernt (Mahlzeit, Etikett, Cardio-Display): Fotos liest die eigene KI des Nutzers über den Claude-Konnektor, Metra hat keine KI-Kosten
+- [x] Wöchentliche Zusammenfassung mit Schalter: Metra rechnet sonntags selbst (ohne KI), Push + Karte auf der Startseite, Knopf „Mit Claude besprechen“
 - [x] Einrichtung nach der Registrierung (/willkommen) mit „Claude verbinden“ als Hauptschritt und Beispiel-Prompts
 - [ ] Idee: Push-Erinnerung, wenn bis abends nichts eingetragen ist (gleicher Push-Weg, Schalter)
 
@@ -161,12 +161,12 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 
 ## Ausdauer-Modus (2026-11-30, Leo)
 
-- [ ] **App-Modus „Gym“ oder „Ausdauer“ (Idee Leo):** Sigma ist heute für Gym-Leute gebaut. Ein umschaltbarer Modus (in den Einstellungen bzw. beim Onboarding, wie ein „App-Wechsel“) macht daraus eine Version für Läufer und andere Ausdauersportler. Geparkt bis nach dem Launch, weil die Positionierung erst „Fett verlieren, Muskeln erhalten“ bleibt.
-  - **Ziel-Wettkampf:** z. B. Marathon, Halbmarathon, 10 km oder Radrennen mit Datum und Wunschzeit; Sigma rechnet die Wochen bis dahin und teilt sie in Phasen (Grundlage, Aufbau, Spitze, Tapering)
+- [ ] **App-Modus „Gym“ oder „Ausdauer“ (Idee Leo):** Metra ist heute für Gym-Leute gebaut. Ein umschaltbarer Modus (in den Einstellungen bzw. beim Onboarding, wie ein „App-Wechsel“) macht daraus eine Version für Läufer und andere Ausdauersportler. Geparkt bis nach dem Launch, weil die Positionierung erst „Fett verlieren, Muskeln erhalten“ bleibt.
+  - **Ziel-Wettkampf:** z. B. Marathon, Halbmarathon, 10 km oder Radrennen mit Datum und Wunschzeit; Metra rechnet die Wochen bis dahin und teilt sie in Phasen (Grundlage, Aufbau, Spitze, Tapering)
   - **Trainingsplan:** eigenen Plan einfügen (abtippen oder Foto/PDF über die eigene KI einlesen) oder einen Vorschlag bekommen: welche Läufe pro Woche (locker, Intervalle, Tempo, langer Lauf), mit Umfang und Pulszonen
   - **Plan passt sich an:** verpasste oder zu harte Einheiten verschieben den Plan; Abgleich geplant gegen tatsächlich gelaufen (Garmin/Strava)
   - **Erholungsempfehlung:** aus Schlaf-Score, HRV, Ruhepuls und Body Battery plus Trainingslast der letzten Tage („heute locker statt Intervalle“, Ruhetag-Hinweis)
   - **Ernährung für Ausdauer:** Kohlenhydrate statt Eiweiß im Mittelpunkt, Kalorienziel an langen Lauftagen höher, Carb-Loading vor dem Wettkampf, Hinweise zu Eisen (für Läufer oft knapp)
   - **Startseite im Ausdauer-Modus:** nächster Lauf, Wochenumfang (km), Wochen bis zum Ziel statt Kraftverlauf und Progressive Overload
-  - **Was es schon gibt und wiederverwendet werden kann:** Garmin-Abgleich (Schlaf, HRV, Ruhepuls, Body Battery, Aktivitäten, aktive kcal), wiederkehrendes Cardio als Vorlage (feste Wochentage, Intensität, Puls, kcal), Kalorienziel pro Wochentag, Startseite „Training heute und morgen“, Wochen-Check-in, Claude-Konnektor (Claude kann Pläne einlesen, Wochen auswerten und Einheiten vorschlagen, ohne KI-Kosten für Sigma). Strava ginge zusätzlich über die offizielle API.
+  - **Was es schon gibt und wiederverwendet werden kann:** Garmin-Abgleich (Schlaf, HRV, Ruhepuls, Body Battery, Aktivitäten, aktive kcal), wiederkehrendes Cardio als Vorlage (feste Wochentage, Intensität, Puls, kcal), Kalorienziel pro Wochentag, Startseite „Training heute und morgen“, Wochen-Check-in, Claude-Konnektor (Claude kann Pläne einlesen, Wochen auswerten und Einheiten vorschlagen, ohne KI-Kosten für Metra). Strava ginge zusätzlich über die offizielle API.
   - **Offen:** eigener Modus oder beides gleichzeitig (viele machen Gym und Laufen)? Pläne selbst berechnen (feste Regeln, z. B. Umfang max. ca. 10 % mehr pro Woche) oder nur über Claude vorschlagen lassen (passt zu „eigene KI“)? Vorsichtige Formulierung, kein Ersatz für einen Trainer bei Verletzungen.

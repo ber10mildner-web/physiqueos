@@ -113,7 +113,7 @@ export interface ProgressInput {
   currentKg: number | null;
   /** Measured weight trend (kg/week), null without enough weigh-ins. */
   rateKgWeek: number | null;
-  /** Signed pace Sigma aims for (kg/week). */
+  /** Signed pace Metra aims for (kg/week). */
   aimKgWeek: number | null;
   waist: WaistTrend | null;
   strength: StrengthTrend | null;

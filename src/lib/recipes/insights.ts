@@ -6,7 +6,7 @@
  * what kind of food each ingredient is. Thresholds are per 100 kcal, so they do
  * not depend on how big a portion is (a recipe may have no servings).
  *
- * Bioavailability can only be judged roughly: Sigma knows how much iron is in a
+ * Bioavailability can only be judged roughly: Metra knows how much iron is in a
  * dish, not how much of it the body takes up. The "iron" tag and the notes use
  * well established rules of thumb (heme vs. plant iron, vitamin C, oxalate in
  * spinach, fat with carotenoids) and say so.
@@ -113,7 +113,7 @@ function categoryOfBasic(id: string): FoodCategory {
   }
 }
 
-/** Name keywords for foods that are not Sigma basic foods (first match wins). */
+/** Name keywords for foods that are not Metra basic foods (first match wins). */
 const KEYWORDS: [FoodCategory, RegExp][] = [
   // German compounds ("Wildlachs", "Vollmilch") need matches inside words, so most patterns have no leading \b.
   ["plant_other", /(hafer|mandel|soja|kokos|reis|cashew|erbsen)(milch|drink)|(oat|almond|soy|coconut|rice) (milk|drink)/],

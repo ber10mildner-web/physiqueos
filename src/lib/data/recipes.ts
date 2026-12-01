@@ -159,7 +159,7 @@ export async function logRecipeEntry(input: { recipeId: string; amount_g: number
 }
 
 /**
- * Copies one of Sigma's recipe ideas into the user's recipes (steps go into the
+ * Copies one of Metra's recipe ideas into the user's recipes (steps go into the
  * notes). If a recipe with the same name exists, that one is returned instead.
  */
 export async function saveRecipeIdea(idea: RecipeIdea, sourceNote: string, ctx?: Ctx): Promise<Result<{ id: string; existed: boolean }>> {

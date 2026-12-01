@@ -37,7 +37,7 @@ export async function GET() {
   }
 
   const body = {
-    app: "Sigma",
+    app: "Metra",
     exported_at: new Date().toISOString(),
     account: { user_id: userId, email },
     note: `Fotos sind als Links enthalten, die ${LINK_DAYS} Tage gültig sind. / Photos are included as links valid for ${LINK_DAYS} days.`,

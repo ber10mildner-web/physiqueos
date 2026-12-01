@@ -18,7 +18,7 @@ export function WaitlistForm({ source, contact }: { source?: string; contact?: s
           <p className="font-medium">Du stehst auf der Liste.</p>
         </div>
         <p className="mt-3 text-sm text-muted">
-          Wir schreiben dir, sobald Sigma startet. Mehr nicht, versprochen.
+          Wir schreiben dir, sobald Metra startet. Mehr nicht, versprochen.
           {contact ? ` Du willst doch nicht mehr? Schreib an ${contact}.` : ""}
         </p>
       </div>
@@ -65,7 +65,7 @@ export function WaitlistForm({ source, contact }: { source?: string; contact?: s
       <label className="flex items-start gap-3 text-sm text-muted">
         <input name="consent" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" />
         <span>
-          Ich bin einverstanden, dass Sigma meine E-Mail-Adresse (und meine freiwilligen Antworten) speichert, um mich zum Start zu informieren. Ich kann das jederzeit widerrufen. Details unter{" "}
+          Ich bin einverstanden, dass Metra meine E-Mail-Adresse (und meine freiwilligen Antworten) speichert, um mich zum Start zu informieren. Ich kann das jederzeit widerrufen. Details unter{" "}
           <a href="#datenschutz" className="text-text underline underline-offset-2">
             Datenschutz
           </a>

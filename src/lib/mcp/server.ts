@@ -47,7 +47,7 @@ import { hasSchedule, isDue } from "@/lib/medication-schedule";
 import { importDayTotals, importWeights } from "@/lib/data/import";
 import { summarizeDates } from "@/lib/import/plan";
 
-export const INSTRUCTIONS = `Sigma is the user's personal nutrition, body, training and wellbeing tracker (German/English).
+export const INSTRUCTIONS = `Metra is the user's personal nutrition, body, training and wellbeing tracker (German/English).
 Conventions: dates are YYYY-MM-DD in the user's time zone (Europe/Berlin unless told otherwise). Food nutrients are per 100 g; amounts in grams.
 A nutrient missing from a food means "unknown", never zero. Totals report how many entries had data ("entries_with_data").
 
@@ -56,7 +56,7 @@ A food result with "warning" has calories that don't fit its macros (usually a t
 
 Recipe photos: read the ingredient list and amounts, look up each ingredient with search_foods (prefer the user's library, then "basic" for whole/unprocessed foods like fruit, vegetables, rice or eggs, then Open Food Facts for branded products, then USDA for anything else), show the user your matches and amounts, and only then call create_recipe. Ask for the cooked weight of the finished dish if the user knows it.
 
-Meal photos (a photo of the plate, Sigma has no in-app photo AI): name the visible components, estimate raw amounts from the user's eaten weight (fried/cooked foods lose water: say so and account for added fat), look each one up with search_foods, show the user the list clearly marked as an estimate, and log only after they confirm (log_food per component, or create_recipe + log_recipe for a mixed dish). Nutrition label photos: read only printed values per 100 g (convert from per-serving values with the printed serving size) and log them with log_food including the barcode when the user gives one.
+Meal photos (a photo of the plate, Metra has no in-app photo AI): name the visible components, estimate raw amounts from the user's eaten weight (fried/cooked foods lose water: say so and account for added fat), look each one up with search_foods, show the user the list clearly marked as an estimate, and log only after they confirm (log_food per component, or create_recipe + log_recipe for a mixed dish). Nutrition label photos: read only printed values per 100 g (convert from per-serving values with the printed serving size) and log them with log_food including the barcode when the user gives one.
 
 Weekly review: call get_period_summary for the last 7 days (and optionally the 7 days before for comparison) and list_progress_photos / get_progress_photo for visual progress. Comment on calories vs goal and vs the estimated daily burn (estimated_burn_kcal, an estimate), protein (also per meal), fibre, micronutrients with enough data, weight trend (7-day average, not single weigh-ins), training volume and records, sleep/recovery, the user's subjective workout ratings (feeling/energy/effort 1-10) and per-exercise feelings (exercise_notes in get_training), skin log and medication intake. Be concrete and honest about missing data.
 
@@ -64,13 +64,13 @@ Routines: the user can set up repeatable cardio (cardio_routines in get_training
 
 Meals: slots are breakfast, pre_workout, post_workout, lunch, dinner, snack. The user can rename and hide them (get_overview → profile.meal_slots; e.g. "snack" may be called "Supplemente"); use their names when talking to them.
 
-Body goal: get_overview -> coach.body_goal has what the user is after (goal_type: fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain), their training level and their own description of their situation (situation_note). Judge progress against that goal, not against the scale alone: in a cut, a falling waist with stable strength is success even when the weight moves slowly. coach.progress is Sigma's weekly check-in (weight trend vs. planned pace, waist change, strength change as median best estimated 1RM of the last 2 weeks vs. the 4 weeks before, protein vs. target, last progress photo) with a verdict. When the user tells you their waist measurement, save it with log_waist.
+Body goal: get_overview -> coach.body_goal has what the user is after (goal_type: fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain), their training level and their own description of their situation (situation_note). Judge progress against that goal, not against the scale alone: in a cut, a falling waist with stable strength is success even when the weight moves slowly. coach.progress is Metra's weekly check-in (weight trend vs. planned pace, waist change, strength change as median best estimated 1RM of the last 2 weeks vs. the 4 weeks before, protein vs. target, last progress photo) with a verdict. When the user tells you their waist measurement, save it with log_waist.
 
-Coach: get_overview -> coach has the goal weight, the weight trend as a line through the last 4 weeks of weigh-ins (kg/week), a goal date forecast, the measured maintenance calories (average intake of fully logged days minus the energy stored or lost according to the trend, 7700 kcal per kg) and Sigma's calorie suggestion. Use these numbers in reviews instead of computing your own, and mention that they are estimates with the given confidence.
+Coach: get_overview -> coach has the goal weight, the weight trend as a line through the last 4 weeks of weigh-ins (kg/week), a goal date forecast, the measured maintenance calories (average intake of fully logged days minus the energy stored or lost according to the trend, 7700 kcal per kg) and Metra's calorie suggestion. Use these numbers in reviews instead of computing your own, and mention that they are estimates with the given confidence.
 
 Nutrition goals can differ by weekday (e.g. more calories on cardio days): get_day and get_period_summary report the target that applies to each day.
 
-Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, speed, incline, resistance, watts, metres, kcal), and save them with set_cardio_machine_data. Sigma then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
+Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, speed, incline, resistance, watts, metres, kcal), and save them with set_cardio_machine_data. Metra then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
 
 Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes. Suggest ones that fit the user's goals or nutrient gaps; add_recipe_idea copies one into their recipes (ask first), then log_recipe. Say that bioavailability notes are rough rules of thumb.
 
@@ -78,7 +78,7 @@ Day notes: the user keeps an optional journal per day (day_notes in get_period_s
 
 Skin and medication: log_skin and log_medication record what the user tells you. You may point out patterns, but never give medical advice or suggest changing medication; refer to a doctor.
 
-Import from other apps (MyFitnessPal, Cronometer, Lose It, Yazio, FDDB, Fit IA …): the user uploads their export (CSV/ZIP/JSON/PDF or screenshots) to you. Take over only the weight history and the daily nutrition totals, never single foods. Read the file, convert units (lb -> kg: x 0.4536; kJ -> kcal: / 4.184; sodium vs. salt as printed), drop obviously broken rows, then show the user a short summary before writing: date range, number of weigh-ins and days, a few sample rows. After they confirm, call import_weights and import_day_totals with up to 1000 rows per call (several calls for longer histories, never splitting one day across calls). Per-meal totals may be passed with a meal; otherwise each day becomes one entry. Days the user already logged in Sigma are skipped and re-imports replace earlier imports, so repeating is safe. Report what was written and skipped. Only use values that are in the file.`;
+Import from other apps (MyFitnessPal, Cronometer, Lose It, Yazio, FDDB, Fit IA …): the user uploads their export (CSV/ZIP/JSON/PDF or screenshots) to you. Take over only the weight history and the daily nutrition totals, never single foods. Read the file, convert units (lb -> kg: x 0.4536; kJ -> kcal: / 4.184; sodium vs. salt as printed), drop obviously broken rows, then show the user a short summary before writing: date range, number of weigh-ins and days, a few sample rows. After they confirm, call import_weights and import_day_totals with up to 1000 rows per call (several calls for longer histories, never splitting one day across calls). Per-meal totals may be passed with a meal; otherwise each day becomes one entry. Days the user already logged in Metra are skipped and re-imports replace earlier imports, so repeating is safe. Report what was written and skipped. Only use values that are in the file.`;
 
 const date = z.string().refine(isIsoDate, "YYYY-MM-DD");
 const meal = z.enum(["breakfast", "pre_workout", "lunch", "post_workout", "dinner", "snack"]);
@@ -159,7 +159,7 @@ const foodRef = {
   manual: manualFood.optional().describe("Only with values from a label or the user"),
 };
 
-/** Cardio session for Claude: without storage paths, with Sigma's calorie estimate. */
+/** Cardio session for Claude: without storage paths, with Metra's calorie estimate. */
 function cardioOut(c: Awaited<ReturnType<typeof withKcalEstimates>>[number]) {
   const { machine_photo_path, estimate, ...rest } = c;
   return { ...rest, has_display_photo: Boolean(machine_photo_path), kcal_estimate: estimate?.kcal ?? null, kcal_estimate_sources: estimate?.sources ?? [] };
@@ -185,7 +185,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
   // ---------- read ----------
   tool(
     "get_overview",
-    "Profile, current nutrition goal, latest weight, today's date, and the coach: body goal (goal type, training level, the user's situation), goal weight with forecast, measured maintenance calories (adaptive TDEE), Sigma's calorie suggestion and the weekly progress check-in (weight, waist, strength, protein, photos).",
+    "Profile, current nutrition goal, latest weight, today's date, and the coach: body goal (goal type, training level, the user's situation), goal weight with forecast, measured maintenance calories (adaptive TDEE), Metra's calorie suggestion and the weekly progress check-in (weight, waist, strength, protein, photos).",
     z.object({}),
     async () => {
       const [profile, goal, weights] = await Promise.all([getProfile(ctx), getGoalOn(today(), ctx), getWeights(addDays(today(), -30), ctx)]);
@@ -275,7 +275,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "search_foods",
-    "Search the user's library, Sigma's basic foods (whole/unprocessed foods with German names, USDA SR28 values incl. fibre and vitamins; source \"usda\", source_id \"sr28-…\"), Open Food Facts (branded products, German names) and USDA (generic foods, English names, detailed micronutrients). Values per 100 g.",
+    "Search the user's library, Metra's basic foods (whole/unprocessed foods with German names, USDA SR28 values incl. fibre and vitamins; source \"usda\", source_id \"sr28-…\"), Open Food Facts (branded products, German names) and USDA (generic foods, English names, detailed micronutrients). Values per 100 g.",
     z.object({ query: z.string().min(2).max(100), sources: z.array(z.enum(["mine", "basic", "openfoodfacts", "usda"])).optional() }),
     async ({ query, sources }: { query: string; sources?: string[] }) => {
       const want = (s: string) => !sources || sources.includes(s);
@@ -309,7 +309,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "list_recipe_ideas",
-    "Sigma's bundled recipe ideas (simple dishes; nutrient values from USDA SR28, never estimated) with filter tags, nutrients per serving and short learning notes (e.g. bioavailability rules of thumb). Optionally filter by tags (all must match). Use it to suggest dishes that fit the user's goals or nutrient gaps; add_recipe_idea copies one into the user's recipes.",
+    "Metra's bundled recipe ideas (simple dishes; nutrient values from USDA SR28, never estimated) with filter tags, nutrients per serving and short learning notes (e.g. bioavailability rules of thumb). Optionally filter by tags (all must match). Use it to suggest dishes that fit the user's goals or nutrient gaps; add_recipe_idea copies one into the user's recipes.",
     z.object({ tags: z.array(z.enum(RECIPE_TAGS)).optional() }),
     async ({ tags }: { tags?: string[] }) => {
       const out = listRecipeIdeas("de").flatMap((idea) => {
@@ -335,7 +335,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     },
   );
 
-  tool("add_recipe_idea", "Copy one of Sigma's recipe ideas (slug from list_recipe_ideas) into the user's recipes. Returns the recipe_id for log_recipe. Ask the user first.", z.object({ slug: z.string().max(100) }), async ({ slug }: { slug: string }) => {
+  tool("add_recipe_idea", "Copy one of Metra's recipe ideas (slug from list_recipe_ideas) into the user's recipes. Returns the recipe_id for log_recipe. Ask the user first.", z.object({ slug: z.string().max(100) }), async ({ slug }: { slug: string }) => {
     const idea = getRecipeIdea(slug, "de");
     if (!idea) return fail("unknown slug");
     const res = await saveRecipeIdea(idea, `${de.recipeIdeas.adoptNote} · ${de.recipeIdeas.source}`, ctx);
@@ -607,7 +607,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "import_weights",
-    "Bulk import of a weight history from another app's export (up to 1000 rows per call, kg). Days that already have a weight in Sigma are kept unless overwrite=true. Show the user a summary and get their OK first.",
+    "Bulk import of a weight history from another app's export (up to 1000 rows per call, kg). Days that already have a weight in Metra are kept unless overwrite=true. Show the user a summary and get their OK first.",
     z.object({ weights: z.array(z.object({ date, weight_kg: z.number().min(20).max(400) })).min(1).max(1000), overwrite: z.boolean().default(false) }),
     async (a: { weights: { date: string; weight_kg: number }[]; overwrite: boolean }) => {
       if (a.weights.some((w) => w.date > today())) return fail("Dates in the future are not allowed");
@@ -619,7 +619,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "import_day_totals",
-    "Bulk import of daily nutrition totals from another app's export (up to 1000 rows per call). Each row is one day (or one meal of a day, with meal) with the totals as printed in the file; energy_kcal is required, give every other nutrient the file has. Rows become diary entries named \"Import aus <app>\" and count in all totals, averages and the measured maintenance calories. Days the user already logged in Sigma are skipped; days imported before are replaced, so keep all rows of one day in the same call. Show the user a summary and get their OK first.",
+    "Bulk import of daily nutrition totals from another app's export (up to 1000 rows per call). Each row is one day (or one meal of a day, with meal) with the totals as printed in the file; energy_kcal is required, give every other nutrient the file has. Rows become diary entries named \"Import aus <app>\" and count in all totals, averages and the measured maintenance calories. Days the user already logged in Metra are skipped; days imported before are replaced, so keep all rows of one day in the same call. Show the user a summary and get their OK first.",
     z.object({
       app: z.string().min(1).max(60).describe("Name of the source app, e.g. MyFitnessPal"),
       days: z.array(z.object({ date, meal: meal.optional().describe("Only when the file has per-meal totals"), ...nutrientTotals })).min(1).max(1000),

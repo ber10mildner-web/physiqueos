@@ -1,5 +1,5 @@
 /*
- * Sigma service worker: makes the installed app usable without a connection.
+ * Metra service worker: makes the installed app usable without a connection.
  * - App code, fonts and icons: cache first (file names change with every deploy).
  * - Pages: network first; the last version of each page is kept on this phone
  *   and shown when there is no connection.
@@ -7,7 +7,7 @@
  *   Entries made offline are queued by the app itself (src/lib/offline/queue.ts).
  * - Push: shows the weekly summary (src/lib/push.ts) and opens its page on tap.
  */
-const VERSION = "2026-11-29";
+const VERSION = "2026-12-01";
 const STATIC = `sigma-static-${VERSION}`;
 const PAGES = "sigma-pages";
 const OFFLINE_URL = "/offline.html";
@@ -77,7 +77,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let msg = { title: "Sigma", body: "", url: "/" };
+  let msg = { title: "Metra", body: "", url: "/" };
   try {
     msg = { ...msg, ...event.data.json() };
   } catch {

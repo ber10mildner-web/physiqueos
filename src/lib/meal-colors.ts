@@ -2,12 +2,12 @@ import type { MealSlot } from "@/lib/data/types";
 
 /** One colour per meal, so the sections of the day are easy to tell apart. */
 export const MEAL_COLORS: Record<MealSlot, string> = {
-  breakfast: "#f5b84b", // warm yellow
-  pre_workout: "#c8f560", // Sigma lime
-  lunch: "#f08a4b", // orange
-  post_workout: "#5f8cf0", // blue
-  dinner: "#a07cf0", // violet
-  snack: "#14a3a0", // teal
+  breakfast: "#c9a15b", // sand
+  pre_workout: "#7e9c80", // sage
+  lunch: "#c27a55", // terracotta
+  post_workout: "#6f8bb0", // slate blue
+  dinner: "#9a7fa8", // mauve
+  snack: "#5e9c98", // teal
 };
 
 /** A colour mixed with transparency, e.g. for tinted backgrounds. */

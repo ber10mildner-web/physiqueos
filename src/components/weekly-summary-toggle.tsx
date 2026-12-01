@@ -31,7 +31,7 @@ async function registration(): Promise<ServiceWorkerRegistration | null> {
 const pushSupported = () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
 /**
- * Switch for the weekly summary. On: Sigma computes the week every Sunday evening
+ * Switch for the weekly summary. On: Metra computes the week every Sunday evening
  * (no AI) and sends it as a push notification to this phone, if the phone allows it;
  * otherwise the summary appears on the start page on Sunday and Monday.
  */

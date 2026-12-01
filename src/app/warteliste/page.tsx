@@ -6,14 +6,14 @@ import { LegalLinks } from "@/components/legal/legal-page";
 
 // Public page, no login. German only on purpose: it is the launch page for German social media.
 
-const title = "Sigma – Die Fitness-App, die wirklich alles zählt";
+const title = "Metra – Die Fitness-App, die wirklich alles zählt";
 const description =
   "Kalorien, Ballaststoffe, Vitamine, Training, Schlaf und Fortschrittsfotos in einer App, mit einem KI-Coach, der alles davon sieht. Jetzt auf die Warteliste.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  openGraph: { title, description, type: "website", locale: "de_DE", siteName: "Sigma" },
+  openGraph: { title, description, type: "website", locale: "de_DE", siteName: "Metra" },
   twitter: { card: "summary_large_image", title, description },
 };
 
@@ -21,7 +21,7 @@ const features: { icon: LucideIcon; title: string; text: string; color: string }
   {
     icon: Leaf,
     title: "Ballaststoffe und Vitamine",
-    text: "Nicht nur Kalorien und Makros: 26 Nährstoffe, von Ballaststoffen bis Vitamin D. Fehlt ein Wert, zeigt Sigma das ehrlich an, statt mit 0 zu rechnen.",
+    text: "Nicht nur Kalorien und Makros: 26 Nährstoffe, von Ballaststoffen bis Vitamin D. Fehlt ein Wert, zeigt Metra das ehrlich an, statt mit 0 zu rechnen.",
     color: "var(--fiber)",
   },
   {
@@ -71,7 +71,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/warteli
       <section className="animate-fade-up">
         <div className="mb-8 flex items-center gap-3">
           <Logo className="size-11" />
-          <span className="text-lg font-semibold tracking-tight">Sigma</span>
+          <span className="text-lg font-semibold tracking-tight">Metra</span>
           <span className="ml-auto rounded-full border border-line px-3 py-1 text-xs text-muted">Bald verfügbar</span>
         </div>
         <h1 className="text-[2.1rem] leading-[1.1] font-semibold tracking-tight">
@@ -93,7 +93,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/warteli
 
       <section className="mt-12" aria-labelledby="features">
         <h2 id="features" className="mb-4 text-sm font-medium tracking-wide text-muted uppercase">
-          Was Sigma anders macht
+          Was Metra anders macht
         </h2>
         <ul className="space-y-3">
           {features.map(({ icon: Icon, title, text, color }) => (
@@ -113,8 +113,8 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/warteli
       <section id="datenschutz" className="mt-12 scroll-mt-6 border-t border-line pt-6 text-xs leading-relaxed text-faint">
         <h2 className="mb-2 text-sm font-medium text-muted">Datenschutz</h2>
         <p>
-          Wir speichern nur deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung, falls vorhanden über welchen Link du gekommen bist, und deine freiwilligen Antworten zu KI und bisheriger App. Die Antworten nutzen wir nur gesammelt, um Sigma besser auf die Interessierten auszurichten. Wir nutzen die Adresse
-          ausschließlich, um dich über den Start von Sigma zu informieren, und geben sie nicht weiter. Gespeichert wird bei Supabase auf Servern in Frankfurt, die
+          Wir speichern nur deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung, falls vorhanden über welchen Link du gekommen bist, und deine freiwilligen Antworten zu KI und bisheriger App. Die Antworten nutzen wir nur gesammelt, um Metra besser auf die Interessierten auszurichten. Wir nutzen die Adresse
+          ausschließlich, um dich über den Start von Metra zu informieren, und geben sie nicht weiter. Gespeichert wird bei Supabase auf Servern in Frankfurt, die
           Seite läuft bei Vercel. Du kannst deine Einwilligung jederzeit widerrufen, dann löschen wir deine Adresse
           {contact ? (
             <>

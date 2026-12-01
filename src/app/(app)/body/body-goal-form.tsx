@@ -13,7 +13,7 @@ const GAIN = [0.1, 0.25, 0.5];
 
 /**
  * The body goal: what the user is after, their training level, the pace, an
- * optional goal weight and their own words. Sigma derives calories and protein
+ * optional goal weight and their own words. Metra derives calories and protein
  * from the choices; the free text is context for Claude.
  */
 export function BodyGoalForm({ goal, currentKg }: { goal: BodyGoal; currentKg: number | null }) {
