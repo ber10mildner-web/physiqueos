@@ -37,7 +37,7 @@ beforeAll(async () => {
   `);
   const sql = readFileSync(path.join(import.meta.dirname, "../supabase/migrations/20261119000000_init.sql"), "utf8");
   await db.exec(sql.replace("create extension if not exists pgcrypto;", ""));
-  for (const f of ["20261120000000_grants.sql", "20261120000100_recipes_training_api.sql", "20261120000200_garmin.sql", "20261120000300_service_role_grants.sql", "20261120000400_sigma.sql", "20261121000000_routines.sql", "20261122000000_today_week.sql", "20261122000100_meal_slots.sql", "20261123000000_entry_order.sql", "20261123000100_ai_usage.sql", "20261123000200_waitlist.sql", "20261123000300_body_goal.sql", "20261124000000_body_goal_type.sql", "20261124000100_label_off_cache.sql", "20261125000000_fixed_meals_water.sql", "20261126000000_medication_schedule.sql", "20261128000000_day_notes.sql", "20261129000000_weekly_summary_onboarding.sql", "20261130000100_waitlist_questions.sql"]) {
+  for (const f of ["20261120000000_grants.sql", "20261120000100_recipes_training_api.sql", "20261120000200_garmin.sql", "20261120000300_service_role_grants.sql", "20261120000400_sigma.sql", "20261121000000_routines.sql", "20261122000000_today_week.sql", "20261122000100_meal_slots.sql", "20261123000000_entry_order.sql", "20261123000100_ai_usage.sql", "20261123000200_waitlist.sql", "20261123000300_body_goal.sql", "20261124000000_body_goal_type.sql", "20261124000100_label_off_cache.sql", "20261125000000_fixed_meals_water.sql", "20261126000000_medication_schedule.sql", "20261128000000_day_notes.sql", "20261129000000_weekly_summary_onboarding.sql", "20261130000000_garmin_device_sync.sql", "20261130000100_waitlist_questions.sql", "20261201000000_extras_feedback.sql"]) {
     await db.exec(readFileSync(path.join(import.meta.dirname, "../supabase/migrations", f), "utf8"));
   }
   await db.exec(`
@@ -261,6 +261,23 @@ describe("schema", () => {
     expect(seen.rows).toHaveLength(0);
   });
 
+  it("feedback: users write and read only their own and cannot delete it", async () => {
+    await as(A, () => db.exec(`insert into public.feedback (user_id, message, page) values ('${A}', 'Rezept-Menge unklar', 'settings')`));
+    await expect(as(A, () => db.exec(`insert into public.feedback (user_id, message) values ('${A}', '')`))).rejects.toThrow(/check constraint/);
+    await expect(as(B, () => db.exec(`insert into public.feedback (user_id, message) values ('${A}', 'fake')`))).rejects.toThrow(/row-level security/);
+    await as(A, () => db.exec(`delete from public.feedback`)); // no delete policy: nothing happens
+    expect((await as(A, () => db.query("select * from public.feedback"))).rows).toHaveLength(1);
+    expect((await as(B, () => db.query("select * from public.feedback"))).rows).toHaveLength(0);
+  });
+
+  it("extras are off for new profiles", async () => {
+    await db.exec(`insert into auth.users (id) values ('55555555-5555-5555-5555-555555555555')`);
+    const r = await db.query<{ show_wellbeing: boolean; show_health: boolean }>(
+      `select show_wellbeing, show_health from public.profiles where id = '55555555-5555-5555-5555-555555555555'`,
+    );
+    expect(r.rows).toEqual([{ show_wellbeing: false, show_health: false }]);
+  });
+
   it("keeps waist measurements private and checks body goal values", async () => {
     await as(A, () => db.exec(`insert into public.body_measurements (user_id, entry_date, waist_cm) values ('${A}', '2026-11-24', 84.5)`));
     await expect(as(A, () => db.exec(`insert into public.body_measurements (user_id, entry_date, waist_cm) values ('${A}', '2026-11-25', 12)`))).rejects.toThrow(/check constraint/);
@@ -356,7 +373,7 @@ describe("schema", () => {
     );
     const p = await as(A, () => db.query<{ weekly_summary: boolean }>("select weekly_summary from public.profiles"));
     expect(p.rows).toEqual([{ weekly_summary: false }]);
-    const C = "33333333-3333-3333-3333-333333333333";
+    const C = "44444444-4444-4444-4444-444444444444";
     await db.exec(`insert into auth.users (id) values ('${C}')`);
     const c = await db.query<{ onboarded_at: string | null }>(`select onboarded_at from public.profiles where id = '${C}'`);
     expect(c.rows).toEqual([{ onboarded_at: null }]);

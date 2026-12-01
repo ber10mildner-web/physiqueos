@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ensureRoutines } from "@/lib/data/routines";
 import { ImageIcon, ChevronRight } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
-import { getWeights } from "@/lib/data";
+import { getProfile, getWeights } from "@/lib/data";
 import { getToday } from "@/lib/auth";
 import { addDays } from "@/lib/dates";
 import { movingAverage, trendChange } from "@/lib/body/weight";
@@ -36,14 +36,17 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
   const from = days ? addDays(today, -days + 1) : undefined;
   await ensureRoutines(today);
   // Fetch 6 extra days so the moving average at the start of the range is correct.
-  const [weights, health, skin, medications, medLogs, coach] = await Promise.all([
+  const [weights, health, skin, medications, medLogs, coach, profile] = await Promise.all([
     getWeights(from ? addDays(from, -6) : undefined),
     getHealthRange(addDays(today, -13), today),
     getSkinRange(addDays(today, -13), today),
     listMedications(),
     getMedicationLogs(addDays(today, -13), today),
     loadCoach(today),
+    getProfile(),
   ]);
+  const showWellbeing = profile?.show_wellbeing ?? false;
+  const showHealth = profile?.show_health ?? false;
   const progress = await loadProgress(today, coach);
   const label = goalLabel(coach.goal, t);
   const last14 = Array.from({ length: 14 }, (_, i) => addDays(today, -i));
@@ -138,48 +141,61 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           </Card>
         </Link>
 
-        <Card>
-          <SectionTitle>{t.wellbeing.title}</SectionTitle>
-          <SkinForm key={today} today={today} entry={skin.find((s) => s.entry_date === today) ?? null} />
-          <div className="mb-1.5 mt-5 text-sm font-medium">{t.wellbeing.meds}</div>
-          <MedicationChecklist
-            key={medLogs.length}
-            today={today}
-            medications={medications}
-            taken={medLogs.filter((l) => l.entry_date === today && l.medication_id).map((l) => l.medication_id!)}
-          />
-          <details className="group mt-3">
-            <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
-              {t.wellbeing.manage}
-            </summary>
-            <MedicationManager medications={medications} today={today} />
-          </details>
-          <p className="mt-3 text-xs text-faint">{t.wellbeing.privacy}</p>
-        </Card>
-        <Card>
-          <SectionTitle>{t.wellbeing.history}</SectionTitle>
-          <WellbeingHistory skin={skin} logs={medLogs} days={last14} />
-        </Card>
+        {showWellbeing && (
+          <>
+            <Card>
+              <SectionTitle>{t.wellbeing.title}</SectionTitle>
+              <SkinForm key={today} today={today} entry={skin.find((s) => s.entry_date === today) ?? null} />
+              <div className="mb-1.5 mt-5 text-sm font-medium">{t.wellbeing.meds}</div>
+              <MedicationChecklist
+                key={medLogs.length}
+                today={today}
+                medications={medications}
+                taken={medLogs.filter((l) => l.entry_date === today && l.medication_id).map((l) => l.medication_id!)}
+              />
+              <details className="group mt-3">
+                <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
+                  {t.wellbeing.manage}
+                </summary>
+                <MedicationManager medications={medications} today={today} />
+              </details>
+              <p className="mt-3 text-xs text-faint">{t.wellbeing.privacy}</p>
+            </Card>
+            <Card>
+              <SectionTitle>{t.wellbeing.history}</SectionTitle>
+              <WellbeingHistory skin={skin} logs={medLogs} days={last14} />
+            </Card>
+          </>
+        )}
 
-        <Card>
-          <SectionTitle>{t.health.title}</SectionTitle>
-          <HealthToday day={health[0] ?? null} />
-          <details className="group mt-3">
-            <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
-              {t.health.log}
-            </summary>
-            <HealthForm today={today} />
-          </details>
-        </Card>
-        <Card>
-          <SectionTitle>{t.health.recent}</SectionTitle>
-          <HealthList days={health} />
-        </Card>
+        {showHealth && (
+          <>
+            <Card>
+              <SectionTitle>{t.health.title}</SectionTitle>
+              <HealthToday day={health[0] ?? null} />
+              <details className="group mt-3">
+                <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
+                  {t.health.log}
+                </summary>
+                <HealthForm today={today} />
+              </details>
+            </Card>
+            <Card>
+              <SectionTitle>{t.health.recent}</SectionTitle>
+              <HealthList days={health} />
+            </Card>
+          </>
+        )}
 
         {weights.length > 0 && (
           <Card>
             <SectionTitle>{t.body.history}</SectionTitle>
-            <WeightHistory entries={[...trend].reverse().slice(0, 60).map((p) => ({ ...p, id: weights.find((w) => w.entry_date === p.date)!.id }))} />
+            <WeightHistory
+              entries={[...trend]
+                .reverse()
+                .slice(0, 60)
+                .map((p) => ({ ...p, id: weights.find((w) => w.entry_date === p.date)!.id }))}
+            />
           </Card>
         )}
       </div>

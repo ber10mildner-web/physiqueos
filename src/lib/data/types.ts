@@ -31,6 +31,10 @@ export interface Profile {
   weekly_summary: boolean;
   /** When the first-start guide was finished or skipped (null = not yet). */
   onboarded_at: string | null;
+  /** Extra: skin, medications and supplements on the body page (off for new accounts). */
+  show_wellbeing: boolean;
+  /** Extra: sleep/health values and the Garmin link (off for new accounts). */
+  show_health: boolean;
 }
 
 export interface NutritionGoal {

@@ -239,7 +239,7 @@ export default async function DashboardPage() {
                 [t.askClaude.week, t.askClaude.weekPrompt],
                 [t.askClaude.training, t.askClaude.trainingPrompt],
                 [t.askClaude.food, t.askClaude.foodPrompt],
-                [t.askClaude.skin, t.askClaude.skinPrompt],
+                ...(profile?.show_wellbeing ? ([[t.askClaude.skin, t.askClaude.skinPrompt]] as const) : []),
               ] as const
             ).map(([label, prompt]) => (
               <a key={label} href={claudeLink(prompt)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
