@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronRight, LineChart, Plus, TrendingUp, Trophy, X } from "lucide-react";
+import { ChevronDown, ChevronRight, LineChart, Plus, TrendingUp, Trophy, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
@@ -57,8 +57,6 @@ export function WorkoutLogger({
         </div>
       </div>
 
-      <WorkoutTimes id={workout.id} date={workout.workout_date} startedAt={workout.started_at} finishedAt={workout.finished_at} timeZone={timeZone} />
-
       {ids.map((exId) => {
         const ex = byId.get(exId);
         if (!ex) return null;
@@ -72,6 +70,7 @@ export function WorkoutLogger({
             target={targets[exId]}
             hint={hints[exId]}
             note={workout.exercise_notes.find((n) => n.exercise_id === exId)}
+            finished={Boolean(workout.finished_at)}
           />
         );
       })}
@@ -79,6 +78,8 @@ export function WorkoutLogger({
       <Button type="button" variant="secondary" className="w-full" onClick={() => setPicking(true)}>
         <Plus className="size-4" /> {t.training.addExercise}
       </Button>
+
+      <WorkoutTimes id={workout.id} date={workout.workout_date} startedAt={workout.started_at} finishedAt={workout.finished_at} timeZone={timeZone} />
 
       <WorkoutRating workout={workout} />
       <Button
@@ -118,6 +119,7 @@ export function ExerciseBlock({
   target,
   hint,
   note,
+  finished = false,
 }: {
   workoutId: string;
   workoutDate: string;
@@ -126,8 +128,13 @@ export function ExerciseBlock({
   target?: Target;
   hint?: ExerciseHint;
   note?: ExerciseNote;
+  finished?: boolean;
 }) {
   const { t, locale } = useI18n();
+  const workingSets = sets.filter((s) => !s.is_warmup);
+  // Exercises that are already done start folded to one line, so the open ones stay in reach.
+  // Only decided on first render: finishing the last set while logging does not snap the card shut.
+  const [open, setOpen] = useState(() => (finished ? workingSets.length === 0 : !(target && workingSets.length >= target.target_sets)));
   const repMin = target?.rep_min ?? 8;
   const repMax = target?.rep_max ?? 12;
   const suggestion = hint ? coachNext(hint.sessions ?? [hint.lastSets], repMin, repMax, exercise.equipment) : null;
@@ -182,24 +189,37 @@ export function ExerciseBlock({
 
   return (
     <Card>
-      <div className="mb-2 flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className="font-semibold">{exerciseName(exercise, locale)}</h3>
-          <div className="text-xs text-muted">
-            {target ? `${done}/${target.target_sets} ${t.training.sets} · ${repMin}–${repMax} ${t.training.reps}` : `${done} ${t.training.sets}`}
+      <div className={cx("flex items-start gap-2", open && "mb-2")}>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-w-0 flex-1 items-start gap-1.5 text-left">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-semibold">{exerciseName(exercise, locale)}</h3>
+            <div className="text-xs text-muted">
+              {target ? `${done}/${target.target_sets} ${t.training.sets} · ${repMin}–${repMax} ${t.training.reps}` : `${done} ${t.training.sets}`}
+            </div>
+            {!open && workingSets.length > 0 && (
+              <div className="num mt-0.5 truncate text-xs text-text">
+                {workingSets.map((x) => `${formatNumber(x.weight_kg, locale, 1)}×${x.reps}`).join(", ")}
+              </div>
+            )}
           </div>
-        </div>
+          <ChevronDown className={cx("mt-1 size-4 shrink-0 text-faint transition-transform", open && "rotate-180")} aria-hidden="true" />
+        </button>
         <button
           type="button"
           aria-label={t.training.progress}
           aria-expanded={showStats}
-          onClick={() => setShowStats((v) => !v)}
+          onClick={() => {
+            setOpen(true);
+            setShowStats((v) => !open || !v);
+          }}
           className={cx("grid size-9 place-items-center rounded-xl", showStats ? "bg-accent/15 text-accent" : "text-muted hover:bg-surface-2")}
         >
           <LineChart className="size-4" />
         </button>
       </div>
 
+      {open && (
+        <>
       {/* statistics only on request, so the workout stays tidy */}
       {showStats && (
         <div className="mb-2 rounded-xl bg-surface-2/50 px-2 pb-2 pt-1">
@@ -333,6 +353,8 @@ export function ExerciseBlock({
       </div>
       {error && <p className="mt-2 text-xs text-danger">{t.errors.invalidInput}</p>}
       <ExerciseFeeling workoutId={workoutId} exerciseId={exercise.id} initial={note} />
+        </>
+      )}
     </Card>
   );
 }

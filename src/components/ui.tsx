@@ -123,3 +123,23 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "
 export function EmptyState({ children }: { children: ReactNode }) {
   return <p className="py-6 text-center text-sm text-muted">{children}</p>;
 }
+
+/** Segmented switch whose options are links (server-rendered tabs driven by a search param). */
+export function SegmentLinks({ items, className }: { items: { href: string; label: string; active: boolean }[]; className?: string }) {
+  return (
+    <nav className={cx("grid gap-1 rounded-2xl bg-surface-2 p-1", className)} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map((i) => (
+        <Link
+          key={i.href}
+          href={i.href}
+          replace
+          scroll={false}
+          aria-current={i.active ? "page" : undefined}
+          className={cx("flex h-9 items-center justify-center rounded-xl px-1 text-center text-[13px] font-medium leading-tight", i.active ? "bg-surface-3 text-text" : "text-muted")}
+        >
+          {i.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

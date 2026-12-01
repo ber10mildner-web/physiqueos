@@ -6,7 +6,7 @@ import { getProfile, getWeights } from "@/lib/data";
 import { getToday } from "@/lib/auth";
 import { addDays } from "@/lib/dates";
 import { movingAverage, trendChange } from "@/lib/body/weight";
-import { Card, Page, PageHeader, SectionTitle, cx } from "@/components/ui";
+import { Card, Page, PageHeader, SectionTitle, SegmentLinks, cx } from "@/components/ui";
 import { WeightForm } from "./weight-form";
 import { WeightChart } from "./weight-chart";
 import { BodyGoalForm } from "./body-goal-form";
@@ -26,6 +26,7 @@ import { MedicationChecklist, MedicationManager, SkinForm, WellbeingHistory } fr
 
 const RANGES = { "30": 30, "90": 90, "365": 365, all: null } as const;
 type RangeKey = keyof typeof RANGES;
+type Tab = "weight" | "skin" | "sleep";
 
 export default async function BodyPage({ searchParams }: PageProps<"/body">) {
   const { t, locale } = await getI18n();
@@ -47,6 +48,9 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
   ]);
   const showWellbeing = profile?.show_wellbeing ?? false;
   const showHealth = profile?.show_health ?? false;
+  const tabs: Tab[] = ["weight", ...(showWellbeing ? (["skin"] as const) : []), ...(showHealth ? (["sleep"] as const) : [])];
+  const tab: Tab = typeof sp.tab === "string" && (tabs as string[]).includes(sp.tab) ? (sp.tab as Tab) : "weight";
+  const tabLabel = { weight: t.body.tabWeight, skin: t.body.tabSkin, sleep: t.body.tabSleep };
   const progress = await loadProgress(today, coach);
   const label = goalLabel(coach.goal, t);
   const last14 = Array.from({ length: 14 }, (_, i) => addDays(today, -i));
@@ -58,7 +62,15 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
   return (
     <Page>
       <PageHeader title={t.body.title} />
+      {tabs.length > 1 && (
+        <SegmentLinks
+          className="mb-4"
+          items={tabs.map((k) => ({ href: k === "weight" ? "/body" : `/body?tab=${k}`, label: tabLabel[k], active: k === tab }))}
+        />
+      )}
       <div className="space-y-4">
+        {tab === "weight" && (
+        <>
         <Card>
           <div className="mb-4 flex items-end justify-between">
             <div>
@@ -103,23 +115,23 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
         </Card>
 
         <Card>
-          <SectionTitle>{t.bodyGoal.title}</SectionTitle>
-          <p className="text-sm text-muted">{label ?? t.bodyGoal.noGoal}</p>
-          {coach.goal.goal_note && <p className="mt-1 line-clamp-2 text-xs text-faint">{coach.goal.goal_note}</p>}
-          <details className="group mt-3" open={!coach.goal.goal_type}>
-            <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
-              {coach.goal.goal_type ? t.bodyGoal.edit : t.bodyGoal.set}
-            </summary>
-            <BodyGoalForm goal={coach.goal} currentKg={coach.current === null ? null : Math.round(coach.current * 10) / 10} />
-          </details>
+          <SectionTitle>{t.body.logWeight}</SectionTitle>
+          <WeightForm today={today} defaultWeight={weights.at(-1)?.weight_kg ?? null} />
+          {weights.length > 0 && (
+            <div className="mt-5 border-t border-line pt-4">
+              <div className="mb-1 text-sm font-medium">{t.body.history}</div>
+              <WeightHistory
+                entries={[...trend]
+                  .reverse()
+                  .slice(0, 60)
+                  .map((p) => ({ ...p, id: weights.find((w) => w.entry_date === p.date)!.id }))}
+              />
+            </div>
+          )}
         </Card>
 
         <CheckinCard progress={progress} goalLabel={null} t={t} locale={locale} />
 
-        <Card>
-          <SectionTitle>{t.body.logWeight}</SectionTitle>
-          <WeightForm today={today} defaultWeight={weights.at(-1)?.weight_kg ?? null} />
-        </Card>
 
         <div id="waist" className="scroll-mt-4">
           <Card>
@@ -141,7 +153,22 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           </Card>
         </Link>
 
-        {showWellbeing && (
+        <Card>
+          <SectionTitle>{t.bodyGoal.title}</SectionTitle>
+          <p className="text-sm text-muted">{label ?? t.bodyGoal.noGoal}</p>
+          {coach.goal.goal_note && <p className="mt-1 line-clamp-2 text-xs text-faint">{coach.goal.goal_note}</p>}
+          <details className="group mt-3" open={!coach.goal.goal_type}>
+            <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
+              {coach.goal.goal_type ? t.bodyGoal.edit : t.bodyGoal.set}
+            </summary>
+            <BodyGoalForm goal={coach.goal} currentKg={coach.current === null ? null : Math.round(coach.current * 10) / 10} />
+          </details>
+        </Card>
+
+        </>
+        )}
+
+        {tab === "skin" && (
           <>
             <Card>
               <SectionTitle>{t.wellbeing.title}</SectionTitle>
@@ -168,7 +195,7 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           </>
         )}
 
-        {showHealth && (
+        {tab === "sleep" && (
           <>
             <Card>
               <SectionTitle>{t.health.title}</SectionTitle>
@@ -187,17 +214,6 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           </>
         )}
 
-        {weights.length > 0 && (
-          <Card>
-            <SectionTitle>{t.body.history}</SectionTitle>
-            <WeightHistory
-              entries={[...trend]
-                .reverse()
-                .slice(0, 60)
-                .map((p) => ({ ...p, id: weights.find((w) => w.entry_date === p.date)!.id }))}
-            />
-          </Card>
-        )}
       </div>
     </Page>
   );

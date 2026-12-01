@@ -283,6 +283,9 @@ const de = {
     photosLink: "Fotos ansehen",
     per7Days: "7 Tage",
     trendExplain: "Der 7-Tage-Schnitt glättet Schwankungen durch Wasser und Salz.",
+    tabWeight: "Gewicht & Maße",
+    tabSkin: "Haut & Medis",
+    tabSleep: "Schlaf",
   },
   photos: {
     title: "Fortschrittsfotos",
@@ -444,6 +447,8 @@ const de = {
   },
   recipeIdeas: {
     mine: "Meine Rezepte",
+    tabMine: "Meine",
+    tabIdeas: "Ideen",
     ideas: "Ideen zum Ausprobieren",
     ideasHint: "Einfache Gerichte mit echten Nährwerten aus der USDA-Datenbank. Übernimm eins in deine Rezepte, dann kannst du es anpassen und eintragen.",
     filter: "Filtern",

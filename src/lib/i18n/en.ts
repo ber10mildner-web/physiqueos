@@ -280,6 +280,9 @@ const en: Dictionary = {
     photosLink: "View photos",
     per7Days: "7 days",
     trendExplain: "The 7-day average smooths out swings from water and salt.",
+    tabWeight: "Weight & size",
+    tabSkin: "Skin & meds",
+    tabSleep: "Sleep",
   },
   photos: {
     title: "Progress photos",
@@ -441,6 +444,8 @@ const en: Dictionary = {
   },
   recipeIdeas: {
     mine: "My recipes",
+    tabMine: "Mine",
+    tabIdeas: "Ideas",
     ideas: "Ideas to try",
     ideasHint: "Simple dishes with real nutrient values from the USDA database. Add one to your recipes, then you can adjust it and log it.",
     filter: "Filter",

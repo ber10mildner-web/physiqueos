@@ -29,7 +29,7 @@ export default async function RecipeIdeaPage({ params, searchParams }: PageProps
   const insights = recipeInsights(ings, idea.cookedWeightG, idea.servings);
   const perServing: NutrientMap = Object.fromEntries(Object.entries(n.total).map(([k, v]) => [k, v / idea.servings]));
   const servingG = Math.round(n.totalWeightG / idea.servings / 5) * 5;
-  const back = typeof f === "string" && f ? `/nutrition/recipes?f=${encodeURIComponent(f)}` : "/nutrition/recipes";
+  const back = typeof f === "string" && f ? `/nutrition/recipes?tab=ideas&f=${encodeURIComponent(f)}` : "/nutrition/recipes?tab=ideas";
 
   return (
     <Page>
