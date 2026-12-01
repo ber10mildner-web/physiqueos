@@ -123,7 +123,7 @@ export default async function DashboardPage() {
         <Card>
           <DaySummary totals={totals} goal={goal} t={t} locale={locale} entries={todays.map(({ food_name, amount_g, nutrients_per_100g }) => ({ food_name, amount_g, nutrients_per_100g }))} />
           {!goal && (
-            <Link href="/settings" className={cx(buttonClass("primary", "sm"), "mt-4 w-full")}>
+            <Link href="/settings/goals" className={cx(buttonClass("primary", "sm"), "mt-4 w-full")}>
               {t.dashboard.setGoal}
             </Link>
           )}

@@ -17,7 +17,7 @@ export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled
   const o = t.onboarding;
   const [step, setStep] = useState(0);
   const [pending, start] = useTransition();
-  const finish = (next: "/" | "/settings" = "/") => start(() => finishOnboarding(next));
+  const finish = (next: "/" | "/settings/goals" = "/") => start(() => finishOnboarding(next));
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -124,7 +124,7 @@ export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled
             )}
           </>
         ) : (
-          <Button type="button" className="w-full" disabled={pending} onClick={() => finish(hasGoal ? "/" : "/settings")}>
+          <Button type="button" className="w-full" disabled={pending} onClick={() => finish(hasGoal ? "/" : "/settings/goals")}>
             {o.finish}
           </Button>
         )}
