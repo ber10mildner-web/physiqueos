@@ -13,7 +13,7 @@ describe("claudeLogPrompt", () => {
   });
   it("has an English version", () => {
     const p = claudeLogPrompt({ date: "2026-11-23", meal: "lunch", mealName: "Lunch", locale: "en" });
-    expect(p).toMatch(/^Please log food in Sigma/);
+    expect(p).toMatch(/^Please log food in Visely/);
   });
   it("fits in a claude.ai link", () => {
     const url = claudeLink(claudeLogPrompt({ date: "2026-11-23", meal: "post_workout", mealName: "Post-Meal", locale: "de" }));

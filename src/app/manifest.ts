@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Sigma",
-    short_name: "Sigma",
+    name: "Visely",
+    short_name: "Visely",
     description: "Nutrition, training, body and progress in one place.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#0a0b0d",
-    theme_color: "#0a0b0d",
+    background_color: "#1b1c1e",
+    theme_color: "#1b1c1e",
     // Long press on the app icon (Android; iOS ignores shortcuts for web apps).
     shortcuts: [
       { name: "Essen eintragen", short_name: "Essen", url: "/nutrition/add", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },

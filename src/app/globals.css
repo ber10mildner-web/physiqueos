@@ -1,27 +1,75 @@
 @import "tailwindcss";
 
 /*
- * Sigma design tokens. Dark by default; a light theme can be added later
- * by redefining these variables.
+ * Visely design tokens. Two themes:
+ * - dark: anthracite with cream text and a sand accent (default)
+ * - light: cream with anthracite text and a sage accent
+ * The user picks "system", "light" or "dark" in the settings (cookie
+ * "visely-theme", set as data-theme on <html>); "system" follows the phone.
  */
 :root {
-  --bg: #0a0b0d;
-  --surface: #121418;
-  --surface-2: #1a1d22;
-  --surface-3: #23272e;
-  --line: #262a31;
-  --text: #eef0f2;
-  --muted: #8a909b;
-  --faint: #5b616b;
-  --accent: #c8f560;
-  --accent-ink: #11140a;
-  --danger: #ff6b6b;
-  --warn: #f5b84b;
-  --protein: #5f8cf0;
-  --carbs: #c99225;
-  --fat: #e8607a;
-  --fiber: #14a3a0;
+  --bg: #1b1c1e;
+  --surface: #232528;
+  --surface-2: #2b2d31;
+  --surface-3: #34373b;
+  --line: #35383c;
+  --text: #f2ede3;
+  --muted: #a19c93;
+  --faint: #6e6a63;
+  --accent: #d9bc8c;
+  --accent-ink: #1b1c1e;
+  --danger: #e07a63;
+  --warn: #e0b062;
+  --protein: #8fa9da;
+  --carbs: #d6ae68;
+  --fat: #d98c86;
+  --fiber: #73b5a9;
+  --logo-dot: #b8935a;
   color-scheme: dark;
+}
+
+/* Light theme: chosen explicitly, or "system" on a phone in light mode. */
+:root[data-theme="light"] {
+  --bg: #f3eee4;
+  --surface: #fbf8f2;
+  --surface-2: #efe9de;
+  --surface-3: #e5ddcf;
+  --line: #e0d7c8;
+  --text: #2a2a28;
+  --muted: #736d65;
+  --faint: #a39d93;
+  --accent: #5e7f62;
+  --accent-ink: #ffffff;
+  --danger: #b4523c;
+  --warn: #a8731f;
+  --protein: #4f72b0;
+  --carbs: #a87a28;
+  --fat: #b45b5a;
+  --fiber: #3b8a7e;
+  --logo-dot: #8fb092;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3eee4;
+    --surface: #fbf8f2;
+    --surface-2: #efe9de;
+    --surface-3: #e5ddcf;
+    --line: #e0d7c8;
+    --text: #2a2a28;
+    --muted: #736d65;
+    --faint: #a39d93;
+    --accent: #5e7f62;
+    --accent-ink: #ffffff;
+    --danger: #b4523c;
+    --warn: #a8731f;
+    --protein: #4f72b0;
+    --carbs: #a87a28;
+    --fat: #b45b5a;
+    --fiber: #3b8a7e;
+    --logo-dot: #8fb092;
+    color-scheme: light;
+  }
 }
 
 @theme inline {

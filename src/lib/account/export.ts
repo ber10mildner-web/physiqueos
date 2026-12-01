@@ -39,7 +39,7 @@ export const EXPORT_TABLES: { table: string; owner: "id" | "user_id"; columns?: 
 
 export const PHOTO_BUCKET = "progress-photos";
 
-/** File name for the download, e.g. sigma-export-2026-11-30.json */
+/** File name for the download, e.g. visely-export-2026-11-30.json */
 export function exportFileName(date: string) {
-  return `sigma-export-${date}.json`;
+  return `visely-export-${date}.json`;
 }

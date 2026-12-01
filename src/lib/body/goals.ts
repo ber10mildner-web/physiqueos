@@ -1,7 +1,7 @@
 /**
  * Body goals beyond a goal weight. Pure (tested).
  *
- * The goal type decides the pace Sigma aims for and how much protein it
+ * The goal type decides the pace Visely aims for and how much protein it
  * suggests; the training level fine-tunes the pace. Sources for the numbers:
  * - Fat loss while keeping muscle: about 0.5 % of body weight per week
  *   (Helms et al. 2014, "slower is better" for lean, trained people), protein
@@ -55,7 +55,7 @@ export function phaseForGoal(goal: GoalType): Exclude<Phase, "custom"> {
 export const hasPace = (goal: GoalType | null): boolean => goal === "fat_loss" || goal === "muscle_gain";
 
 /**
- * The signed pace (kg/week) Sigma aims for with a goal type. A chosen pace
+ * The signed pace (kg/week) Visely aims for with a goal type. A chosen pace
  * overrides the default; a goal weight acts as a stop: once reached the aim is 0.
  */
 export function goalAim(input: { goal: GoalType; level: TrainingLevel | null; currentKg: number; goalWeightKg: number | null; paceKgWeek: number | null }): number {
@@ -72,7 +72,7 @@ export function goalAim(input: { goal: GoalType; level: TrainingLevel | null; cu
 const round2 = (v: number) => Math.round(v * 100) / 100 || 0;
 
 /**
- * Formula-based start targets for a goal (before Sigma has enough logged days
+ * Formula-based start targets for a goal (before Visely has enough logged days
  * to measure the real burn): maintenance from Mifflin–St Jeor × activity, plus
  * or minus the energy for the goal's pace.
  */

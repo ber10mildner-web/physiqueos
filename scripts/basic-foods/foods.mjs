@@ -1,5 +1,5 @@
 /**
- * Curated list of basic (unprocessed / generic) foods for Sigma's food search.
+ * Curated list of basic (unprocessed / generic) foods for Visely's food search.
  *
  * Nutrient values come from USDA National Nutrient Database for Standard Reference,
  * Release 28 (SR28, public domain), looked up by NDB number. German names, search

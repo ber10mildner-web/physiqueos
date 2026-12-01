@@ -46,6 +46,6 @@ describe("data export", () => {
   });
 
   it("names the file by date", () => {
-    expect(exportFileName("2026-11-30")).toBe("sigma-export-2026-11-30.json");
+    expect(exportFileName("2026-11-30")).toBe("visely-export-2026-11-30.json");
   });
 });

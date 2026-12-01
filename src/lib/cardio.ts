@@ -6,7 +6,7 @@ import { ageOn, estimateCardioKcal, type KcalEstimate } from "@/lib/training/car
 
 export type CardioWithEstimate = CardioSession & { estimate: KcalEstimate | null };
 
-/** Adds Sigma's best calorie estimate to each session, using the weight on that day and the profile. */
+/** Adds Visely's best calorie estimate to each session, using the weight on that day and the profile. */
 export async function withKcalEstimates(sessions: CardioSession[], ctx?: Ctx): Promise<CardioWithEstimate[]> {
   if (!sessions.length) return [];
   const [profile, weights] = await Promise.all([getProfile(ctx), getWeights(undefined, ctx)]);

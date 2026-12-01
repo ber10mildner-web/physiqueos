@@ -15,7 +15,7 @@ async function handle(req: Request, ctx: RouteContext<"/api/mcp/[token]">) {
   if (!auth.ok) return auth.response;
 
   const handler = createMcpHandler((server) => registerTools(server, { supabase: auth.admin, userId: auth.userId }, auth.canWrite), {
-    serverInfo: { name: "Sigma", version: "0.3.0" },
+    serverInfo: { name: "Visely", version: "0.3.0" },
     instructions: INSTRUCTIONS,
   });
   return handler(req);

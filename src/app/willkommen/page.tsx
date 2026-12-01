@@ -9,7 +9,7 @@ export const metadata = { title: "Willkommen" };
 /**
  * First-start guide after sign-up: connecting Claude is the central step, because
  * meal photos, recipes from photos and the detailed reviews run through the user's
- * own Claude (no AI costs for Sigma). Always reachable at /willkommen.
+ * own Claude (no AI costs for Visely). Always reachable at /willkommen.
  */
 export default async function WelcomePage() {
   await requireUser();

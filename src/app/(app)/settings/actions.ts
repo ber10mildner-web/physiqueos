@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireUser, getToday } from "@/lib/auth";
 import { isIsoDate } from "@/lib/dates";
 import { isLocale, LOCALE_COOKIE } from "@/lib/i18n";
+import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { parseMealSlots } from "@/lib/nutrition/meal-slots";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -105,4 +106,11 @@ export async function saveMealSlots(slots: { key: string; name: string | null }[
   if (error) return { ok: false, error: error.message };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** Saves the chosen appearance (system / light / dark) on this device. */
+export async function setTheme(theme: string): Promise<void> {
+  if (!isTheme(theme)) return;
+  (await cookies()).set(THEME_COOKIE, theme, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  revalidatePath("/", "layout");
 }

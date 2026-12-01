@@ -35,7 +35,7 @@ async function loadAbbrev() {
   return readFileSync(join(dir, "package/data/ABBREV.txt"), "latin1");
 }
 
-// ABBREV.txt column index → Sigma nutrient key (units already match: g, mg, µg, kcal).
+// ABBREV.txt column index → Visely nutrient key (units already match: g, mg, µg, kcal).
 // Folate: dietary folate equivalents (DFE), as in the USDA API mapping (nutrient 435).
 const COLUMNS = {
   energy_kcal: 3,
@@ -99,6 +99,6 @@ for (const food of FOODS) {
 
 writeFileSync(
   OUT,
-  JSON.stringify({ source: "USDA SR28 (public domain); German names by Sigma", foods: out }, null, 0).replace(/\},\{"id"/g, '},\n{"id"') + "\n",
+  JSON.stringify({ source: "USDA SR28 (public domain); German names by Visely", foods: out }, null, 0).replace(/\},\{"id"/g, '},\n{"id"') + "\n",
 );
 console.log(`wrote ${out.length} foods to ${OUT}`);

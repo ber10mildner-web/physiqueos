@@ -21,7 +21,7 @@ export type WeightRow = { date: string; weight_kg: number };
 
 /**
  * One weight per day: later rows for the same date win. Days that already have
- * a weight in Sigma are kept unless overwrite is set.
+ * a weight in Visely are kept unless overwrite is set.
  */
 export function planWeights(rows: WeightRow[], existing: Set<string>, overwrite: boolean) {
   const byDate = new Map<string, number>();
@@ -43,7 +43,7 @@ export type PlannedEntry = { date: string; meal: Meal; nutrients: NutrientMap };
  * as "per 100 g" values, so every existing total, average and the measured
  * maintenance calories work without special cases.
  *
- * Days the user already logged in Sigma are skipped (never double-counted).
+ * Days the user already logged in Visely are skipped (never double-counted).
  * Days imported before are replaced, so a repeated import doesn't duplicate.
  * Rows without a meal go to the default slot; the same date+meal twice: the later row wins.
  */

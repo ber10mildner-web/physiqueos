@@ -66,7 +66,7 @@ export function AddFood({
     setDraft(prefill);
     setTab("manual");
   };
-  /** Nutrition label photo: read for free by the user's own Claude through the Sigma connector. */
+  /** Nutrition label photo: read for free by the user's own Claude through the Visely connector. */
   const labelHref = (barcode: string | null) => claudeLink(claudeLabelPrompt({ date, meal, mealName: meals.name(meal), locale, barcode }));
   const hasValues = Boolean(draft?.nutrients && Object.keys(draft.nutrients).length);
 

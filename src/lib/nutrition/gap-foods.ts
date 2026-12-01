@@ -2,7 +2,7 @@
  * Concrete food suggestions for a nutrient gap ("about 8 g fibre missing:
  * e.g. 60 g oats"). Pure (tested).
  *
- * Values always come from Sigma's database: the user's own recently eaten foods
+ * Values always come from Visely's database: the user's own recently eaten foods
  * (snapshotted values) first, then the bundled basic foods (USDA SR28). Nothing
  * is estimated. Amounts are capped at a normal portion so the hint stays
  * realistic; if one portion does not close the gap, the share it covers is shown.

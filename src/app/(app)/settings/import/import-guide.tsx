@@ -25,7 +25,7 @@ export function ImportGuide() {
               type="button"
               onClick={() => setId(a.id)}
               aria-pressed={a.id === id}
-              className={cx("rounded-full border px-3 py-1.5 text-sm transition", a.id === id ? "border-accent bg-accent text-white" : "border-line bg-surface-2 hover:bg-surface-3")}
+              className={cx("rounded-full border px-3 py-1.5 text-sm transition", a.id === id ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface-2 hover:bg-surface-3")}
             >
               {a.name}
             </button>

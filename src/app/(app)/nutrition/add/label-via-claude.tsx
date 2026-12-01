@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n/client";
 
 /**
  * Nutrition label without a barcode hit: the user photographs the label in their own
- * Claude chat, Claude reads it and logs it through the Sigma connector. No paid in-app AI.
+ * Claude chat, Claude reads it and logs it through the Visely connector. No paid in-app AI.
  */
 export function LabelViaClaude({ href, showHint = false }: { href: string; showHint?: boolean }) {
   const { t } = useI18n();

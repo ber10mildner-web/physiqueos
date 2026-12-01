@@ -8,7 +8,7 @@ export function LegalPage({ title, draft, children }: { title: string; draft: bo
     <main lang="de" className="mx-auto w-full max-w-xl px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(3rem,env(safe-area-inset-bottom))]">
       <Link href="/warteliste" className="mb-8 inline-flex items-center gap-3">
         <Logo className="size-9" />
-        <span className="font-semibold tracking-tight">Sigma</span>
+        <span className="font-semibold tracking-tight">Visely</span>
       </Link>
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {draft && (
