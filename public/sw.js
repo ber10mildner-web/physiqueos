@@ -1,5 +1,5 @@
 /*
- * Metra service worker: makes the installed app usable without a connection.
+ * Visely service worker: makes the installed app usable without a connection.
  * - App code, fonts and icons: cache first (file names change with every deploy).
  * - Pages: network first; the last version of each page is kept on this phone
  *   and shown when there is no connection.
@@ -77,7 +77,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let msg = { title: "Metra", body: "", url: "/" };
+  let msg = { title: "Visely", body: "", url: "/" };
   try {
     msg = { ...msg, ...event.data.json() };
   } catch {

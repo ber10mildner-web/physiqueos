@@ -10,7 +10,7 @@ export interface FreshnessRow {
 
 export type GarminFreshness =
   | { kind: "none" }
-  /** at = when the watch last synced (device) or, if unknown, when Metra fetched the data. */
+  /** at = when the watch last synced (device) or, if unknown, when Visely fetched the data. */
   | { kind: "today"; at: string; device: boolean; yesterdayIncomplete: false }
   | { kind: "older"; at: string; device: boolean; yesterdayIncomplete: boolean };
 

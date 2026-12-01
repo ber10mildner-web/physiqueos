@@ -1,4 +1,4 @@
-# Metra
+# Visely
 
 Persönliche Lifestyle-App für Ernährung, Training, Körper, Erholung und Gesundheit. Mobile-first PWA, Deutsch und Englisch.
 
@@ -21,11 +21,11 @@ Persönliche Lifestyle-App für Ernährung, Training, Körper, Erholung und Gesu
 - **Schlaf & Erholung:** Schlaf-Score, HRV, Ruhepuls, Body Battery, Schritte.
 - **Claude-Anbindung (MCP):** Claude liest deine Daten, trägt Rezepte und Mahlzeiten ein und schreibt Wochenauswertungen. Einrichtung in [docs/SETUP.md](docs/SETUP.md#claude-verbinden).
 
-## Neu in Metra (Meilenstein 3)
+## Neu in Visely (Meilenstein 3)
 
-- **Neuer Name:** PhysiqueOS heißt jetzt Metra.
+- **Neuer Name:** PhysiqueOS heißt jetzt Visely.
 - **Trainingsbewertung:** nach jedem Krafttraining und jeder Cardio-Einheit Gefühl, Energie und Anstrengung (1–10) plus Notiz.
-- **Gerätefoto & Kalorien-Abgleich:** Foto vom Stairmaster-Display (Zeit, Stufe, Stockwerke, Schritte, kcal). Metra verrechnet geleistete Arbeit (ACSM-Formel mit Körpergewicht), Garmin-Kalorien und Gerätewert gewichtet zu einer Schätzung. Auslesen kostenlos über Claude oder optional per API in der App.
+- **Gerätefoto & Kalorien-Abgleich:** Foto vom Stairmaster-Display (Zeit, Stufe, Stockwerke, Schritte, kcal). Visely verrechnet geleistete Arbeit (ACSM-Formel mit Körpergewicht), Garmin-Kalorien und Gerätewert gewichtet zu einer Schätzung. Auslesen kostenlos über Claude oder optional per API in der App.
 - **Haut & Medikamente:** Hautzustand pro Tag (0–4, Stellen, Notiz) und eine Abhakliste für Medikamente, Nahrungsergänzung und Hautpflege.
 - **Ziele pro Wochentag:** z. B. an Cardio-Tagen mehr Kalorien.
 - **Gedanke des Tages** und Knöpfe, die Claude mit einer passenden Auswertungsfrage öffnen.

@@ -24,7 +24,7 @@ export interface Coach {
   /** Smoothed current weight (fitted line, else the latest weigh-in). */
   current: number | null;
   eta: Eta | null;
-  /** Signed pace Metra aims for (kg/week): from the goal type, else from goal weight and pace. */
+  /** Signed pace Visely aims for (kg/week): from the goal type, else from goal weight and pace. */
   wanted: number | null;
   forecast: WeightPoint[];
   /** Warning when the weight falls faster than is good for keeping muscle. */

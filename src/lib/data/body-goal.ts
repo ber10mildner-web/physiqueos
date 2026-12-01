@@ -8,7 +8,7 @@ import type { WaistPoint } from "@/lib/body/progress";
 
 export interface BodyGoal {
   goal_weight_kg: number | null;
-  /** Wanted pace in kg per week (always positive). null = Metra's recommendation. */
+  /** Wanted pace in kg per week (always positive). null = Visely's recommendation. */
   goal_pace_kg_week: number | null;
   /** What the user is after (fat loss keeping muscle, recomp, …). null = only a goal weight. */
   goal_type: GoalType | null;

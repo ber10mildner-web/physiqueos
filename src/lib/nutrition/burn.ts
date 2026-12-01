@@ -3,15 +3,15 @@
  *
  * With Garmin data (active calories from the watch):
  *   Grundumsatz (Garmin's BMR, else Mifflin–St Jeor) + Garmin active kcal
- *   + strength training logged in Metra (the watch usually does not record it).
- *   Cardio logged in Metra is NOT added: the watch already counted it via
+ *   + strength training logged in Visely (the watch usually does not record it).
+ *   Cardio logged in Visely is NOT added: the watch already counted it via
  *   steps / heart rate, so it would be counted twice.
  *
  * Without Garmin:
  *   Grundumsatz (Mifflin–St Jeor)
  *   + everyday steps  (net ≈ 0.0004 kcal per kg per step, i.e. ~0.5 kcal/kg/km
  *     at ~1300 steps/km; steps made during walking/running cardio are left out)
- *   + cardio (Metra's estimate minus the resting share already in the BMR)
+ *   + cardio (Visely's estimate minus the resting share already in the BMR)
  *   + strength training (MET 4.5 → net 3.5 kcal/kg/h; Compendium of Physical
  *     Activities 2024, resistance training 3.5–6 MET)
  *   + thermic effect of food (10 % of what was eaten).
@@ -35,9 +35,9 @@ export interface BurnInput {
   weightKg: number | null;
   intakeKcal: number;
   health: { steps: number | null; active_kcal: number | null; bmr_kcal: number | null } | null;
-  /** Cardio sessions of the day with Metra's kcal estimate (gross). */
+  /** Cardio sessions of the day with Visely's kcal estimate (gross). */
   cardio: { activity: string; duration_min: number; kcal: number | null }[];
-  /** Durations (min) of strength workouts logged in Metra; null = no end time. */
+  /** Durations (min) of strength workouts logged in Visely; null = no end time. */
   gymMinutes: (number | null)[];
   /** Share of the day that has passed (for "so far" today); 1 for past days. */
   dayFraction?: number;

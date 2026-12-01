@@ -8,7 +8,7 @@
  * Energy from macros with the EU label factors (Regulation 1169/2011, Annex XIV):
  * protein 4, carbohydrate 4, fat 9, fibre 2 kcal/g. Alcohol (7 kcal/g) and polyols
  * (2.4 kcal/g) are not tracked, so drinks and sugar-free sweets can differ for good
- * reasons. That is why Metra only warns and lets the user decide; it never
+ * reasons. That is why Visely only warns and lets the user decide; it never
  * changes a value by itself.
  */
 import type { NutrientMap } from "./nutrients";

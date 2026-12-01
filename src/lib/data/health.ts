@@ -54,7 +54,7 @@ export async function upsertHealth(input: z.input<typeof healthSchema>, ctx?: Ct
 export interface HealthFreshness {
   entry_date: string;
   source: DailyHealth["source"];
-  /** When Metra last saved the row. */
+  /** When Visely last saved the row. */
   updated_at: string;
   /** When the watch last synced with Garmin Connect (null if unknown). */
   device_synced_at: string | null;

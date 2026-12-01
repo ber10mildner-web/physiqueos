@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Fixed meals: a meal saved from the diary (e.g. the usual breakfast) that Metra
+ * Fixed meals: a meal saved from the diary (e.g. the usual breakfast) that Visely
  * fills in by itself on chosen weekdays, but only when that meal is still empty
  * that day. Applied by ensureRoutines() like cardio and supplement routines, so a
  * fixed meal the user deleted on one day is not added again for that day.

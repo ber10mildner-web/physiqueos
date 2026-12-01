@@ -21,7 +21,7 @@ export function NutrientGaps({
   t: Dictionary;
   locale: string;
   limit?: number;
-  /** Concrete suggestions per nutrient (values from Metra's database). */
+  /** Concrete suggestions per nutrient (values from Visely's database). */
   foods?: Partial<Record<NutrientKey, GapFood[]>>;
 }) {
   if (!result.enoughDays) return <p className="text-sm text-muted">{fmt(t.gaps.needDays, { n: 3 })}</p>;

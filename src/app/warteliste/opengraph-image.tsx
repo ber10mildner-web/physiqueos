@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Metra – Die Fitness-App, die wirklich alles zählt";
+export const alt = "Visely – Die Fitness-App, die wirklich alles zählt";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,7 +15,7 @@ export default function Image() {
             <circle cx="256" cy="256" r="128" fill="none" stroke="#1b1c1e" strokeWidth="46" strokeLinecap="round" strokeDasharray="627.3 804.2" transform="rotate(-50 256 256)" />
             <circle cx="256" cy="256" r="46" fill="#b8935a" />
           </svg>
-          <div style={{ fontSize: 56, fontWeight: 600 }}>Metra</div>
+          <div style={{ fontSize: 56, fontWeight: 600 }}>Visely</div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", marginTop: 48, fontSize: 72, fontWeight: 600, lineHeight: 1.1, letterSpacing: -2 }}>
           <span>Die Fitness-App, die&nbsp;</span>

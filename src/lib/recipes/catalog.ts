@@ -1,8 +1,8 @@
 /**
- * Recipe ideas bundled with Metra ("Ideen zum Ausprobieren"). Simple, everyday
+ * Recipe ideas bundled with Visely ("Ideen zum Ausprobieren"). Simple, everyday
  * dishes that are good examples for a filter (protein, fibre, skin, iron, …).
  *
- * Only ingredients from Metra's basic foods (USDA SR28) are used, so every
+ * Only ingredients from Visely's basic foods (USDA SR28) are used, so every
  * nutrient value comes from a database and nothing is estimated. Where a raw
  * ingredient loses water while cooking (meat, fish) a typical cooking loss is
  * given; the dish's cooked weight is then estimated from it. Wherever possible

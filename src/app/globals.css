@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Metra design tokens. Two themes:
+ * Visely design tokens. Two themes:
  * - dark: anthracite with cream text and a sand accent (default)
  * - light: cream with anthracite text and a sage accent
  * The user picks "system", "light" or "dark" in the settings (cookie
- * "metra-theme", set as data-theme on <html>); "system" follows the phone.
+ * "visely-theme", set as data-theme on <html>); "system" follows the phone.
  */
 :root {
   --bg: #1b1c1e;

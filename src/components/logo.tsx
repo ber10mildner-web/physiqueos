@@ -1,5 +1,5 @@
 /**
- * Metra logo: a measuring ring with a pupil ("see what works").
+ * Visely logo: a measuring ring with a pupil ("see what works").
  * Follows the theme: the tile is the text colour, the ring the background colour.
  */
 export function Logo({ className }: { className?: string }) {

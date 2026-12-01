@@ -20,13 +20,13 @@ Nach dem Setzen neu deployen (Vercel → Deployments → Redeploy).
 
 ## Was die Datenschutzerklärung verspricht und was dafür noch fehlt
 
-Die Erklärung beschreibt die echten Datenflüsse (Stand 25.11.2026). Bevor fremde Nutzer Metra nutzen, müssen diese Punkte erledigt sein, sonst stimmt sie nicht:
+Die Erklärung beschreibt die echten Datenflüsse (Stand 25.11.2026). Bevor fremde Nutzer Visely nutzen, müssen diese Punkte erledigt sein, sonst stimmt sie nicht:
 
 - [ ] Einwilligung für Gesundheitsdaten beim Registrieren (eigenes Häkchen), Widerruf in den Einstellungen
-- [x] ~~Einwilligung vor der ersten KI-Fotoauswertung~~ (entfällt: Metra hat keine eigene Foto-KI mehr, Fotos liest Claude im Konto des Nutzers)
+- [x] ~~Einwilligung vor der ersten KI-Fotoauswertung~~ (entfällt: Visely hat keine eigene Foto-KI mehr, Fotos liest Claude im Konto des Nutzers)
 - [ ] Konto löschen (inkl. Fotos im Storage, Garmin-Verbindung, Tokens) und Daten-Export
 - [ ] Auftragsverarbeitungsvertrag mit Supabase abschließen (im Supabase-Dashboard anfordern); bei Vercel ist er Teil der Bedingungen: prüfen und ablegen
-- [x] ~~Anthropic-Bedingungen prüfen~~ (entfällt: kein Anthropic-API-Aufruf mehr durch Metra)
+- [x] ~~Anthropic-Bedingungen prüfen~~ (entfällt: kein Anthropic-API-Aufruf mehr durch Visely)
 - [ ] Inoffiziellen Garmin-Abgleich für Fremdnutzer abschalten
 - [ ] Optional: Produktbilder von Open Food Facts über den eigenen Server laden, dann entfällt Abschnitt 7 Satz 3
 - [ ] Prüfung durch eine Fachperson (Gesundheitsdaten)

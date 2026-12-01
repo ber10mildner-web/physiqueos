@@ -6,7 +6,7 @@
  * iOS refreshes widgets on its own schedule (roughly every 15 to 30 minutes).
  */
 export function widgetScript(url: string): string {
-  return `// Metra: verbleibende Kalorien und Makros heute
+  return `// Visely: verbleibende Kalorien und Makros heute
 // Widget für die App "Scriptable". Diese Adresse ist wie ein Passwort.
 const URL = ${JSON.stringify(url)};
 
@@ -25,7 +25,7 @@ const kcal = d && d.energy;
 const left = kcal ? kcal.left : null;
 
 if (!d || !kcal) {
-  const t = w.addText("Metra: keine Daten");
+  const t = w.addText("Visely: keine Daten");
   t.font = Font.systemFont(12);
 } else if (fam === "accessoryInline") {
   w.addText(\`\${fmt(left)} kcal · P \${fmt(d.protein.left)} g\`);
@@ -43,7 +43,7 @@ if (!d || !kcal) {
   m.font = Font.systemFont(12);
 } else {
   w.backgroundColor = new Color("#1b1c1e");
-  const head = w.addText("METRA · ÜBRIG HEUTE");
+  const head = w.addText("VISELY · ÜBRIG HEUTE");
   head.font = Font.semiboldSystemFont(10);
   head.textColor = new Color("#a19c93");
   w.addSpacer(4);

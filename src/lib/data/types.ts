@@ -4,7 +4,7 @@ import type { GoalTargets } from "@/lib/nutrition/goal-days";
 import type { FoodSource } from "@/lib/food-sources/types";
 
 export type MealSlot = "breakfast" | "pre_workout" | "lunch" | "post_workout" | "dinner" | "snack";
-/** Every meal slot Metra knows, in the default order. Which ones a user sees: see meal-slots.ts. */
+/** Every meal slot Visely knows, in the default order. Which ones a user sees: see meal-slots.ts. */
 export const MEALS: MealSlot[] = ["breakfast", "pre_workout", "post_workout", "lunch", "dinner", "snack"];
 /** A meal as the user set it up: which slot, and an optional own name (e.g. "Supplemente"). */
 export interface MealSetting {

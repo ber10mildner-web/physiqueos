@@ -11,7 +11,7 @@ export default function DatenschutzPage() {
     <LegalPage title="Datenschutzerklärung" draft={!complete}>
       <p>Stand: {PRIVACY_VERSION_DATE}</p>
       <p>
-        Metra hilft dir, Ernährung, Körper, Training und Erholung an einem Ort zu verfolgen. Dabei geht es um sehr persönliche Daten, auch um Gesundheitsdaten. Hier
+        Visely hilft dir, Ernährung, Körper, Training und Erholung an einem Ort zu verfolgen. Dabei geht es um sehr persönliche Daten, auch um Gesundheitsdaten. Hier
         steht, welche Daten wir verarbeiten, wozu, wo sie liegen und welche Rechte du hast.
       </p>
 
@@ -35,7 +35,7 @@ export default function DatenschutzPage() {
 
       <H2>3. Hosting und Speicherung</H2>
       <p>
-        <strong className="text-text">Vercel Inc.</strong> (USA) betreibt die Server, auf denen Metra läuft. Die Server-Funktionen laufen in der Region Frankfurt am Main.
+        <strong className="text-text">Vercel Inc.</strong> (USA) betreibt die Server, auf denen Visely läuft. Die Server-Funktionen laufen in der Region Frankfurt am Main.
         Beim Aufruf einer Seite verarbeitet Vercel technisch notwendige Daten wie IP-Adresse, Zeitpunkt und aufgerufene Adresse in Server-Protokollen.
       </p>
       <p>
@@ -51,10 +51,10 @@ export default function DatenschutzPage() {
       <H2>4. Dein Konto</H2>
       <p>
         Für ein Konto speichern wir deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). Im Profil kannst du Geschlecht, Geburtsdatum, Größe,
-        Aktivitätsniveau, Sprache und Zeitzone angeben, damit Metra deinen Bedarf schätzen kann. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+        Aktivitätsniveau, Sprache und Zeitzone angeben, damit Visely deinen Bedarf schätzen kann. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
       </p>
 
-      <H2>5. Was du in Metra einträgst</H2>
+      <H2>5. Was du in Visely einträgst</H2>
       <H3>Ernährung und Training</H3>
       <p>
         Ernährungstagebuch, eigene Lebensmittel und Rezepte, Wasser, Ziele, Trainingspläne, Sätze, Cardio-Einheiten und deine Bewertungen dazu. Rechtsgrundlage ist Art. 6
@@ -77,7 +77,7 @@ export default function DatenschutzPage() {
       <p>
         Schaltest du die wöchentliche Zusammenfassung ein und erlaubst Benachrichtigungen, gibt dein Browser uns eine Push-Adresse mit zwei Schlüsseln. Diese speichern
         wir, um dir sonntags deine Wochenzahlen zu schicken. Die Nachricht geht verschlüsselt über den Push-Dienst deines Browser- bzw. Geräteherstellers (z. B.
-        Apple, Google, Mozilla), der dabei deine Push-Adresse, aber nicht den Inhalt erfährt. Die Zusammenfassung rechnet Metra selbst aus; es ist keine KI beteiligt.
+        Apple, Google, Mozilla), der dabei deine Push-Adresse, aber nicht den Inhalt erfährt. Die Zusammenfassung rechnet Visely selbst aus; es ist keine KI beteiligt.
         Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Schaltest du die Zusammenfassung aus, löschen wir die
         Push-Adressen.
       </p>
@@ -93,12 +93,12 @@ export default function DatenschutzPage() {
       <H2>8. Verbindungen, die du selbst einrichtest</H2>
       <H3>Garmin</H3>
       <p>
-        Verbindest du dein Garmin-Konto, ruft Metra täglich deine Tageswerte (z. B. Schritte, Kalorien, Schlaf, Ruhepuls, Body Battery) und Aktivitäten ab. Die
+        Verbindest du dein Garmin-Konto, ruft Visely täglich deine Tageswerte (z. B. Schritte, Kalorien, Schlaf, Ruhepuls, Body Battery) und Aktivitäten ab. Die
         Zugangsdaten speichern wir verschlüsselt. Rechtsgrundlage ist deine Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du kannst die Verbindung jederzeit trennen.
       </p>
       <H3>Claude</H3>
       <p>
-        Du kannst in den Einstellungen einen persönlichen Zugangsschlüssel erstellen und damit dein eigenes Claude-Konto (Anthropic) mit Metra verbinden. Claude kann
+        Du kannst in den Einstellungen einen persönlichen Zugangsschlüssel erstellen und damit dein eigenes Claude-Konto (Anthropic) mit Visely verbinden. Claude kann
         dann in deinem Auftrag deine Daten lesen und Einträge machen. Diese Verarbeitung findet in deinem Claude-Konto statt und richtet sich nach deinem Vertrag mit
         Anthropic. Den Schlüssel speichern wir nur als Prüfsumme; du kannst ihn jederzeit widerrufen.
       </p>
@@ -106,12 +106,12 @@ export default function DatenschutzPage() {
       <H2>9. Warteliste</H2>
       <p>
         Trägst du dich auf der Warteliste ein, speichern wir deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung, gegebenenfalls über welchen Link du gekommen
-        bist, und deine freiwilligen Antworten, welche KI und welche Tracking-App du nutzt (nur gesammelt ausgewertet, um Metra auszurichten). Wir nutzen sie nur, um dich über den Start von Metra zu informieren (Art. 6 Abs. 1 lit. a DSGVO). Nach dem Start löschen wir die Warteliste.
+        bist, und deine freiwilligen Antworten, welche KI und welche Tracking-App du nutzt (nur gesammelt ausgewertet, um Visely auszurichten). Wir nutzen sie nur, um dich über den Start von Visely zu informieren (Art. 6 Abs. 1 lit. a DSGVO). Nach dem Start löschen wir die Warteliste.
       </p>
 
       <H2>10. Cookies und Speicher auf deinem Gerät</H2>
       <p>
-        Metra setzt nur technisch notwendige Cookies: für die Anmeldung und für die gewählte Sprache. Damit die App ohne Netz funktioniert, speichert sie besuchte
+        Visely setzt nur technisch notwendige Cookies: für die Anmeldung und für die gewählte Sprache. Damit die App ohne Netz funktioniert, speichert sie besuchte
         Seiten und noch nicht gesendete Einträge (z. B. Wasser, Gewicht) auf deinem Gerät, bis sie übertragen sind. Es gibt keine Tracking- oder Werbe-Cookies
         (§ 25 Abs. 2 TDDDG).
       </p>
@@ -136,7 +136,7 @@ export default function DatenschutzPage() {
 
       <H2>13. Kein Medizinprodukt</H2>
       <p>
-        Metra trifft keine Entscheidungen über dich und stellt keine Diagnosen. Kalorien- und Nährstoffhinweise sind Schätzungen auf Basis deiner Einträge und
+        Visely trifft keine Entscheidungen über dich und stellt keine Diagnosen. Kalorien- und Nährstoffhinweise sind Schätzungen auf Basis deiner Einträge und
         ersetzen keine ärztliche Beratung.
       </p>
     </LegalPage>

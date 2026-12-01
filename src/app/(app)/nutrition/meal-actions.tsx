@@ -14,7 +14,7 @@ import { QuickAdd } from "./quick-add";
  * Bottom of a meal card: add button and the one-tap picks. When the meal
  * already has food the picks fold away behind a star button to keep the day tidy.
  * The Claude button opens claude.ai with a ready prompt to log a photo of the plate,
- * a recipe or a dish from a restaurant through the Metra connector (free, no in-app AI).
+ * a recipe or a dish from a restaurant through the Visely connector (free, no in-app AI).
  */
 export function MealActions({ meal, mealName, date, picks, color, label, startOpen }: { meal: MealSlot; mealName: string; date: string; picks: QuickPick[]; color: string; label: string; startOpen: boolean }) {
   const { t, locale } = useI18n();

@@ -22,7 +22,7 @@ export const FASTER_RATIO = 1.5;
 export const FASTER_MIN_KG = 0.2;
 /** Trend must span at least this many days. */
 export const MIN_SPAN_DAYS = 14;
-/** The safe pace Metra points to when the plan itself is too fast (% per week). */
+/** The safe pace Visely points to when the plan itself is too fast (% per week). */
 export const SAFE_PCT_PER_WEEK = 0.7;
 
 export interface FastLoss {
