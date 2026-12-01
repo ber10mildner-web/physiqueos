@@ -24,11 +24,11 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     if (tokenHash && type) {
       const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-      return to(error ? "/login?error=confirm" : "/settings");
+      return to(error ? "/login?error=confirm" : "/settings/goals");
     }
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      return to(error ? "/login?confirmed=1" : "/settings");
+      return to(error ? "/login?confirmed=1" : "/settings/goals");
     }
   } catch (e) {
     console.error("auth callback failed", e);

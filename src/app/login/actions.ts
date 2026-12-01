@@ -42,7 +42,7 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
   });
   if (error) return { error: error.message };
   // If email confirmation is disabled in Supabase, the user is signed in right away.
-  if (data.session) redirect("/settings");
+  if (data.session) redirect("/settings/goals");
   return { info: t.auth.checkEmail };
 }
 

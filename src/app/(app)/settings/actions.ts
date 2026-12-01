@@ -25,14 +25,27 @@ const profileSchema = z.object({
   show_health: z.boolean(),
 });
 
+/** Body data (name, sex, height, birth date, activity). */
 export async function saveProfile(formData: FormData): Promise<ActionResult> {
   const { supabase, userId } = await requireUser();
-  const parsed = profileSchema.safeParse({
+  const parsed = profileSchema.pick({ display_name: true, sex: true, birth_date: true, height_cm: true, activity_level: true }).safeParse({
     display_name: formData.get("display_name") ?? "",
     sex: formData.get("sex") || null,
     birth_date: formData.get("birth_date") ?? "",
     height_cm: formData.get("height_cm"),
     activity_level: formData.get("activity_level") || null,
+  });
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Water tracking and the optional extra areas. */
+export async function saveExtras(formData: FormData): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  const parsed = profileSchema.pick({ water_target_ml: true, water_tracking: true, show_wellbeing: true, show_health: true }).safeParse({
     water_target_ml: formData.get("water_target_ml"),
     water_tracking: formData.get("water_tracking") === "on",
     show_wellbeing: formData.get("show_wellbeing") === "on",
