@@ -20,6 +20,8 @@ const profileSchema = z.object({
   activity_level: z.enum(["sedentary", "light", "moderate", "active", "very_active"]).nullable().catch(null),
   water_target_ml: optionalNumber(500, 8000).transform((v) => (v === null ? null : Math.round(v))),
   water_tracking: z.boolean(),
+  show_wellbeing: z.boolean(),
+  show_health: z.boolean(),
 });
 
 export async function saveProfile(formData: FormData): Promise<ActionResult> {
@@ -32,6 +34,8 @@ export async function saveProfile(formData: FormData): Promise<ActionResult> {
     activity_level: formData.get("activity_level") || null,
     water_target_ml: formData.get("water_target_ml"),
     water_tracking: formData.get("water_tracking") === "on",
+    show_wellbeing: formData.get("show_wellbeing") === "on",
+    show_health: formData.get("show_health") === "on",
   });
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);

@@ -17,6 +17,7 @@ import { LegalLinks } from "@/components/legal/legal-page";
 import { WeeklySummaryToggle } from "@/components/weekly-summary-toggle";
 import { vapidPublicKey } from "@/lib/push";
 import { AccountData } from "./account-data";
+import { FeedbackForm } from "./feedback-form";
 
 export default async function SettingsPage() {
   const [{ t }, profile, weight, today, ctx] = await Promise.all([getI18n(), getProfile(), getLatestWeight(), getToday(), requireUser()]);
@@ -67,18 +68,20 @@ export default async function SettingsPage() {
         <Card>
           <WeeklySummaryToggle enabled={profile?.weekly_summary ?? false} vapidKey={vapidPublicKey()} />
         </Card>
-        <Link href="/settings/garmin" className="block">
-          <Card className="flex items-center gap-3 transition hover:bg-surface-2">
-            <div className="grid size-11 place-items-center rounded-2xl bg-surface-3">
-              <Watch className="size-5 text-accent" />
-            </div>
-            <div className="flex-1">
-              <div className="font-medium">{t.garmin.title}</div>
-              <div className="text-sm text-muted">{t.health.title}</div>
-            </div>
-            <ChevronRight className="size-5 text-faint" />
-          </Card>
-        </Link>
+        {profile?.show_health && (
+          <Link href="/settings/garmin" className="block">
+            <Card className="flex items-center gap-3 transition hover:bg-surface-2">
+              <div className="grid size-11 place-items-center rounded-2xl bg-surface-3">
+                <Watch className="size-5 text-accent" />
+              </div>
+              <div className="flex-1">
+                <div className="font-medium">{t.garmin.title}</div>
+                <div className="text-sm text-muted">{t.health.title}</div>
+              </div>
+              <ChevronRight className="size-5 text-faint" />
+            </Card>
+          </Link>
+        )}
         <Link href="/settings/widget" className="block">
           <Card className="flex items-center gap-3 transition hover:bg-surface-2">
             <div className="grid size-11 place-items-center rounded-2xl bg-surface-3">
@@ -103,6 +106,10 @@ export default async function SettingsPage() {
               {t.auth.signOut}
             </button>
           </form>
+        </Card>
+        <Card>
+          <SectionTitle>{t.feedback.title}</SectionTitle>
+          <FeedbackForm />
         </Card>
         <Card>
           <SectionTitle>{t.account.title}</SectionTitle>
