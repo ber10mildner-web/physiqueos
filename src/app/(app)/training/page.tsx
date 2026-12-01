@@ -141,26 +141,29 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
           )}
         </Card>
 
+        {/* Everything cardio in one card: routines first, the manual form folded away, then recent sessions. */}
         <div id="routines" className="scroll-mt-4">
-        <Card>
-          <SectionTitle>{t.routines.title}</SectionTitle>
-          <CardioRoutines
-            key={`${templates.map((x) => x.id).join()}-${from?.id ?? ""}`}
-            prefill={prefill}
-            templates={templates}
-            loggedToday={cardio.filter((c) => c.session_date === today && c.template_id).map((c) => c.template_id!)}
-          />
-        </Card>
+          <Card>
+            <SectionTitle>{t.training.cardio}</SectionTitle>
+            <div className="mb-1.5 text-sm font-medium">{t.routines.title}</div>
+            <CardioRoutines
+              key={`${templates.map((x) => x.id).join()}-${from?.id ?? ""}`}
+              prefill={prefill}
+              templates={templates}
+              loggedToday={cardio.filter((c) => c.session_date === today && c.template_id).map((c) => c.template_id!)}
+            />
+            <details className="group mt-3">
+              <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
+                <Plus className="size-4" /> {t.training.addCardio}
+              </summary>
+              <CardioForm today={today} />
+            </details>
+            <div className="mt-5 border-t border-line pt-4">
+              <div className="mb-1 text-sm font-medium">{t.training.recentCardio}</div>
+              <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} />
+            </div>
+          </Card>
         </div>
-
-        <Card>
-          <SectionTitle>{t.training.addCardio}</SectionTitle>
-          <CardioForm today={today} />
-        </Card>
-        <Card>
-          <SectionTitle>{t.training.recentCardio}</SectionTitle>
-          <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} />
-        </Card>
       </div>
     </Page>
   );

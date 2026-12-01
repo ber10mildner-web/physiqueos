@@ -9,7 +9,7 @@ import { RECIPE_TAGS, matchesFilters, recipeInsights, type RecipeTag } from "@/l
 import { ideaIngredients, listRecipeIdeas } from "@/lib/recipes/catalog";
 import { currentGapKeys } from "@/lib/recipes/gap-keys";
 import { TagPills } from "@/components/recipe-insights";
-import { Card, EmptyState, Page, PageHeader, SectionTitle, buttonClass, cx } from "@/components/ui";
+import { Card, EmptyState, Page, PageHeader, SegmentLinks, buttonClass, cx } from "@/components/ui";
 
 const FILTERS = ["gaps", ...RECIPE_TAGS] as const;
 type Filter = (typeof FILTERS)[number];
@@ -19,16 +19,26 @@ function parseFilters(raw: string | string[] | undefined): Filter[] {
   return [...new Set(s.split(",").filter((x): x is Filter => (FILTERS as readonly string[]).includes(x)))];
 }
 
-function toggleHref(active: Filter[], f: Filter | null): string {
+type Tab = "mine" | "ideas";
+
+function href(tab: Tab, filters: Filter[]): string {
+  const q = [tab === "ideas" ? "tab=ideas" : "", filters.length ? `f=${filters.join(",")}` : ""].filter(Boolean).join("&");
+  return q ? `/nutrition/recipes?${q}` : "/nutrition/recipes";
+}
+
+function toggleHref(tab: Tab, active: Filter[], f: Filter | null): string {
   const next = f === null ? [] : active.includes(f) ? active.filter((x) => x !== f) : [...active, f];
-  return next.length ? `/nutrition/recipes?f=${next.join(",")}` : "/nutrition/recipes";
+  return href(tab, next);
 }
 
 export default async function RecipesPage({ searchParams }: PageProps<"/nutrition/recipes">) {
   const { t, locale } = await getI18n();
   const r = t.recipeIdeas;
-  const filters = parseFilters((await searchParams).f);
+  const sp = await searchParams;
+  const filters = parseFilters(sp.f);
   const [recipes, gapKeys] = await Promise.all([listRecipes(), currentGapKeys()]);
+  // Without own recipes the ideas are the useful start; otherwise the user's own list comes first.
+  const tab: Tab = sp.tab === "ideas" || (sp.tab !== "mine" && recipes.length === 0) ? "ideas" : "mine";
 
   const mine = recipes.map((rec) => {
     const n = recipeNutrition(rec.ingredients, rec.cooked_weight_g);
@@ -56,9 +66,17 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
         }
       />
 
+      <SegmentLinks
+        className="mb-3"
+        items={[
+          { href: href("mine", filters), label: `${r.tabMine} (${mineShown.length})`, active: tab === "mine" },
+          { href: href("ideas", filters), label: `${r.tabIdeas} (${ideasShown.length})`, active: tab === "ideas" },
+        ]}
+      />
+
       <nav aria-label={r.filter} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         <Link
-          href={toggleHref(filters, null)}
+          href={toggleHref(tab, filters, null)}
           className={cx("shrink-0 rounded-full border px-3.5 py-1.5 text-sm", filters.length === 0 ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface text-muted")}
         >
           {r.all}
@@ -68,7 +86,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
           return (
             <Link
               key={f}
-              href={toggleHref(filters, f)}
+              href={toggleHref(tab, filters, f)}
               aria-pressed={on}
               className={cx(
                 "shrink-0 rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap",
@@ -93,8 +111,8 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
       )}
 
       <div className="space-y-5">
+        {tab === "mine" && (
         <section>
-          <SectionTitle>{r.mine}</SectionTitle>
           {recipes.length === 0 ? (
             <Card>
               <EmptyState>{t.recipes.empty}</EmptyState>
@@ -105,7 +123,11 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
           ) : (
             <Card className="p-0">
               <ul className="divide-y divide-line">
-                {mineShown.map(({ rec, n, ins }) => (
+                {mineShown.map(({ rec, n, ins }) => {
+                  // Same unit as the ideas (per serving) when the recipe says how many servings it makes.
+                  const perServing = rec.servings && rec.servings > 0 && n.total.energy_kcal !== undefined ? n.total.energy_kcal / rec.servings : null;
+                  const kcal = perServing ?? n.per100g.energy_kcal ?? null;
+                  return (
                   <li key={rec.id}>
                     <Link href={`/nutrition/recipes/${rec.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2/60">
                       <div className="min-w-0 flex-1">
@@ -119,19 +141,21 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
                         <TagPills tags={ins.tags} t={t} highlight={filters} />
                       </div>
                       <div className="text-right">
-                        <div className="num text-sm">{n.per100g.energy_kcal !== undefined ? formatNumber(n.per100g.energy_kcal, locale) : "–"}</div>
-                        <div className="text-[10px] text-faint">kcal/100 g</div>
+                        <div className="num text-sm">{kcal !== null ? formatNumber(kcal, locale) : "–"}</div>
+                        <div className="text-[10px] text-faint">{perServing !== null ? r.kcalPerServing : "kcal/100 g"}</div>
                       </div>
                     </Link>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </Card>
           )}
         </section>
+        )}
 
+        {tab === "ideas" && (
         <section>
-          <SectionTitle>{r.ideas}</SectionTitle>
           {ideasShown.length === 0 ? (
             <p className="px-1 text-sm text-muted">{r.noMatch}</p>
           ) : (
@@ -166,6 +190,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
             {r.ideasHint} {r.source}.
           </p>
         </section>
+        )}
       </div>
     </Page>
   );
