@@ -16,7 +16,7 @@ let configured = false;
 function setup() {
   if (configured) return;
   const email = process.env.LEGAL_EMAIL;
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || (email ? `mailto:${email}` : "https://physiqueos-xi.vercel.app"), vapidPublicKey(), process.env.VAPID_PRIVATE_KEY!);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || (email ? `mailto:${email}` : (process.env.NEXT_PUBLIC_SITE_URL || "https://visely.de")), vapidPublicKey(), process.env.VAPID_PRIVATE_KEY!);
   configured = true;
 }
 

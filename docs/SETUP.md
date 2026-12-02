@@ -59,6 +59,8 @@ Zurück in Supabase: **Authentication → URL Configuration**
 - **Site URL:** deine Vercel-Adresse, z. B. `https://physiqueos-xyz.vercel.app`
 - **Redirect URLs:** `https://physiqueos-xyz.vercel.app/auth/callback`
 
+**Eigene Domain (z. B. visely.de):** In Vercel unter **Settings → Domains** die Domain hinzufügen und die angezeigten DNS-Einträge beim Domain-Anbieter setzen. Danach in Vercel `NEXT_PUBLIC_SITE_URL` = `https://deine-domain.de` setzen und neu deployen, in Supabase die **Site URL** auf die Domain ändern und `https://deine-domain.de/**` als Redirect URL ergänzen. Die `vercel.app`-Adresse bleibt erreichbar, bestehende Claude-Connector-Links funktionieren also weiter.
+
 ## 6. Konto anlegen und App installieren
 
 1. Öffne deine Vercel-Adresse am Handy, tippe auf **Registrieren** und bestätige die E-Mail.

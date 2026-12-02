@@ -10,6 +10,8 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
+    // Absolute base for Open Graph links etc.; the canonical address is visely.de.
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://visely.de"),
     title: { default: t.meta.appName, template: `%s · ${t.meta.appName}` },
     description: t.meta.description,
     applicationName: t.meta.appName,
