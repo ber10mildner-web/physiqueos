@@ -1,4 +1,5 @@
 "use client";
+import { paceLabel } from "@/lib/training/pace";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronDown, Repeat, Trash2 } from "lucide-react";
@@ -122,6 +123,7 @@ export function CardioList({
                 <div className="num text-xs text-muted">
                   {formatDate(c.session_date, locale)} · {formatNumber(c.duration_min, locale)} min
                   {c.distance_km !== null && ` · ${formatNumber(c.distance_km, locale, 2)} km`}
+                  {c.activity === "run" && paceLabel(c.distance_km, c.duration_min) && ` · ${paceLabel(c.distance_km, c.duration_min)} /km`}
                   {c.avg_hr !== null && ` · ${c.avg_hr} bpm`}
                   {c.kcal !== null && ` · ${c.kcal} kcal`}
                   {c.incline_pct !== null && ` · ${formatNumber(c.incline_pct, locale, 1)} %`}

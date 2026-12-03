@@ -1,3 +1,4 @@
+import { paceLabel } from "@/lib/training/pace";
 import Link from "next/link";
 import { CheckCircle2, Circle, Dumbbell, Footprints, Play } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
@@ -36,6 +37,7 @@ function Day({ title, items, isToday, hasActive, t, locale }: { title: string; i
                 ? [
                     it.distanceKm !== null ? `${formatNumber(it.distanceKm, locale, 1)} km` : null,
                     it.minutes !== null ? `${formatNumber(it.minutes, locale)} min` : null,
+                    it.activity === "run" && paceLabel(it.distanceKm, it.minutes) ? `${paceLabel(it.distanceKm, it.minutes)} /km` : null,
                     it.intensity ? t.plan.intensities[it.intensity as keyof typeof t.plan.intensities] : null,
                   ]
                     .filter(Boolean)

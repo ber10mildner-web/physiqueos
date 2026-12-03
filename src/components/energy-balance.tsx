@@ -5,12 +5,15 @@ import type { Burn } from "@/lib/nutrition/burn";
 import { formatNumber } from "@/lib/format";
 import { cx } from "./ui";
 import { GarminRefresh } from "./garmin-refresh";
+import { balanceTone, balanceToneClass } from "@/lib/nutrition/balance-tone";
 
 export interface BalanceDay {
   intake: number;
   /** Number of diary entries (0 = nothing logged, balance is meaningless). */
   entries: number;
   burn: Burn | null;
+  /** Calorie target of that day (contains the planned deficit). */
+  target?: number | null;
 }
 
 /**
@@ -44,6 +47,7 @@ export function EnergyBalance({
   const signed = (n: number) => `${n > 0 ? "+" : ""}${formatNumber(n, locale)}`;
   const logged = yesterday.entries > 0;
   const balance = burn && logged ? Math.round(yesterday.intake - burn.total) : null;
+  const tone = balance === null || !burn ? null : balanceTone(balance, yesterday.target != null ? yesterday.target - burn.total : null);
   const todayBalance = today.burn && today.entries > 0 ? Math.round(today.intake - today.burn.total) : null;
   return (
     <div>
@@ -51,8 +55,9 @@ export function EnergyBalance({
       <div className="grid grid-cols-3 gap-2 text-center">
         <Cell label={t.burn.eaten} value={logged ? formatNumber(yesterday.intake, locale) : "–"} />
         <Cell label={t.burn.burned} value={burn ? formatNumber(burn.total, locale) : "–"} icon />
-        <Cell label={t.burn.balance} value={balance === null ? "–" : signed(balance)} tone={balance === null ? undefined : balance > 0 ? "text-carbs" : "text-fiber"} />
+        <Cell label={t.burn.balance} value={balance === null ? "–" : signed(balance)} tone={tone ? balanceToneClass[tone] : undefined} />
       </div>
+      {tone === "deficit" && <p className="mt-2 text-xs text-warn">{t.burn.deficitTooBig}</p>}
       {!logged && <p className="mt-2 text-xs text-faint">{t.burn.yesterdayEmpty}</p>}
       {garmin?.yesterdayIncomplete && <p className="mt-2 text-xs text-warn">{fmt(t.burn.yesterdayIncomplete, { at: garmin.yesterdayIncomplete })}</p>}
 

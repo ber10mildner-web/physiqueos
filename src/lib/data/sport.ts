@@ -122,3 +122,18 @@ export async function deletePlannedSessions(target: { ids: string[] } | { from: 
   const { data, error } = await q.select("id");
   return error ? { ok: false, error: error.message } : { ok: true, removed: data?.length ?? 0 };
 }
+
+/** Moves a planned session to another day (e.g. a missed run to today). */
+export async function movePlannedSession(id: string, date: string, ctx?: Ctx): Promise<Result> {
+  if (!z.string().uuid().safeParse(id).success || !dateSchema.safeParse(date).success) return { ok: false, error: "invalid" };
+  const { supabase, userId } = await ctxOr(ctx);
+  const { error } = await supabase.from("planned_sessions").update({ session_date: date }).eq("user_id", userId).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function getPlannedSession(id: string, ctx?: Ctx): Promise<PlannedSession | null> {
+  if (!z.string().uuid().safeParse(id).success) return null;
+  const { supabase, userId } = await ctxOr(ctx);
+  const { data } = await supabase.from("planned_sessions").select(SESSION_COLUMNS).eq("user_id", userId).eq("id", id).maybeSingle();
+  return data ? ({ ...data, distance_km: data.distance_km === null ? null : Number(data.distance_km) } as PlannedSession) : null;
+}

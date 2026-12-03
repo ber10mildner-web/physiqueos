@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getToday, requireUser } from "@/lib/auth";
-import { deletePlannedSessions } from "@/lib/data/sport";
+import { deletePlannedSessions, getPlannedSession, movePlannedSession } from "@/lib/data/sport";
+import { plannedAsCardio } from "@/lib/sport/log-planned";
 import { getI18n } from "@/lib/i18n/server";
 import {
   addCardio,
@@ -214,6 +215,26 @@ export async function setMachinePhotoAction(id: string, path: string): Promise<R
 
 export async function deletePlannedSessionAction(id: string) {
   const res = await deletePlannedSessions({ ids: [id] }, await requireUser());
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
+}
+
+/** Moves a planned session to another day (missed run to today, today's run to tomorrow). */
+export async function movePlannedSessionAction(id: string, date: string) {
+  const res = await movePlannedSession(id, date, await requireUser());
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
+}
+
+/** "Erledigt eintragen": logs a planned session as cardio with the planned (or corrected) values. */
+export async function logPlannedSessionAction(id: string, actual: { duration_min?: number | null; distance_km?: number | null }) {
+  const ctx = await requireUser();
+  const s = await getPlannedSession(id, ctx);
+  if (!s) return { ok: false as const, error: "not_found" };
+  const today = await getToday();
+  const entry = plannedAsCardio(s, s.session_date > today ? today : s.session_date, actual);
+  if (!entry) return { ok: false as const, error: "invalid" };
+  const res = await addCardio(entry, ctx);
   if (res.ok) revalidatePath("/", "layout");
   return res;
 }

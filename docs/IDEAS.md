@@ -174,3 +174,17 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
   - **Alltagsdaten anderer Uhrenmarken (nicht Garmin):** gehen nur über Apple Health (iOS) bzw. Health Connect (Android). Beides ist nur aus einer echten App lesbar, nicht aus einer PWA, also z. B. ein Capacitor-Wrapper um Visely (erst nach Gewerbe, wegen App-Store-Konten). Alternative: bezahlte Aggregatoren wie Terra (eine API für viele Marken), kostet aber pro Nutzer und passt schlecht zu „keine laufenden Kosten“.
   - **Strava-Regeln prüfen, bevor gebaut wird:** seit den API-Änderungen Ende 2024 dürfen Drittapps Strava-Daten nur dem jeweiligen Nutzer selbst zeigen und nicht für KI-Modelle nutzen. Klären, ob das Weiterreichen über den Visely-Claude-Konnektor erlaubt ist (der Nutzer kann Strava stattdessen auch direkt in Claude verbinden; es gibt einen offiziellen Strava-Konnektor). Neue Strava-Apps starten außerdem mit sehr wenigen erlaubten Nutzern, mehr erst nach Prüfung durch Strava.
   - **Offen:** eigener Modus oder beides gleichzeitig (viele machen Gym und Laufen)? Pläne selbst berechnen (feste Regeln, z. B. Umfang max. ca. 10 % mehr pro Woche) oder nur über Claude vorschlagen lassen (passt zu „eigene KI“)? Vorsichtige Formulierung, kein Ersatz für einen Trainer bei Verletzungen.
+
+## Durchsicht 2026-12-03 (Leo: „alle umsetzen“)
+
+- [x] Wochenbilanz und Bilanz gestern: Grün nur nahe am geplanten Defizit, ein deutlich größeres Defizit wird gelb mit Hinweis (kostet Muskeln)
+- [x] Nährstoff-Hinweise: keine Entwarnung mehr, wenn fast nichts bewertbar ist; sonst Liste der Nährstoffe im grünen Bereich
+- [x] Supplemente im Tagebuch mit Dosis statt „0 g · – kcal“, Tipp öffnet die Nährstoff-Übersicht
+- [x] Geplante Einheit zählt auch, wenn der Lauf einen Tag früher oder später war; verpasste Einheiten der letzten 7 Tage bleiben sichtbar („Auf heute“)
+- [x] „Erledigt eintragen“ an geplanten Einheiten (Werte schon ausgefüllt) und „Auf morgen“ verschieben
+- [x] Eine Wochenzahl für den Plan (Kraft-Tage + geplante Einheiten), klarere Namen: „Gym“ auf der Trainingsseite, „Ausdauer diese Woche“ auf der Startseite
+- [x] Lauftempo (min/km) bei Läufen, geplanten Läufen und im Wochenrückblick; neue Karte „Plan & Ausdauer“ im Wochenrückblick
+- [x] Körperziel auf „Sport & Ziel“ und Sportziel auf der Körperseite verlinkt
+- [x] Startseite anpassen (Karten ein/aus, Reihenfolge; Warnungen immer oben)
+- [x] „KH“ statt abgeschnittenem „Kohlenhydr…“, Sternchen unter den Makros erklärt
+- [x] Strava über das eigene Claude: Knopf mit fertiger Frage (Startseite für Ausdauer/Hybrid/Teamsport, Trainingsseite), keine eigene Strava-Anbindung nötig

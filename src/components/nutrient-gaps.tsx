@@ -29,7 +29,9 @@ export function NutrientGaps({
   return (
     <div className="space-y-3">
       {result.gaps.length === 0 ? (
-        <p className="text-sm text-muted">{t.gaps.allGood}</p>
+        <p className="text-sm text-muted">
+          {result.rated.length === 0 ? t.gaps.noneRated : fmt(t.gaps.allGood, { list: result.rated.map((k) => t.nutrients[k]).join(", ") })}
+        </p>
       ) : (
         result.gaps.slice(0, limit).map((g) => {
           const unit = NUTRIENTS[g.key].unit;

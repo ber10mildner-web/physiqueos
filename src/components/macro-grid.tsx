@@ -33,7 +33,7 @@ export function MacroGrid({ totals, goal, entries }: { totals: NutrientTotals; g
           const body = (
             <>
               <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[13px]">
-                <span className="truncate text-muted">{t.nutrients[m.key]}</span>
+                <span className="truncate text-muted">{m.key === "carbs_g" ? t.nutrition.carbsShort : t.nutrients[m.key]}</span>
                 <span className="num shrink-0 whitespace-nowrap">
                   {formatNumber(tot.value, locale)}
                   {incomplete && <span className="text-warn" title={fmt(t.nutrition.coverage, { known: tot.known, of: tot.of })}>*</span>}
@@ -58,6 +58,7 @@ export function MacroGrid({ totals, goal, entries }: { totals: NutrientTotals; g
           );
         })}
       </div>
+      {MACROS.some((m) => totals[m.key].of > 0 && totals[m.key].known < totals[m.key].of) && <p className="mt-3 text-[11px] text-faint">{t.nutrition.incompleteHint}</p>}
       {open && entries && <NutrientSourcesSheet nutrient={open} entries={entries} color={color} onClose={() => setOpen(null)} />}
     </>
   );

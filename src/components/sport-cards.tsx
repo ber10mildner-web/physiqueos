@@ -141,6 +141,7 @@ export function VolumeCard({ day, t, locale }: { day: SportDay; t: Dictionary; l
         </span>
       </SectionTitle>
       <p className="num text-lg font-semibold">{fmt(t.plan.volumeValue, { km: formatNumber(thisWeek.km, locale, 1), min: formatNumber(thisWeek.minutes, locale), n: thisWeek.sessions })}</p>
+      {thisWeek.runPace && <p className="num text-xs text-muted">{fmt(t.plan.runPace, { pace: thisWeek.runPace })}</p>}
       <p className="num text-xs text-muted">{fmt(t.plan.volumeLast, { km: formatNumber(lastWeek.km, locale, 1), min: formatNumber(lastWeek.minutes, locale) })}</p>
     </Card>
   );

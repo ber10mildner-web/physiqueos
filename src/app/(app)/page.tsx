@@ -1,3 +1,5 @@
+import { getHomeLayout } from "@/lib/data/home-layout";
+import { homeOrder, type HomeCard } from "@/lib/home-cards";
 import Link from "next/link";
 import { Fragment } from "react";
 import type React from "react";
@@ -48,7 +50,7 @@ export default async function DashboardPage() {
   // 28 days back for the calorie check; also covers this week and the nutrient hints.
   const from = addDays(today, -28);
   await ensureRoutines(today);
-  const [entries, goal, weights, profile, water, goals, dayNote, sportDay] = await Promise.all([
+  const [entries, goal, weights, profile, water, goals, dayNote, sportDay, homeLayout] = await Promise.all([
     getDiaryRange(from, today),
     getGoalOn(today),
     getWeights(addDays(today, -40)),
@@ -57,10 +59,12 @@ export default async function DashboardPage() {
     getGoalsBetween(from, today),
     getDayNote(today),
     loadSportDay(today),
+    getHomeLayout(),
   ]);
   const { plans, templates, sessions } = sportDay;
   const workouts = sportDay.workouts.filter((w) => w.workout_date >= monday);
-  const cardio = sportDay.cardio.filter((c) => c.session_date >= today);
+  // from yesterday on: a planned run done a day early still counts
+  const cardio = sportDay.cardio.filter((c) => c.session_date >= addDays(today, -1));
   const sportType = sportDay.sport.sport_type;
   // New accounts first see the short guide that connects Claude.
   if (profile && !profile.onboarded_at) redirect("/willkommen");
@@ -71,6 +75,8 @@ export default async function DashboardPage() {
   const yesterday = addDays(today, -1);
   const yesterdays = entries.filter((e) => e.entry_date === yesterday);
   const yesterdayKcal = sumItems(yesterdays).energy_kcal.value;
+  const yGoalRow = goals.filter((x) => x.valid_from <= yesterday).at(-1) ?? null;
+  const yesterdayTarget = yGoalRow ? (yGoalRow.alt && yGoalRow.alt_days.includes(isoWeekday(yesterday)) ? yGoalRow.alt : yGoalRow.base).energy_kcal : null;
   const timeZone = await getTimeZone();
   const [burns, freshRows] = await Promise.all([
     burnForRange(yesterday, today, { [yesterday]: yesterdayKcal, [today]: totals.energy_kcal.value }, undefined, { date: today, fraction }),
@@ -117,7 +123,7 @@ export default async function DashboardPage() {
 
   // The order of the cards follows the kind of sport (Settings > Sport & Ziel).
   const showRecovery = enduranceFirst(sportType) || sportType === "hybrid" || (profile?.show_health ?? false);
-  const cards: Record<string, React.ReactNode> = {
+  const cards: Record<HomeCard, React.ReactNode> = {
     goal: <GoalCountdownCard day={sportDay} t={t} />,
     recovery: showRecovery ? <RecoveryCard day={sportDay} t={t} locale={locale} /> : null,
     tips: <TipsCard day={sportDay} t={t} />,
@@ -165,7 +171,7 @@ export default async function DashboardPage() {
         <Card>
           <SectionTitle>{t.burn.title}</SectionTitle>
           <EnergyBalance
-            yesterday={{ intake: yesterdayKcal, entries: yesterdays.length, burn: burns[yesterday] ?? null }}
+            yesterday={{ intake: yesterdayKcal, entries: yesterdays.length, burn: burns[yesterday] ?? null, target: yesterdayTarget }}
             today={{ intake: totals.energy_kcal.value, entries: todays.length, burn: burns[today] ?? null }}
             garmin={garmin}
             t={t}
@@ -245,50 +251,47 @@ export default async function DashboardPage() {
         </Link>
       </>
     ),
-    rest: (
-      <>
-        {/* on Sundays the check-in already says "too fast" */}
-        {progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" && (
-          <Link href="/body" className="block">
-            <FastLossWarning warning={coach.fastLoss} t={t} locale={locale} compact />
-          </Link>
-        )}
-
-        {progress && <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" />}
-
-        <CoachCard coach={coach} />
-
-        <Card>
-          <SectionTitle>
-            <span className="inline-flex items-center gap-2">
-              <Sparkles className="size-4 text-accent" /> {t.askClaude.title}
-            </span>
-          </SectionTitle>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                [t.askClaude.week, t.askClaude.weekPrompt],
-                [t.askClaude.training, t.askClaude.trainingPrompt],
-                [t.askClaude.food, t.askClaude.foodPrompt],
-                ...(profile?.show_wellbeing ? ([[t.askClaude.skin, t.askClaude.skinPrompt]] as const) : []),
-              ] as const
-            ).map(([label, prompt]) => (
-              <a key={label} href={claudeLink(prompt)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
-                {label}
-              </a>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-faint">{t.askClaude.hint}</p>
-        </Card>
-      </>
+    coach: <CoachCard coach={coach} />,
+    claude: (
+      <Card>
+        <SectionTitle>
+          <span className="inline-flex items-center gap-2">
+            <Sparkles className="size-4 text-accent" /> {t.askClaude.title}
+          </span>
+        </SectionTitle>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              [t.askClaude.week, t.askClaude.weekPrompt],
+              [t.askClaude.training, t.askClaude.trainingPrompt],
+              [t.askClaude.food, t.askClaude.foodPrompt],
+              ...(profile?.show_wellbeing ? ([[t.askClaude.skin, t.askClaude.skinPrompt]] as const) : []),
+              ...(enduranceFirst(sportType) ? ([[t.askClaude.strava, t.askClaude.stravaPrompt]] as const) : []),
+            ] as const
+          ).map(([label, prompt]) => (
+            <a key={label} href={claudeLink(prompt)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
+              {label}
+            </a>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-faint">{t.askClaude.hint}</p>
+      </Card>
     ),
   };
-  const order =
-    sportType === "endurance" || sportType === "team"
-      ? ["goal", "recovery", "tips", "training", "volume", "summary", "actions", "note", "burn", "water", "week", "gaps", "weight", "rest"]
-      : sportType === "hybrid"
-        ? ["goal", "tips", "summary", "training", "recovery", "volume", "actions", "note", "burn", "water", "week", "gaps", "weight", "rest"]
-        : ["summary", "tips", "actions", "goal", "note", "training", "recovery", "burn", "water", "week", "gaps", "weight", "volume", "rest"];
+  // Warnings always show, on top: losing too fast, and the check-in on Sundays.
+  const alerts = (
+    <>
+      {/* on Sundays the check-in already says "too fast" */}
+      {progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" && (
+        <Link href="/body" className="block">
+          <FastLossWarning warning={coach.fastLoss} t={t} locale={locale} compact />
+        </Link>
+      )}
+      {progress && <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" />}
+    </>
+  );
+  // Order: the user's own layout (Settings > Startseite anpassen), else by kind of sport.
+  const order = homeOrder(sportType, homeLayout);
 
   return (
     <Page>
@@ -300,6 +303,7 @@ export default async function DashboardPage() {
       </header>
 
       <div className="space-y-4">
+        {alerts}
         {order.map((k) => (cards[k] ? <Fragment key={k}>{cards[k]}</Fragment> : null))}
       </div>
     </Page>

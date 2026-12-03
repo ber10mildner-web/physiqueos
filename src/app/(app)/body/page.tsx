@@ -1,3 +1,4 @@
+import { getSportProfile } from "@/lib/data/sport";
 import Link from "next/link";
 import { ensureRoutines } from "@/lib/data/routines";
 import { ImageIcon, ChevronRight } from "lucide-react";
@@ -37,7 +38,7 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
   const from = days ? addDays(today, -days + 1) : undefined;
   await ensureRoutines(today);
   // Fetch 6 extra days so the moving average at the start of the range is correct.
-  const [weights, health, skin, medications, medLogs, coach, profile] = await Promise.all([
+  const [weights, health, skin, medications, medLogs, coach, profile, sport] = await Promise.all([
     getWeights(from ? addDays(from, -6) : undefined),
     getHealthRange(addDays(today, -13), today),
     getSkinRange(addDays(today, -13), today),
@@ -45,6 +46,7 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
     getMedicationLogs(addDays(today, -13), today),
     loadCoach(today),
     getProfile(),
+    getSportProfile(),
   ]);
   const showWellbeing = profile?.show_wellbeing ?? false;
   const showHealth = profile?.show_health ?? false;
@@ -153,10 +155,17 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           </Card>
         </Link>
 
+        <div id="ziel" className="scroll-mt-4">
         <Card>
           <SectionTitle>{t.bodyGoal.title}</SectionTitle>
           <p className="text-sm text-muted">{label ?? t.bodyGoal.noGoal}</p>
           {coach.goal.goal_note && <p className="mt-1 line-clamp-2 text-xs text-faint">{coach.goal.goal_note}</p>}
+          <Link href="/settings/sport" className="mt-2 flex items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2 text-xs text-muted">
+            <span className="min-w-0 flex-1 truncate">
+              {t.sport.sportGoalShort}: {sport.sport_goal ?? (sport.sport_type ? t.sport.types[sport.sport_type] : t.sport.notSet)}
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-faint" />
+          </Link>
           <details className="group mt-3" open={!coach.goal.goal_type}>
             <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
               {coach.goal.goal_type ? t.bodyGoal.edit : t.bodyGoal.set}
@@ -164,6 +173,7 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
             <BodyGoalForm goal={coach.goal} currentKg={coach.current === null ? null : Math.round(coach.current * 10) / 10} />
           </details>
         </Card>
+        </div>
 
         </>
         )}
