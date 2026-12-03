@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getToday, requireUser } from "@/lib/auth";
+import { deletePlannedSessions } from "@/lib/data/sport";
 import { getI18n } from "@/lib/i18n/server";
 import {
   addCardio,
@@ -209,4 +210,10 @@ export async function setMachinePhotoAction(id: string, path: string): Promise<R
   if (old.machine_photo_path && old.machine_photo_path !== path) await ctx.supabase.storage.from(PHOTO_BUCKET).remove([old.machine_photo_path]);
   done();
   return { ok: true };
+}
+
+export async function deletePlannedSessionAction(id: string) {
+  const res = await deletePlannedSessions({ ids: [id] }, await requireUser());
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
 }

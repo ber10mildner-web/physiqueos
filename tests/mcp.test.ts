@@ -30,7 +30,7 @@ describe("MCP server", () => {
   it("lists read and write tools for a read/write token", async () => {
     const r = await rpc(true, "tools/list");
     const names = r.result.tools.map((t: { name: string }) => t.name);
-    expect(names).toEqual(expect.arrayContaining(["get_day", "get_period_summary", "search_foods", "create_recipe", "log_food", "log_weight", "get_progress_photo", "import_weights", "import_day_totals"]));
+    expect(names).toEqual(expect.arrayContaining(["get_day", "get_period_summary", "search_foods", "create_recipe", "log_food", "log_weight", "get_progress_photo", "import_weights", "import_day_totals", "set_sport_profile", "plan_sessions", "delete_planned_sessions", "get_planned_sessions"]));
     for (const t of r.result.tools) expect(t.inputSchema.type).toBe("object");
   });
 

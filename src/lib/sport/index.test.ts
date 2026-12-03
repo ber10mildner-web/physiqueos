@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysUntil, isSportType, weeksUntil } from "./sport";
+import { daysUntil, isSportType, weeksUntil } from "./index";
 
 describe("sport", () => {
   it("knows the sport types", () => {

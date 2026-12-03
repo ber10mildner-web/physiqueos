@@ -15,6 +15,7 @@ export const EXPORT_TABLES: { table: string; owner: "id" | "user_id"; columns?: 
   { table: "water_logs", owner: "user_id" },
   { table: "weight_entries", owner: "user_id" },
   { table: "body_measurements", owner: "user_id" },
+  { table: "planned_sessions", owner: "user_id" },
   { table: "progress_photos", owner: "user_id" },
   { table: "exercises", owner: "user_id" },
   { table: "workout_plans", owner: "user_id" },

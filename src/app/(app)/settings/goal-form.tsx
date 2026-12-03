@@ -10,6 +10,8 @@ import { Button, Field, Input, Notice, cx } from "@/components/ui";
 import { saveGoal } from "./actions";
 import { phaseForGoal, suggestTargetsForGoal } from "@/lib/body/goals";
 import type { BodyGoal } from "@/lib/data/body-goal";
+import { sportMacros } from "@/lib/sport/nutrition";
+import type { SportType } from "@/lib/sport";
 
 const PHASES: Phase[] = ["cut", "maintenance", "lean_bulk", "custom"];
 type Key = keyof Targets;
@@ -20,12 +22,14 @@ export function GoalForm({
   goal,
   today,
   bodyGoal,
+  sportType = null,
 }: {
   profile: Profile | null;
   latestWeightKg: number | null;
   goal: NutritionGoal | null;
   today: string;
   bodyGoal: BodyGoal;
+  sportType?: SportType | null;
 }) {
   const { t, locale } = useI18n();
   const [pending, start] = useTransition();
@@ -68,10 +72,12 @@ export function GoalForm({
       weightKg: latestWeightKg!,
       activity: profile!.activity_level!,
     };
-    if (goalType)
-      return suggestTargetsForGoal(p, { goal: goalType, level: bodyGoal.training_level, goalWeightKg: bodyGoal.goal_weight_kg, paceKgWeek: bodyGoal.goal_pace_kg_week });
-    return { ...suggestTargets(p, phase), aimKgPerWeek: null };
-  }, [canCalculate, phase, profile, latestWeightKg, goalType, bodyGoal]);
+    const s = goalType
+      ? suggestTargetsForGoal(p, { goal: goalType, level: bodyGoal.training_level, goalWeightKg: bodyGoal.goal_weight_kg, paceKgWeek: bodyGoal.goal_pace_kg_week })
+      : { ...suggestTargets(p, phase), aimKgPerWeek: null };
+    // endurance, hybrid and team sports get more carbs at the same calories
+    return { ...s, targets: sportMacros(s.targets, p.weightKg, sportType, goalType) };
+  }, [canCalculate, phase, profile, latestWeightKg, goalType, bodyGoal, sportType]);
   const splitPhase = (): Exclude<Phase, "custom"> | null => (phase === "custom" ? null : goalType ? phaseForGoal(goalType) : phase);
 
   const apply = (targets: Targets) =>
@@ -86,7 +92,7 @@ export function GoalForm({
   const onCalories = (v: string) => {
     const kcal = Number(v);
     const split = splitPhase();
-    if (split && latestWeightKg && kcal >= 800) apply(macrosForCalories(kcal, latestWeightKg, split));
+    if (split && latestWeightKg && kcal >= 800) apply(sportMacros(macrosForCalories(kcal, latestWeightKg, split), latestWeightKg, sportType, goalType));
     setValues((s) => ({ ...s, energy_kcal: v }));
   };
 
@@ -165,6 +171,7 @@ export function GoalForm({
               <span className="num">{formatNumber(suggestion.tdee, locale)} kcal</span>
             </div>
             <p className="mt-2 text-xs text-faint">{t.settings.estimateNote}</p>
+            {(sportType === "endurance" || sportType === "hybrid" || sportType === "team") && <p className="mt-1 text-xs text-muted">{t.sportNutrition[sportType]}</p>}
             <Button type="button" size="sm" variant="secondary" className="mt-3 w-full" onClick={() => apply(suggestion.targets)}>
               {t.settings.useSuggestion}: {formatNumber(suggestion.targets.energy_kcal, locale)} kcal
             </Button>

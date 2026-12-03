@@ -29,4 +29,15 @@ describe("scheduleFor", () => {
     expect(scheduleFor("2026-11-24", data)).toEqual([{ kind: "plan", id: "legs", name: "Beine", exercises: 1, status: "open", workoutId: null }]);
     expect(scheduleFor("2026-11-29", data)).toEqual([]);
   });
+
+  it("ticks off planned sessions with matching cardio and keeps rest days", () => {
+    const sessions = [
+      { id: "s1", session_date: "2026-11-25", activity: "run", title: "Dauerlauf", duration_min: 50, distance_km: 8, intensity: "easy" },
+      { id: "s2", session_date: "2026-11-26", activity: "rest", title: "Ruhetag", duration_min: null, distance_km: null, intensity: null },
+    ];
+    const run = { id: "c2", session_date: "2026-11-25", template_id: null, activity: "run", duration_min: 48, notes: null };
+    const items = scheduleFor("2026-11-25", { ...data, templates: [], cardio: [run], sessions });
+    expect(items).toEqual([{ kind: "session", id: "s1", name: "Dauerlauf", activity: "run", minutes: 50, distanceKm: 8, intensity: "easy", status: "done" }]);
+    expect(scheduleFor("2026-11-26", { ...data, sessions }).find((x) => x.kind === "session")?.status).toBe("rest");
+  });
 });

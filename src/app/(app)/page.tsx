@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import type React from "react";
 import { ensureRoutines } from "@/lib/data/routines";
 import { CalendarDays, Camera, ChevronRight, Scale, Sparkles } from "lucide-react";
 import { claudeLink } from "@/lib/claude-link";
@@ -8,7 +10,9 @@ import { getDiaryRange, getGoalOn, getGoalsBetween, getProfile, getWeights } fro
 import { getWater } from "@/lib/data/tracking";
 import { getDayNote } from "@/lib/data/day-notes";
 import { DayNoteCard } from "@/components/day-note-card";
-import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
+import { loadSportDay } from "@/lib/sport-data";
+import { enduranceFirst } from "@/lib/sport";
+import { GoalCountdownCard, RecoveryCard, TipsCard, VolumeCard } from "@/components/sport-cards";
 import { burnForRange } from "@/lib/burn-data";
 import { getHealthFreshness } from "@/lib/data/health";
 import { formatSyncTime, garminFreshness } from "@/lib/garmin/freshness";
@@ -44,19 +48,20 @@ export default async function DashboardPage() {
   // 28 days back for the calorie check; also covers this week and the nutrient hints.
   const from = addDays(today, -28);
   await ensureRoutines(today);
-  const [entries, goal, weights, profile, water, plans, templates, workouts, cardio, goals, dayNote] = await Promise.all([
+  const [entries, goal, weights, profile, water, goals, dayNote, sportDay] = await Promise.all([
     getDiaryRange(from, today),
     getGoalOn(today),
     getWeights(addDays(today, -40)),
     getProfile(),
     getWater(today),
-    listPlans(),
-    listCardioTemplates(),
-    listWorkouts({ from: monday, limit: 50 }),
-    listCardio({ from: today }),
     getGoalsBetween(from, today),
     getDayNote(today),
+    loadSportDay(today),
   ]);
+  const { plans, templates, sessions } = sportDay;
+  const workouts = sportDay.workouts.filter((w) => w.workout_date >= monday);
+  const cardio = sportDay.cardio.filter((c) => c.session_date >= today);
+  const sportType = sportDay.sport.sport_type;
   // New accounts first see the short guide that connects Claude.
   if (profile && !profile.onboarded_at) redirect("/willkommen");
   const todays = entries.filter((e) => e.entry_date === today);
@@ -83,7 +88,7 @@ export default async function DashboardPage() {
   const trend = movingAverage(weights.map((w) => ({ date: w.entry_date, weight: w.weight_kg })));
   const latest = trend.at(-1);
   const change = trendChange(trend);
-  const schedule = { plans, templates, workouts, cardio };
+  const schedule = { plans, templates, workouts, cardio, sessions };
   const hasActive = workouts.some((w) => !w.finished_at);
 
   // nutrient hints from the last 7 complete days
@@ -110,16 +115,15 @@ export default async function DashboardPage() {
     { href: `/body/photos`, label: t.dashboard.addPhoto, icon: Camera },
   ];
 
-  return (
-    <Page>
-      <header className="mb-5 pt-2">
-        <p className="text-sm text-muted">{formatDate(today, locale, { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="text-[28px] font-semibold tracking-tight">
-          {profile?.display_name ? `${t.dashboard.greeting}, ${profile.display_name}` : t.dashboard.greeting}
-        </h1>
-      </header>
-
-      <div className="space-y-4">
+  // The order of the cards follows the kind of sport (Settings > Sport & Ziel).
+  const showRecovery = enduranceFirst(sportType) || sportType === "hybrid" || (profile?.show_health ?? false);
+  const cards: Record<string, React.ReactNode> = {
+    goal: <GoalCountdownCard day={sportDay} t={t} />,
+    recovery: showRecovery ? <RecoveryCard day={sportDay} t={t} locale={locale} /> : null,
+    tips: <TipsCard day={sportDay} t={t} />,
+    volume: sportType && sportType !== "gym" && sportType !== "general" ? <VolumeCard day={sportDay} t={t} locale={locale} /> : null,
+    summary: (
+      <>
         <Card>
           <DaySummary totals={totals} goal={goal} t={t} locale={locale} entries={todays.map(({ food_name, amount_g, nutrients_per_100g }) => ({ food_name, amount_g, nutrients_per_100g }))} />
           {!goal && (
@@ -128,7 +132,10 @@ export default async function DashboardPage() {
             </Link>
           )}
         </Card>
-
+      </>
+    ),
+    actions: (
+      <>
         <div className="grid grid-cols-2 gap-2">
           {actions.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5 text-sm text-muted transition hover:bg-surface-2 active:scale-[0.97]">
@@ -137,15 +144,24 @@ export default async function DashboardPage() {
             </Link>
           ))}
         </div>
-
+      </>
+    ),
+    note: (
+      <>
         <DayNoteCard date={today} initial={dayNote} />
-
+      </>
+    ),
+    training: (
+      <>
         <Card>
           <SectionTitle action={<Link href="/training" className="text-xs text-muted hover:text-text">{t.schedule.all}</Link>}>{t.schedule.title}</SectionTitle>
           <TodayTraining today={scheduleFor(today, schedule)} tomorrow={scheduleFor(tomorrow, schedule)} hasActive={hasActive} t={t} locale={locale} />
           {plans.length > 0 && plans.every((p) => p.schedule_days.length === 0) && <p className="mt-3 text-xs text-faint">{t.schedule.setDaysHint}</p>}
         </Card>
-
+      </>
+    ),
+    burn: (
+      <>
         <Card>
           <SectionTitle>{t.burn.title}</SectionTitle>
           <EnergyBalance
@@ -156,13 +172,19 @@ export default async function DashboardPage() {
             locale={locale}
           />
         </Card>
-
+      </>
+    ),
+    water: (
+      <>
         {profile?.water_tracking && (
           <Card>
             <WaterCard date={today} totalMl={water} targetMl={profile.water_target_ml ?? 2500} compact />
           </Card>
         )}
-
+      </>
+    ),
+    week: (
+      <>
         <Link href="/week" className="block">
           <Card className="flex items-center gap-3 transition hover:bg-surface-2/60">
             <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface-2">
@@ -181,12 +203,18 @@ export default async function DashboardPage() {
             <ChevronRight className="size-5 text-faint" />
           </Card>
         </Link>
-
+      </>
+    ),
+    gaps: (
+      <>
         <Card>
           <SectionTitle>{t.gaps.title}</SectionTitle>
           <NutrientGaps result={gaps} t={t} locale={locale} limit={2} foods={gapFoods} />
         </Card>
-
+      </>
+    ),
+    weight: (
+      <>
         <Link href="/body" className="block">
           <Card className="transition hover:bg-surface-2/60">
             <SectionTitle>{t.dashboard.weight}</SectionTitle>
@@ -215,7 +243,10 @@ export default async function DashboardPage() {
             <GoalStatus coach={coach} t={t} locale={locale} compact />
           </Card>
         </Link>
-
+      </>
+    ),
+    rest: (
+      <>
         {/* on Sundays the check-in already says "too fast" */}
         {progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" && (
           <Link href="/body" className="block">
@@ -249,6 +280,27 @@ export default async function DashboardPage() {
           </div>
           <p className="mt-2 text-xs text-faint">{t.askClaude.hint}</p>
         </Card>
+      </>
+    ),
+  };
+  const order =
+    sportType === "endurance" || sportType === "team"
+      ? ["goal", "recovery", "tips", "training", "volume", "summary", "actions", "note", "burn", "water", "week", "gaps", "weight", "rest"]
+      : sportType === "hybrid"
+        ? ["goal", "tips", "summary", "training", "recovery", "volume", "actions", "note", "burn", "water", "week", "gaps", "weight", "rest"]
+        : ["summary", "tips", "actions", "goal", "note", "training", "recovery", "burn", "water", "week", "gaps", "weight", "volume", "rest"];
+
+  return (
+    <Page>
+      <header className="mb-5 pt-2">
+        <p className="text-sm text-muted">{formatDate(today, locale, { weekday: "long", day: "numeric", month: "long" })}</p>
+        <h1 className="text-[28px] font-semibold tracking-tight">
+          {profile?.display_name ? `${t.dashboard.greeting}, ${profile.display_name}` : t.dashboard.greeting}
+        </h1>
+      </header>
+
+      <div className="space-y-4">
+        {order.map((k) => (cards[k] ? <Fragment key={k}>{cards[k]}</Fragment> : null))}
       </div>
     </Page>
   );

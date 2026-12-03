@@ -2,8 +2,10 @@ import { loadCoach } from "@/lib/coach";
 import { loadProgress } from "@/lib/progress-data";
 import { upsertWaist } from "@/lib/data/body-goal";
 import { proteinPerKg } from "@/lib/body/goals";
-import { getSportProfile, saveSportProfile } from "@/lib/data/sport";
-import { SPORT_TYPES, daysUntil, weeksUntil, type SportType } from "@/lib/sport";
+import { deletePlannedSessions, getSportProfile, listPlannedSessions, savePlannedSessions, saveSportProfile } from "@/lib/data/sport";
+import { INTENSITIES, PLANNED_ACTIVITIES, SPORT_TYPES, daysUntil, weeksUntil, type PlannedSession, type SportType } from "@/lib/sport";
+import { loadSportDay } from "@/lib/sport-data";
+import { tipText } from "@/lib/sport/tip-text";
 import "server-only";
 /**
  * MCP server for Claude. Every tool runs as the user who owns the personal
@@ -68,7 +70,9 @@ Meals: slots are breakfast, pre_workout, post_workout, lunch, dinner, snack. The
 
 Body goal: get_overview -> coach.body_goal has what the user is after (goal_type: fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain), their training level and their own description of their situation (situation_note). Judge progress against that goal, not against the scale alone: in a cut, a falling waist with stable strength is success even when the weight moves slowly. coach.progress is Visely's weekly check-in (weight trend vs. planned pace, waist change, strength change as median best estimated 1RM of the last 2 weeks vs. the 4 weeks before, protein vs. target, last progress photo) with a verdict. When the user tells you their waist measurement, save it with log_waist.
 
-Sport and goal: get_overview -> sport has the user's kind of sport (type: gym, endurance = running/cycling/swimming/triathlon, hybrid = strength + endurance, team = team/ball sports, general = general fitness), their exact goal in their own words (goal, e.g. "run 50 km within 3 months"), an optional target date with days/weeks left, and extra details (training days, current level, injuries, equipment). When the user asks for a training plan, build it from this together with get_training (what they did so far, records, cardio) and get_period_summary (sleep, HRV, resting pulse, nutrition): week by week until the target date, progress carefully (endurance volume roughly +10 % per week at most, with a lighter week every 3-4 weeks), include rest days and match the training days they gave. Weigh recovery more for endurance and hybrid athletes. Ask for missing details instead of guessing, say that the plan is a suggestion and does not replace a coach or doctor for injuries. When the user tells you their sport, goal or details in chat, offer to save them with set_sport_profile.
+Sport and goal: get_overview -> sport has the user's kind of sport (type: gym, endurance = running/cycling/swimming/triathlon, hybrid = strength + endurance, team = team/ball sports, general = general fitness), their exact goal in their own words (goal, e.g. "run 50 km within 3 months"), an optional target date with days/weeks left, and extra details (training days, current level, injuries, equipment). When the user asks for a training plan, build it from this together with get_training (what they did so far, records, cardio) and get_period_summary (sleep, HRV, resting pulse, nutrition): week by week until the target date, progress carefully (endurance volume roughly +10 % per week at most, with a lighter week every 3-4 weeks), include rest days and match the training days they gave. Weigh recovery more for endurance and hybrid athletes. Ask for missing details instead of guessing, say that the plan is a suggestion and does not replace a coach or doctor for injuries. When the user tells you their sport, goal or details in chat, offer to save them with set_sport_profile. After the user agrees to a plan, enter it with plan_sessions (one entry per session, rest days as activity "rest"); Visely shows it on the start page, ticks sessions off when matching training is logged and shows plan progress (sport.plan_this_week). To adjust a plan, read get_planned_sessions, then call plan_sessions again for the changed range (it replaces your earlier sessions there).
+
+Today: get_overview -> today_guidance has Visely's recovery traffic light (green/yellow/red with the signals behind it) and the rule-based tips the app shows today. Use them when the user asks how hard to train today, and change upcoming planned sessions if recovery stays red for several days (ask first). Endurance, hybrid and team athletes get more carbs and somewhat less protein in Visely's suggested macros than gym users.
 
 Coach: get_overview -> coach has the goal weight, the weight trend as a line through the last 4 weeks of weigh-ins (kg/week), a goal date forecast, the measured maintenance calories (average intake of fully logged days minus the energy stored or lost according to the trend, 7700 kcal per kg) and Visely's calorie suggestion. Use these numbers in reviews instead of computing your own, and mention that they are estimates with the given confidence.
 
@@ -169,6 +173,8 @@ function cardioOut(c: Awaited<ReturnType<typeof withKcalEstimates>>[number]) {
   return { ...rest, has_display_photo: Boolean(machine_photo_path), kcal_estimate: estimate?.kcal ?? null, kcal_estimate_sources: estimate?.sources ?? [] };
 }
 
+const plannedOut = (p: PlannedSession) => ({ id: p.id, date: p.session_date, activity: p.activity, title: p.title, details: p.details, duration_min: p.duration_min, distance_km: p.distance_km, intensity: p.intensity, source: p.source });
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone = "Europe/Berlin") {
   const today = () => todayIn(timeZone);
@@ -192,7 +198,8 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     "Profile, current nutrition goal, latest weight, today's date, the user's sport and exact goal (type, goal text, target date, details), and the coach: body goal (goal type, training level, the user's situation), goal weight with forecast, measured maintenance calories (adaptive TDEE), Visely's calorie suggestion and the weekly progress check-in (weight, waist, strength, protein, photos).",
     z.object({}),
     async () => {
-      const [profile, goal, weights, sport] = await Promise.all([getProfile(ctx), getGoalOn(today(), ctx), getWeights(addDays(today(), -30), ctx), getSportProfile(ctx)]);
+      const [profile, goal, weights, sportDay] = await Promise.all([getProfile(ctx), getGoalOn(today(), ctx), getWeights(addDays(today(), -30), ctx), loadSportDay(today(), ctx)]);
+      const sport = sportDay.sport;
       const coach = await loadCoach(today(), ctx, { profile, goalToday: goal });
       const progress = await loadProgress(today(), coach, ctx);
       const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -208,6 +215,15 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
           days_left: daysUntil(today(), sport.sport_goal_date),
           weeks_left: weeksUntil(today(), sport.sport_goal_date),
           details: sport.sport_note,
+          plan_this_week: sportDay.planWeek,
+          next_planned_sessions: sportDay.upcoming.slice(0, 7).map(plannedOut),
+          endurance_volume: { this_week: sportDay.volume.thisWeek, last_week: sportDay.volume.lastWeek },
+        },
+        today_guidance: {
+          recovery: sportDay.recovery
+            ? { level: sportDay.recovery.level, signals: sportDay.recovery.signals.map((x) => ({ signal: x.key, status: x.status, value: x.value, usual: x.baseline })), note: "Visely's rule-based traffic light (sleep, resting pulse and HRV vs. the user's 4-week baseline, Body Battery, 7-day vs. 4-week training load). A rough guide, not a diagnosis." }
+            : null,
+          tips_shown_in_app: sportDay.tips.map((x) => tipText(x, de)),
         },
         coach: {
           body_goal: {
@@ -468,6 +484,57 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     const res = await upsertWeight({ date: a.date ?? today(), weight_kg: a.weight_kg }, ctx);
     return res.ok ? json({ ok: true }) : fail(res.error);
   }, true);
+
+  tool(
+    "get_planned_sessions",
+    "The user's training plan: planned sessions in a date range (default today to 4 weeks ahead), each with date, activity, title, details, duration, distance and intensity.",
+    z.object({ from: date.optional(), to: date.optional() }),
+    async ({ from, to }: { from?: string; to?: string }) => {
+      const f = from ?? today();
+      const t2 = to ?? addDays(f, 28);
+      if (f > t2) return fail("from must be <= to");
+      if (addDays(f, 400) < t2) return fail("range too long (max 400 days)");
+      return json((await listPlannedSessions(f, t2, ctx)).map(plannedOut));
+    },
+  );
+
+  tool(
+    "plan_sessions",
+    "Enter training plan sessions into Visely (shown on the start page and training page, and ticked off when a matching workout or cardio is logged that day). Show the plan to the user and get their OK first. replace=true (default) first removes earlier Claude-planned sessions in the covered date range, so re-planning never duplicates. Use activity 'rest' for planned rest days. Up to 400 sessions per call.",
+    z.object({
+      sessions: z
+        .array(
+          z.object({
+            date,
+            activity: z.enum(PLANNED_ACTIVITIES),
+            title: z.string().min(1).max(120).describe("Short, e.g. 'Lockerer Dauerlauf' or 'Intervalle 6x800 m'"),
+            details: z.string().max(1000).optional().describe("How to do it: pace or heart rate zone, warm-up, sets"),
+            duration_min: z.number().int().min(0).max(1440).optional(),
+            distance_km: z.number().min(0).max(1000).optional(),
+            intensity: z.enum(INTENSITIES).optional(),
+          }),
+        )
+        .min(1)
+        .max(400),
+      replace: z.boolean().optional(),
+    }),
+    async (a: { sessions: { date: string; activity: PlannedSession["activity"]; title: string; details?: string; duration_min?: number; distance_km?: number; intensity?: PlannedSession["intensity"] }[]; replace?: boolean }) => {
+      const res = await savePlannedSessions(a.sessions, { replace: a.replace ?? true, source: "claude" }, ctx);
+      return res.ok ? json({ ok: true, saved: res.saved, replaced: res.removed }) : fail(res.error);
+    },
+    true,
+  );
+
+  tool(
+    "delete_planned_sessions",
+    "Delete planned sessions by id, or all planned sessions in a date range (ask the user first).",
+    z.object({ ids: z.array(z.string()).max(400).optional(), from: date.optional(), to: date.optional() }),
+    async (a: { ids?: string[]; from?: string; to?: string }) => {
+      const res = a.ids?.length ? await deletePlannedSessions({ ids: a.ids }, ctx) : a.from && a.to ? await deletePlannedSessions({ from: a.from, to: a.to }, ctx) : { ok: false as const, error: "give ids or from and to" };
+      return res.ok ? json({ ok: true, removed: res.removed }) : fail(res.error);
+    },
+    true,
+  );
 
   tool(
     "set_sport_profile",

@@ -24,3 +24,26 @@ export function daysUntil(today: string, goalDate: string | null): number | null
   const days = Math.round((Date.parse(`${goalDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   return Number.isFinite(days) ? days : null;
 }
+
+/** What a planned session is (same list as the check in the planned_sessions migration). */
+export const PLANNED_ACTIVITIES = ["run", "bike", "swim", "walk", "row", "hike", "strength", "mobility", "rest", "race", "other"] as const;
+export type PlannedActivity = (typeof PLANNED_ACTIVITIES)[number];
+export const INTENSITIES = ["easy", "moderate", "hard", "race"] as const;
+export type Intensity = (typeof INTENSITIES)[number];
+
+export interface PlannedSession {
+  id: string;
+  session_date: string;
+  activity: PlannedActivity;
+  title: string;
+  details: string | null;
+  duration_min: number | null;
+  distance_km: number | null;
+  intensity: Intensity | null;
+  source: "manual" | "claude";
+}
+
+/** Endurance-type sports see endurance things (weekly km, recovery, carbs) first. */
+export const enduranceFirst = (s: SportType | null): boolean => s === "endurance" || s === "hybrid" || s === "team";
+/** Strength things (strength trend, protein) matter for these. */
+export const strengthFocus = (s: SportType | null): boolean => s === null || s === "gym" || s === "hybrid" || s === "general";

@@ -5,17 +5,18 @@ import { Card, Page, PageHeader, SectionTitle } from "@/components/ui";
 import { CoachCard } from "@/components/coach-card";
 import { loadCoach } from "@/lib/coach";
 import { GoalForm } from "../goal-form";
+import { getSportProfile } from "@/lib/data/sport";
 
 export default async function GoalsSettingsPage() {
   const [{ t }, profile, weight, today, ctx] = await Promise.all([getI18n(), getProfile(), getLatestWeight(), getToday(), requireUser()]);
-  const [goal, coach] = await Promise.all([getGoalOn(today), loadCoach(today, ctx, { profile })]);
+  const [goal, coach, sport] = await Promise.all([getGoalOn(today), loadCoach(today, ctx, { profile }), getSportProfile(ctx)]);
   return (
     <Page>
       <PageHeader title={t.settings.hub.goalsTitle} back={{ href: "/settings", label: t.settings.title }} />
       <div className="space-y-4">
         <Card>
           <SectionTitle>{t.settings.goals}</SectionTitle>
-          <GoalForm profile={profile} latestWeightKg={weight?.weight_kg ?? null} goal={goal} today={today} bodyGoal={coach.goal} />
+          <GoalForm profile={profile} latestWeightKg={weight?.weight_kg ?? null} goal={goal} today={today} bodyGoal={coach.goal} sportType={sport.sport_type} />
         </Card>
         <CoachCard coach={coach} always />
       </div>
