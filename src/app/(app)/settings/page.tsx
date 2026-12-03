@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import {
+  Activity,
   Bell,
   ChevronRight,
   FileUp,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getGoalOn, getProfile } from "@/lib/data";
+import { getSportProfile } from "@/lib/data/sport";
 import { getToday, requireUser } from "@/lib/auth";
 import { fmt, LOCALE_NAMES } from "@/lib/i18n";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
@@ -25,7 +27,7 @@ import { LegalLinks } from "@/components/legal/legal-page";
 import { SettingsGroup as Group } from "./settings-group";
 
 export default async function SettingsPage() {
-  const [{ t, locale }, profile, today, { email }] = await Promise.all([getI18n(), getProfile(), getToday(), requireUser()]);
+  const [{ t, locale }, profile, today, { email }, sport] = await Promise.all([getI18n(), getProfile(), getToday(), requireUser(), getSportProfile()]);
   const goal = await getGoalOn(today);
   const themeCookie = (await cookies()).get(THEME_COOKIE)?.value;
   const theme = isTheme(themeCookie) ? themeCookie : "system";
@@ -55,6 +57,12 @@ export default async function SettingsPage() {
               icon: Target,
               title: h.goalsTitle,
               hint: goal ? fmt(h.goalsValue, { kcal: goal.energy_kcal, protein: goal.protein_g }) : h.goalsNone,
+            },
+            {
+              href: "/settings/sport",
+              icon: Activity,
+              title: t.sport.title,
+              hint: sport.sport_type ? [t.sport.types[sport.sport_type], sport.sport_goal].filter(Boolean).join(" · ") : t.sport.hintNone,
             },
             { href: "/settings/profile", icon: Ruler, title: h.profileTitle, hint: h.profileHint },
           ]}

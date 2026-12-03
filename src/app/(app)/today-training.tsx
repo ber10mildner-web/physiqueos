@@ -28,11 +28,19 @@ function Day({ title, items, isToday, hasActive, t, locale }: { title: string; i
         <ul className="space-y-2">
           {items.map((it) => {
             const done = it.status === "done";
-            const strength = it.kind === "plan" || it.kind === "workout";
+            const strength = it.kind === "plan" || it.kind === "workout" || (it.kind === "session" && it.activity === "strength");
             const Icon = strength ? Dumbbell : Footprints;
             const name = it.kind === "cardio" ? (it.name ?? t.training.activities[it.activity as keyof typeof t.training.activities] ?? it.activity) : it.name;
             const sub =
-              it.kind === "plan"
+              it.kind === "session"
+                ? [
+                    it.distanceKm !== null ? `${formatNumber(it.distanceKm, locale, 1)} km` : null,
+                    it.minutes !== null ? `${formatNumber(it.minutes, locale)} min` : null,
+                    it.intensity ? t.plan.intensities[it.intensity as keyof typeof t.plan.intensities] : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : it.kind === "plan"
                 ? fmt(t.schedule.exercises, { n: it.exercises })
                 : it.kind === "routine" || it.kind === "cardio"
                   ? `${formatNumber(it.minutes, locale)} min`
@@ -45,7 +53,7 @@ function Day({ title, items, isToday, hasActive, t, locale }: { title: string; i
               );
             }
             const href =
-              it.kind === "plan" && it.workoutId ? `/training/workout/${it.workoutId}` : it.kind === "workout" ? `/training/workout/${it.id}` : it.kind === "plan" ? `/training/plans/${it.id}` : "/training#routines";
+              it.kind === "plan" && it.workoutId ? `/training/workout/${it.workoutId}` : it.kind === "workout" ? `/training/workout/${it.id}` : it.kind === "plan" ? `/training/plans/${it.id}` : it.kind === "session" ? "/training#plan" : "/training#routines";
             return (
               <li key={`${it.kind}-${it.id}`}>
                 <Link href={href} className="flex min-h-12 items-center gap-3 rounded-2xl bg-surface-2 px-4 py-2 transition active:scale-[0.99]">
@@ -58,6 +66,8 @@ function Day({ title, items, isToday, hasActive, t, locale }: { title: string; i
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
                       <Play className="size-3" /> {t.training.resume}
                     </span>
+                  ) : it.status === "rest" ? (
+                    <span className="text-xs text-faint">{t.plan.rest}</span>
                   ) : done ? (
                     <span className="inline-flex items-center gap-1 text-xs text-accent">
                       <CheckCircle2 className="size-4" /> {it.kind === "routine" ? t.schedule.logged : t.schedule.done}

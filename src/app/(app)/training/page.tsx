@@ -15,6 +15,9 @@ import { CollapsibleItems } from "@/components/collapsible-list";
 import { StartButton } from "./start-button";
 import { CardioForm, CardioList } from "./cardio";
 import { CardioRoutines } from "./cardio-routines";
+import { PlannedSessions } from "./planned-sessions";
+import { getSportProfile, listPlannedSessions } from "@/lib/data/sport";
+import { claudeLink } from "@/lib/claude-link";
 
 export default async function TrainingPage({ searchParams }: PageProps<"/training">) {
   const { t, locale } = await getI18n();
@@ -22,13 +25,15 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
   const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
   const weekStart = addDays(today, -dow);
   await ensureRoutines(today);
-  const [plans, workouts, rawCardio, ctx, latestWeight, templates] = await Promise.all([
+  const [plans, workouts, rawCardio, ctx, latestWeight, templates, planned, sport] = await Promise.all([
     listPlans(),
     listWorkouts({ limit: 30 }),
     listCardio({ from: addDays(today, -60) }),
     requireUser(),
     getLatestWeight(),
     listCardioTemplates(),
+    listPlannedSessions(today, addDays(today, 13)),
+    getSportProfile(),
   ]);
   const cardio = await withKcalEstimates(rawCardio);
   // "Als Vorlage speichern" on a logged session opens the template form with its values
@@ -82,6 +87,20 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
               <span className="text-sm font-medium text-accent">{t.training.resume}</span>
             </Card>
           </Link>
+        )}
+
+        {(planned.length > 0 || sport.sport_goal) && (
+          <div id="plan" className="scroll-mt-4">
+            <Card>
+              <SectionTitle>{t.plan.upcoming}</SectionTitle>
+              <PlannedSessions sessions={planned} />
+              {planned.length === 0 && sport.sport_goal && (
+                <a href={claudeLink(t.sport.planPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("secondary", "sm")} mt-3 w-full`}>
+                  {t.plan.makePlan}
+                </a>
+              )}
+            </Card>
+          </div>
         )}
 
         <Card>

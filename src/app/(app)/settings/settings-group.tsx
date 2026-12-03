@@ -18,7 +18,7 @@ export function SettingsGroup({ title, rows }: { title: string; rows: SettingsRo
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{title}</span>
-                {hint && <span className="block text-sm text-muted">{hint}</span>}
+                {hint && <span className="block truncate text-sm text-muted">{hint}</span>}
               </span>
               <ChevronRight className="size-5 shrink-0 text-faint" />
             </Link>
