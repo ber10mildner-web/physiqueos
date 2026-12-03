@@ -7,6 +7,7 @@ import { isIsoDate } from "@/lib/dates";
 import { isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { parseMealSlots } from "@/lib/nutrition/meal-slots";
+import { saveSportProfile, type SportProfile } from "@/lib/data/sport";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -126,4 +127,11 @@ export async function setTheme(theme: string): Promise<void> {
   if (!isTheme(theme)) return;
   (await cookies()).set(THEME_COOKIE, theme, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
+}
+
+/** Sport type, exact goal (with optional date) and extra details for Claude. */
+export async function saveSportAction(input: SportProfile): Promise<ActionResult> {
+  const res = await saveSportProfile(input, await requireUser());
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
 }

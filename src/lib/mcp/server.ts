@@ -2,6 +2,8 @@ import { loadCoach } from "@/lib/coach";
 import { loadProgress } from "@/lib/progress-data";
 import { upsertWaist } from "@/lib/data/body-goal";
 import { proteinPerKg } from "@/lib/body/goals";
+import { getSportProfile, saveSportProfile } from "@/lib/data/sport";
+import { SPORT_TYPES, daysUntil, weeksUntil, type SportType } from "@/lib/sport";
 import "server-only";
 /**
  * MCP server for Claude. Every tool runs as the user who owns the personal
@@ -65,6 +67,8 @@ Routines: the user can set up repeatable cardio (cardio_routines in get_training
 Meals: slots are breakfast, pre_workout, post_workout, lunch, dinner, snack. The user can rename and hide them (get_overview → profile.meal_slots; e.g. "snack" may be called "Supplemente"); use their names when talking to them.
 
 Body goal: get_overview -> coach.body_goal has what the user is after (goal_type: fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain), their training level and their own description of their situation (situation_note). Judge progress against that goal, not against the scale alone: in a cut, a falling waist with stable strength is success even when the weight moves slowly. coach.progress is Visely's weekly check-in (weight trend vs. planned pace, waist change, strength change as median best estimated 1RM of the last 2 weeks vs. the 4 weeks before, protein vs. target, last progress photo) with a verdict. When the user tells you their waist measurement, save it with log_waist.
+
+Sport and goal: get_overview -> sport has the user's kind of sport (type: gym, endurance = running/cycling/swimming/triathlon, hybrid = strength + endurance, team = team/ball sports, general = general fitness), their exact goal in their own words (goal, e.g. "run 50 km within 3 months"), an optional target date with days/weeks left, and extra details (training days, current level, injuries, equipment). When the user asks for a training plan, build it from this together with get_training (what they did so far, records, cardio) and get_period_summary (sleep, HRV, resting pulse, nutrition): week by week until the target date, progress carefully (endurance volume roughly +10 % per week at most, with a lighter week every 3-4 weeks), include rest days and match the training days they gave. Weigh recovery more for endurance and hybrid athletes. Ask for missing details instead of guessing, say that the plan is a suggestion and does not replace a coach or doctor for injuries. When the user tells you their sport, goal or details in chat, offer to save them with set_sport_profile.
 
 Coach: get_overview -> coach has the goal weight, the weight trend as a line through the last 4 weeks of weigh-ins (kg/week), a goal date forecast, the measured maintenance calories (average intake of fully logged days minus the energy stored or lost according to the trend, 7700 kcal per kg) and Visely's calorie suggestion. Use these numbers in reviews instead of computing your own, and mention that they are estimates with the given confidence.
 
@@ -185,10 +189,10 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
   // ---------- read ----------
   tool(
     "get_overview",
-    "Profile, current nutrition goal, latest weight, today's date, and the coach: body goal (goal type, training level, the user's situation), goal weight with forecast, measured maintenance calories (adaptive TDEE), Visely's calorie suggestion and the weekly progress check-in (weight, waist, strength, protein, photos).",
+    "Profile, current nutrition goal, latest weight, today's date, the user's sport and exact goal (type, goal text, target date, details), and the coach: body goal (goal type, training level, the user's situation), goal weight with forecast, measured maintenance calories (adaptive TDEE), Visely's calorie suggestion and the weekly progress check-in (weight, waist, strength, protein, photos).",
     z.object({}),
     async () => {
-      const [profile, goal, weights] = await Promise.all([getProfile(ctx), getGoalOn(today(), ctx), getWeights(addDays(today(), -30), ctx)]);
+      const [profile, goal, weights, sport] = await Promise.all([getProfile(ctx), getGoalOn(today(), ctx), getWeights(addDays(today(), -30), ctx), getSportProfile(ctx)]);
       const coach = await loadCoach(today(), ctx, { profile, goalToday: goal });
       const progress = await loadProgress(today(), coach, ctx);
       const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -197,6 +201,14 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
         profile,
         current_goal: goal,
         recent_weights: weights.slice(-10),
+        sport: {
+          type: sport.sport_type,
+          goal: sport.sport_goal,
+          goal_date: sport.sport_goal_date,
+          days_left: daysUntil(today(), sport.sport_goal_date),
+          weeks_left: weeksUntil(today(), sport.sport_goal_date),
+          details: sport.sport_note,
+        },
         coach: {
           body_goal: {
             goal_type: coach.goal.goal_type,
@@ -456,6 +468,31 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     const res = await upsertWeight({ date: a.date ?? today(), weight_kg: a.weight_kg }, ctx);
     return res.ok ? json({ ok: true }) : fail(res.error);
   }, true);
+
+  tool(
+    "set_sport_profile",
+    "Save the user's kind of sport, exact goal, optional target date and extra details (only what the user told you; fields left out stay as they are, null clears one).",
+    z.object({
+      type: z.enum(SPORT_TYPES).nullable().optional(),
+      goal: z.string().max(300).nullable().optional(),
+      goal_date: date.nullable().optional(),
+      details: z.string().max(2000).nullable().optional(),
+    }),
+    async (a: { type?: SportType | null; goal?: string | null; goal_date?: string | null; details?: string | null }) => {
+      const cur = await getSportProfile(ctx);
+      const res = await saveSportProfile(
+        {
+          sport_type: a.type === undefined ? cur.sport_type : a.type,
+          sport_goal: a.goal === undefined ? cur.sport_goal : a.goal,
+          sport_goal_date: a.goal_date === undefined ? cur.sport_goal_date : a.goal_date,
+          sport_note: a.details === undefined ? cur.sport_note : a.details,
+        },
+        ctx,
+      );
+      return res.ok ? json({ ok: true }) : fail(res.error);
+    },
+    true,
+  );
 
   tool("log_waist", "Log waist circumference (cm, at belly button height) for a day (replaces that day's value).", z.object({ waist_cm: z.number().min(40).max(200), date: date.optional() }), async (a: { waist_cm: number; date?: string }) => {
     const res = await upsertWaist({ date: a.date ?? today(), waist_cm: a.waist_cm, source: "claude" }, ctx);
