@@ -8,6 +8,8 @@ import { isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { parseMealSlots } from "@/lib/nutrition/meal-slots";
 import { saveSportProfile, type SportProfile } from "@/lib/data/sport";
+import { saveHomeLayout } from "@/lib/data/home-layout";
+import type { HomeLayout } from "@/lib/home-cards";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -134,4 +136,12 @@ export async function saveSportAction(input: SportProfile): Promise<ActionResult
   const res = await saveSportProfile(input, await requireUser());
   if (res.ok) revalidatePath("/", "layout");
   return res;
+}
+
+/** Start page layout: card order and hidden cards (null = Visely's default). */
+export async function saveHomeLayoutAction(layout: HomeLayout | null): Promise<ActionResult> {
+  const res = await saveHomeLayout(layout, await requireUser());
+  if (!res.ok) return { ok: false, error: res.error };
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

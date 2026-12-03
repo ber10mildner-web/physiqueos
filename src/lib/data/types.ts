@@ -82,6 +82,8 @@ export interface DiaryEntry {
   amount_g: number;
   created_at: string;
   recipe_id: string | null;
+  /** Set for supplements logged from the intake list (dose instead of grams). */
+  medication_log_id?: string | null;
 }
 
 export interface WeightEntry {

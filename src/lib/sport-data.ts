@@ -7,7 +7,8 @@ import { getSportProfile, listPlannedSessions, type SportProfile } from "@/lib/d
 import { addDays, startOfWeek } from "@/lib/dates";
 import { sumItems } from "@/lib/nutrition/calc";
 import { workoutMinutes } from "@/lib/training/calc";
-import { scheduleFor, type ScheduleItem } from "@/lib/training/schedule";
+import { paceLabel } from "@/lib/training/pace";
+import { missedSessions, planProgress, scheduleFor, type ScheduleItem } from "@/lib/training/schedule";
 import { daysUntil, weeksUntil, type PlannedSession } from "@/lib/sport";
 import { computeRecovery, type Recovery } from "@/lib/sport/recovery";
 import { dailyTips, type Tip, type TipInput } from "@/lib/sport/tips";
@@ -17,6 +18,8 @@ export interface Volume {
   km: number;
   minutes: number;
   sessions: number;
+  /** Average running pace ("m:ss" per km) of runs with a distance. */
+  runPace: string | null;
 }
 
 export interface SportDay {
@@ -27,8 +30,10 @@ export interface SportDay {
   tips: Tip[];
   /** Planned sessions from today on (next 14 days). */
   upcoming: PlannedSession[];
-  /** This week's planned sessions (excluding rest days) and how many are done. */
+  /** This week's planned strength days and sessions (no rest days, no routines) and how many are done. */
   planWeek: { planned: number; done: number };
+  /** Planned sessions of the last 7 days that were not done. */
+  missed: PlannedSession[];
   /** Endurance volume (cardio) this week so far and last week. */
   volume: { thisWeek: Volume; lastWeek: Volume };
   /** Raw data, so the start page needs no second query. */
@@ -39,11 +44,15 @@ export interface SportDay {
   templates: CardioTemplate[];
 }
 
-const volumeOf = (xs: CardioSession[]): Volume => ({
-  km: Math.round(xs.reduce((a, c) => a + (c.distance_km ?? 0), 0) * 10) / 10,
-  minutes: xs.reduce((a, c) => a + c.duration_min, 0),
-  sessions: xs.length,
-});
+const volumeOf = (xs: CardioSession[]): Volume => {
+  const runs = xs.filter((c) => c.activity === "run" && c.distance_km);
+  return {
+    km: Math.round(xs.reduce((a, c) => a + (c.distance_km ?? 0), 0) * 10) / 10,
+    minutes: xs.reduce((a, c) => a + c.duration_min, 0),
+    sessions: xs.length,
+    runPace: paceLabel(runs.reduce((a, c) => a + (c.distance_km ?? 0), 0), runs.reduce((a, c) => a + c.duration_min, 0)),
+  };
+};
 
 /** Everything the sport parts of the start page (and Claude's overview) need for one day. */
 export async function loadSportDay(today: string, ctx?: Ctx): Promise<SportDay> {
@@ -101,16 +110,9 @@ export async function loadSportDay(today: string, ctx?: Ctx): Promise<SportDay> 
     daysSinceTraining: lastTraining ? daysUntil(lastTraining, today) : null,
   });
 
-  // plan progress this week (rest days do not count)
-  let planned = 0;
-  let done = 0;
-  for (let d = monday; d <= addDays(monday, 6); d = addDays(d, 1)) {
-    for (const it of scheduleFor(d, schedule)) {
-      if (it.kind !== "session" || it.status === "rest") continue;
-      planned++;
-      if (it.status === "done") done++;
-    }
-  }
+  // plan progress this week: strength plans on their weekdays and planned sessions (rest days and routines do not count)
+  const { planned, done } = planProgress(monday, addDays(monday, 6), schedule);
+  const missed = missedSessions(today, schedule);
 
   return {
     sport,
@@ -120,6 +122,7 @@ export async function loadSportDay(today: string, ctx?: Ctx): Promise<SportDay> 
     tips,
     upcoming: sessions.filter((s) => s.session_date >= today),
     planWeek: { planned, done },
+    missed,
     volume: {
       thisWeek: volumeOf(cardio.filter((c) => c.session_date >= monday && c.session_date <= today)),
       lastWeek: volumeOf(cardio.filter((c) => c.session_date >= addDays(monday, -7) && c.session_date < monday)),

@@ -5,6 +5,7 @@ import { fmt } from "@/lib/i18n";
 import { getToday } from "@/lib/auth";
 import { addDays, formatDate, isIsoDate, startOfWeek } from "@/lib/dates";
 import { weekSummary } from "@/lib/week";
+import { balanceTone as toneOf, balanceToneClass } from "@/lib/nutrition/balance-tone";
 import { claudeLink } from "@/lib/claude-link";
 import { formatNumber } from "@/lib/format";
 import { Card, Page, PageHeader, ProgressBar, SectionTitle, buttonClass, cx } from "@/components/ui";
@@ -22,6 +23,7 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
   const n = (v: number | null, d = 0) => (v === null ? "–" : formatNumber(v, locale, d));
   const range = `${formatDate(w.monday, locale, { day: "numeric", month: "short" })} – ${formatDate(w.sunday, locale, { day: "numeric", month: "short" })}`;
   const maxKcal = Math.max(1, ...w.days.map((d) => Math.max(d.kcal, d.target ?? 0, d.burn ?? 0)));
+  const balanceTone = w.balance === null ? null : toneOf(w.balance, w.plannedBalance, w.balanceDays);
   const prompt = fmt(t.week.claudePrompt, { from: w.monday, to: w.sunday });
 
   return (
@@ -72,9 +74,14 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
               label={t.burn.balance}
               value={w.balance === null ? "–" : `${w.balance > 0 ? "+" : ""}${n(w.balance)}`}
               sub={w.balance !== null ? fmt(t.week.balanceDays, { n: w.balanceDays }) : undefined}
-              tone={w.balance === null ? undefined : w.balance > 0 ? "text-carbs" : "text-fiber"}
+              tone={balanceTone === null ? undefined : balanceToneClass[balanceTone]}
             />
           </div>
+          {balanceTone === "deficit" && w.balance !== null && w.plannedBalance !== null && (
+            <p className="mt-2 text-xs text-warn">
+              {fmt(t.week.deficitTooBig, { n: n(Math.round((w.plannedBalance - w.balance) / w.balanceDays)) })}
+            </p>
+          )}
         </Card>
 
         <Card>
@@ -122,6 +129,25 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
             </p>
           </Card>
         </div>
+
+        {(w.plan.planned > 0 || w.training.km > 0) && (
+          <Card>
+            <SectionTitle>{t.week.planTitle}</SectionTitle>
+            {w.plan.planned > 0 && (
+              <div className="mb-3">
+                <ProgressBar value={w.plan.done} max={w.plan.planned} />
+                <p className="num mt-1.5 text-xs text-muted">{fmt(t.week.planDone, { done: w.plan.done, planned: w.plan.planned })}</p>
+              </div>
+            )}
+            {w.training.km > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                <Stat label={t.week.km} value={formatNumber(w.training.km, locale, 1)} />
+                <Stat label={t.week.runs} value={w.training.runs ? `${w.training.runs}×` : "–"} sub={w.training.runs ? `${formatNumber(w.training.runKm, locale, 1)} km` : undefined} />
+                <Stat label={t.week.pace} value={w.training.runPace ? `${w.training.runPace}` : "–"} sub={w.training.runPace ? t.week.perKm : undefined} />
+              </div>
+            )}
+          </Card>
+        )}
 
         {(w.health.sleepScore !== null || w.health.steps !== null) && (
           <Card>

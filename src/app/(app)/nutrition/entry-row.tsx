@@ -35,6 +35,8 @@ export function EntryRow({
   const [favorite, setFavorite] = useState(initialFavorite);
   const [pending, start] = useTransition();
   const n = scaleNutrients(entry.nutrients_per_100g, entry.amount_g);
+  /** Supplements come from the intake list: show the dose, not "0 g". */
+  const supplement = !!entry.medication_log_id;
   const macro = (k: "protein_g" | "carbs_g" | "fat_g") =>
     n[k] === undefined ? "–" : formatNumber(n[k]!, locale);
 
@@ -188,7 +190,8 @@ export function EntryRow({
             className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-4 pl-3 text-left"
             onClick={() => {
               if (!tapAllowed()) return;
-              setOpen(!open);
+              if (supplement) setPeek(true);
+              else setOpen(!open);
             }}
             aria-expanded={open}
           >
@@ -197,22 +200,30 @@ export function EntryRow({
                 {entry.food_name}
               </div>
               <div className="num truncate text-xs text-muted">
-                {entry.food_brand ? `${entry.food_brand} · ` : ""}
-                {t.nutrientShort.protein_g} {macro("protein_g")} ·{" "}
-                {t.nutrientShort.carbs_g} {macro("carbs_g")} ·{" "}
-                {t.nutrientShort.fat_g} {macro("fat_g")}
+                {supplement ? (
+                  t.nutrition.supplementRow
+                ) : (
+                  <>
+                    {entry.food_brand ? `${entry.food_brand} · ` : ""}
+                    {t.nutrientShort.protein_g} {macro("protein_g")} ·{" "}
+                    {t.nutrientShort.carbs_g} {macro("carbs_g")} ·{" "}
+                    {t.nutrientShort.fat_g} {macro("fat_g")}
+                  </>
+                )}
               </div>
             </div>
             <div className="shrink-0 text-right">
               <div className="num text-[15px]">
-                {formatNumber(entry.amount_g, locale)} g
+                {supplement && entry.food_brand ? entry.food_brand : `${formatNumber(entry.amount_g, locale)} g`}
               </div>
-              <div className="num text-xs text-muted">
-                {n.energy_kcal === undefined
-                  ? "–"
-                  : formatNumber(n.energy_kcal, locale)}{" "}
-                kcal
-              </div>
+              {(!supplement || (n.energy_kcal ?? 0) >= 1) && (
+                <div className="num text-xs text-muted">
+                  {n.energy_kcal === undefined
+                    ? "–"
+                    : formatNumber(n.energy_kcal, locale)}{" "}
+                  kcal
+                </div>
+              )}
             </div>
           </button>
           </div>

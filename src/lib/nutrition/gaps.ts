@@ -60,6 +60,8 @@ export interface GapResult {
   gaps: Gap[];
   /** Nutrients not judged because too few foods had values. */
   unknown: NutrientKey[];
+  /** Nutrients that had enough data to be judged (low or fine). */
+  rated: NutrientKey[];
   days: number;
   enoughDays: boolean;
 }
@@ -67,7 +69,7 @@ export interface GapResult {
 /** @param days totals of each logged day (days without entries left out). */
 export function nutrientGaps(days: NutrientTotals[], sex: Sex | null, fiberGoal?: number | null): GapResult {
   const s: Sex = sex ?? "male";
-  const result: GapResult = { gaps: [], unknown: [], days: days.length, enoughDays: days.length >= MIN_DAYS };
+  const result: GapResult = { gaps: [], unknown: [], rated: [], days: days.length, enoughDays: days.length >= MIN_DAYS };
   if (!result.enoughDays) return result;
   for (const [key, ref] of Object.entries(REFERENCES) as [NutrientKey, Ref][]) {
     const known = days.reduce((a, d) => a + d[key].known, 0);
@@ -76,6 +78,7 @@ export function nutrientGaps(days: NutrientTotals[], sex: Sex | null, fiberGoal?
       result.unknown.push(key);
       continue;
     }
+    result.rated.push(key);
     const avg = days.reduce((a, d) => a + d[key].value, 0) / days.length;
     const reference = key === "fiber_g" && fiberGoal ? fiberGoal : ref[s];
     const share = avg / reference;

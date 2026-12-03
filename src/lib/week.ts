@@ -4,7 +4,10 @@ import type { Ctx } from "@/lib/data";
 import { getDiaryRange, getGoalsBetween, getProfile, getWeights } from "@/lib/data";
 import { getWaterRange } from "@/lib/data/tracking";
 import { getHealthRange } from "@/lib/data/health";
-import { listCardio, listWorkouts } from "@/lib/data/training";
+import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
+import { listPlannedSessions } from "@/lib/data/sport";
+import { planProgress } from "@/lib/training/schedule";
+import { paceLabel } from "@/lib/training/pace";
 import { burnForRange } from "@/lib/burn-data";
 import { addDays } from "@/lib/dates";
 import { sumItems, type NutrientTotals } from "@/lib/nutrition/calc";
@@ -29,7 +32,7 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.le
 export async function weekSummary(monday: string, today: string, ctx?: Ctx, lang: "de" | "en" = "de") {
   const sunday = addDays(monday, 6);
   const last = sunday < today ? sunday : today;
-  const [entries, goals, weights, water, health, workouts, cardio, profile] = await Promise.all([
+  const [entries, goals, weights, water, health, workouts, cardio, profile, plans, templates, sessions] = await Promise.all([
     getDiaryRange(monday, last, ctx),
     getGoalsBetween(monday, last, ctx),
     getWeights(addDays(monday, -13), ctx),
@@ -38,6 +41,9 @@ export async function weekSummary(monday: string, today: string, ctx?: Ctx, lang
     listWorkouts({ from: monday, to: last, limit: 100 }, ctx),
     listCardio({ from: monday, to: last }, ctx),
     getProfile(ctx),
+    listPlans(ctx),
+    listCardioTemplates(ctx),
+    listPlannedSessions(monday, sunday, ctx),
   ]);
   const goalOn = (d: string) => {
     const g = goals.filter((x) => x.valid_from <= d).at(-1) ?? goals[0];
@@ -75,6 +81,12 @@ export async function weekSummary(monday: string, today: string, ctx?: Ctx, lang
   const endAvg = trend.filter((p) => p.date <= last).at(-1)?.average ?? null;
   const weighIns = weights.filter((w) => w.entry_date >= monday && w.entry_date <= last).length;
 
+  // plan: strength days + planned sessions up to today; endurance: distance and pace on foot
+  const plan = planProgress(monday, last, { plans, templates, workouts, cardio, sessions });
+  const onFoot = cardio.filter((c) => c.activity === "run" && c.distance_km);
+  const runKm = onFoot.reduce((s, c) => s + (c.distance_km ?? 0), 0);
+  const runMin = onFoot.reduce((s, c) => s + c.duration_min, 0);
+
   const fiberGoal = goalOn(last)?.fiber_g ?? null;
   const gaps = nutrientGaps(loggedTotals, profile?.sex ?? null, fiberGoal);
   const eaten = eatenFoods(entries);
@@ -104,13 +116,21 @@ export async function weekSummary(monday: string, today: string, ctx?: Ctx, lang
     waterTracking: profile?.water_tracking ?? false,
     balance: withBurn.length ? withBurn.reduce((s, d) => s + d.kcal - d.burn!, 0) : null,
     balanceDays: withBurn.length,
+    /** What the calorie targets planned on those days (target − burn); null without targets. */
+    plannedBalance: withBurn.every((d) => d.target !== null) && withBurn.length ? withBurn.reduce((s, d) => s + d.target! - d.burn!, 0) : null,
     weight: { start: startAvg, end: endAvg, change: startAvg !== null && endAvg !== null ? endAvg - startAvg : null, weighIns },
     training: {
       workouts: workouts.length,
       volumeKg: workouts.reduce((s, w) => s + volume(w.sets), 0),
       cardioSessions: cardio.length,
       cardioMin: cardio.reduce((s, c) => s + c.duration_min, 0),
+      km: Math.round(cardio.reduce((s, c) => s + (c.distance_km ?? 0), 0) * 10) / 10,
+      runs: onFoot.length,
+      runKm: Math.round(runKm * 10) / 10,
+      runPace: paceLabel(runKm, runMin),
+      longestRunKm: onFoot.length ? Math.max(...onFoot.map((c) => c.distance_km ?? 0)) : null,
     },
+    plan,
     health: {
       sleepScore: avg(health.map((h) => h.sleep_score).filter((x): x is number => x !== null)),
       sleepMin: avg(health.map((h) => h.sleep_minutes).filter((x): x is number => x !== null)),

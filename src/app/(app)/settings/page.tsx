@@ -5,6 +5,7 @@ import {
   Bell,
   ChevronRight,
   FileUp,
+  LayoutDashboard,
   LayoutGrid,
   MessageSquare,
   Palette,
@@ -71,6 +72,7 @@ export default async function SettingsPage() {
         <Group
           title={h.groupApp}
           rows={[
+            { href: "/settings/home", icon: LayoutDashboard, title: t.homeLayout.title, hint: t.homeLayout.hubHint },
             { href: "/settings/meals", icon: UtensilsCrossed, title: t.mealSetup.title, hint: h.mealsHint },
             { href: "/settings/extras", icon: ToggleRight, title: h.extrasTitle, hint: h.extrasHint },
             {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Dumbbell, Pencil, Plus } from "lucide-react";
+import { ChevronRight, Dumbbell, Pencil, Plus, Sparkles } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { getToday, requireUser } from "@/lib/auth";
@@ -15,7 +15,8 @@ import { CollapsibleItems } from "@/components/collapsible-list";
 import { StartButton } from "./start-button";
 import { CardioForm, CardioList } from "./cardio";
 import { CardioRoutines } from "./cardio-routines";
-import { PlannedSessions } from "./planned-sessions";
+import { PlannedSessions, type PlannedItem } from "./planned-sessions";
+import { matchSessions } from "@/lib/training/schedule";
 import { getSportProfile, listPlannedSessions } from "@/lib/data/sport";
 import { claudeLink } from "@/lib/claude-link";
 
@@ -32,7 +33,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
     requireUser(),
     getLatestWeight(),
     listCardioTemplates(),
-    listPlannedSessions(today, addDays(today, 13)),
+    listPlannedSessions(addDays(today, -7), addDays(today, 13)),
     getSportProfile(),
   ]);
   const cardio = await withKcalEstimates(rawCardio);
@@ -62,6 +63,13 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
       if (url) photoUrls[c.id] = url;
     }
   }
+  // planned sessions: missed ones of the last week, then today and the next two weeks (past done ones are left out)
+  const matched = matchSessions({ plans, templates, workouts, cardio: rawCardio, sessions: planned });
+  const plannedItems: PlannedItem[] = planned.flatMap((s): PlannedItem[] => {
+    const m = matched.get(s.id);
+    if (s.session_date < today) return m || s.activity === "rest" ? [] : [{ session: s, status: "missed" }];
+    return [{ session: s, status: m ? "done" : "open", ...(m && m.date !== s.session_date ? { doneOn: m.date } : {}) }];
+  });
   const active = workouts.find((w) => !w.finished_at);
   const week = workouts.filter((w) => w.workout_date >= weekStart);
   const weekCardio = cardio.filter((c) => c.session_date >= weekStart);
@@ -89,12 +97,12 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
           </Link>
         )}
 
-        {(planned.length > 0 || sport.sport_goal) && (
+        {(plannedItems.length > 0 || sport.sport_goal) && (
           <div id="plan" className="scroll-mt-4">
             <Card>
               <SectionTitle>{t.plan.upcoming}</SectionTitle>
-              <PlannedSessions sessions={planned} />
-              {planned.length === 0 && sport.sport_goal && (
+              <PlannedSessions items={plannedItems} today={today} />
+              {plannedItems.length === 0 && sport.sport_goal && (
                 <a href={claudeLink(t.sport.planPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("secondary", "sm")} mt-3 w-full`}>
                   {t.plan.makePlan}
                 </a>
@@ -177,6 +185,9 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
               </summary>
               <CardioForm today={today} />
             </details>
+            <a href={claudeLink(t.askClaude.stravaPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("ghost", "sm")} mt-2 w-full gap-1.5`}>
+              <Sparkles className="size-4" /> {t.training.stravaViaClaude}
+            </a>
             <div className="mt-5 border-t border-line pt-4">
               <div className="mb-1 text-sm font-medium">{t.training.recentCardio}</div>
               <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scheduleFor } from "./schedule";
+import { missedSessions, scheduleFor } from "./schedule";
 
 // 2026-11-23 is a Monday
 const data = {
@@ -39,5 +39,30 @@ describe("scheduleFor", () => {
     const items = scheduleFor("2026-11-25", { ...data, templates: [], cardio: [run], sessions });
     expect(items).toEqual([{ kind: "session", id: "s1", name: "Dauerlauf", activity: "run", minutes: 50, distanceKm: 8, intensity: "easy", status: "done" }]);
     expect(scheduleFor("2026-11-26", { ...data, sessions }).find((x) => x.kind === "session")?.status).toBe("rest");
+  });
+
+  it("counts a run done one day later and keeps it from the next day's own run", () => {
+    const sessions = [
+      { id: "tue", session_date: "2026-11-24", activity: "run", title: "Tempolauf", duration_min: 40, distance_km: 8, intensity: "moderate" },
+      { id: "thu", session_date: "2026-11-26", activity: "run", title: "Dauerlauf", duration_min: 45, distance_km: 7, intensity: "easy" },
+    ];
+    const run = { id: "c3", session_date: "2026-11-25", template_id: null, activity: "run", duration_min: 42, notes: null };
+    const d = { ...data, templates: [], workouts: [], cardio: [run], sessions };
+    expect(scheduleFor("2026-11-24", d).filter((x) => x.kind === "session")).toEqual([
+      { kind: "session", id: "tue", name: "Tempolauf", activity: "run", minutes: 40, distanceKm: 8, intensity: "moderate", status: "done", doneOn: "2026-11-25" },
+    ]);
+    expect(scheduleFor("2026-11-26", d).find((x) => x.kind === "session")?.status).toBe("open");
+    expect(missedSessions("2026-11-27", d).map((s) => s.id)).toEqual(["thu"]);
+  });
+
+  it("lets a neighbouring day's own open run keep its cardio", () => {
+    const sessions = [
+      { id: "a", session_date: "2026-11-24", activity: "run", title: "A", duration_min: null, distance_km: null, intensity: null },
+      { id: "b", session_date: "2026-11-25", activity: "run", title: "B", duration_min: null, distance_km: null, intensity: null },
+    ];
+    const run = { id: "c4", session_date: "2026-11-25", template_id: null, activity: "run", duration_min: 30, notes: null };
+    const d = { ...data, templates: [], workouts: [], cardio: [run], sessions };
+    expect(scheduleFor("2026-11-25", d).find((x) => x.kind === "session")?.status).toBe("done");
+    expect(scheduleFor("2026-11-24", d).find((x) => x.kind === "session")?.status).toBe("open");
   });
 });
