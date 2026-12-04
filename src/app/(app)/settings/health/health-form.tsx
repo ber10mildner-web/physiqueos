@@ -44,7 +44,7 @@ export function DeviceHealthPanel() {
       await refresh();
     });
 
-  if (!state) return null;
+  if (!state) return <Notice>{t.common.loading}</Notice>;
   if (!state.platform) return <Notice>{d.webOnly}</Notice>;
   if (!state.available)
     return (
