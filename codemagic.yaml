@@ -1,0 +1,81 @@
+# Cloud builds for the store versions of the Visely app (no Mac needed).
+# Used later, once the Apple / Google developer accounts exist: docs/NATIVE-APP.md
+# Codemagic's free plan includes 500 build minutes per month on macOS.
+workflows:
+  ios-testflight:
+    name: Visely iPhone → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      # Name of the App Store Connect API key added in Codemagic (Teams → Integrations).
+      app_store_connect: Visely App Store Connect
+    environment:
+      node: 24
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: de.visely.app
+      vars:
+        VISELY_APP_URL: https://www.visely.de
+    scripts:
+      - name: Abhängigkeiten
+        script: npm ci
+      - name: iPhone-Projekt erzeugen und einrichten
+        script: |
+          npx cap add ios
+          node scripts/native/configure.mjs ios
+          npx --yes @capacitor/assets@4 generate --ios --assetPath native/assets --iconBackgroundColor "#1B1C1E" --splashBackgroundColor "#1B1C1E" --iconBackgroundColorDark "#1B1C1E" --splashBackgroundColorDark "#1B1C1E" || true
+          npx cap sync ios
+      - name: Signatur
+        script: xcode-project use-profiles
+      - name: Build-Nummer
+        script: cd ios/App && agvtool new-version -all $BUILD_NUMBER
+      - name: App bauen
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-release:
+    name: Visely Android → Play Store (App-Bundle)
+    max_build_duration: 45
+    instance_type: linux_x2
+    environment:
+      node: 24
+      java: 21
+      # Upload key created once in Codemagic (Teams → Code signing identities → Android keystores).
+      android_signing:
+        - visely_upload_key
+      vars:
+        VISELY_APP_URL: https://www.visely.de
+    scripts:
+      - name: Abhängigkeiten
+        script: npm ci
+      - name: Android-Projekt erzeugen und einrichten
+        script: |
+          npx cap add android
+          node scripts/native/configure.mjs android
+          npx --yes @capacitor/assets@4 generate --android --assetPath native/assets --iconBackgroundColor "#1B1C1E" --splashBackgroundColor "#1B1C1E" --iconBackgroundColorDark "#1B1C1E" --splashBackgroundColorDark "#1B1C1E" || true
+          npx cap sync android
+      - name: App-Bundle bauen (signiert)
+        script: |
+          cd android
+          cat >> app/build.gradle <<'GRADLE'
+          android {
+              defaultConfig { versionCode = (System.getenv("BUILD_NUMBER") ?: "1").toInteger() }
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("CM_KEYSTORE_PATH"))
+                      storePassword System.getenv("CM_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("CM_KEY_ALIAS")
+                      keyPassword System.getenv("CM_KEY_PASSWORD")
+                  }
+              }
+              buildTypes { release { signingConfig signingConfigs.release } }
+          }
+          GRADLE
+          ./gradlew bundleRelease --no-daemon
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab

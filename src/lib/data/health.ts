@@ -29,7 +29,7 @@ export const healthSchema = z.object({
   stress: int(0, 100),
   active_kcal: int(0, 20000),
   bmr_kcal: int(500, 6000),
-  source: z.enum(["manual", "garmin", "claude"]).default("manual"),
+  source: z.enum(["manual", "garmin", "claude", "apple_health", "health_connect"]).default("manual"),
   /** Garmin only: when the watch last synced with Garmin Connect. */
   device_synced_at: z.string().datetime().nullish(),
 });

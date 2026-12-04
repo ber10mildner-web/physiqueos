@@ -360,7 +360,7 @@ export const cardioSchema = z.object({
   speed_kmh: z.number().positive().max(40).nullish(),
   effort: z.number().int().min(1).max(10).nullish(),
   template_id: uuid.nullish(),
-  source: z.enum(["manual", "garmin", "strava", "claude"]).default("manual"),
+  source: z.enum(["manual", "garmin", "strava", "claude", "apple_health", "health_connect"]).default("manual"),
   source_id: z.string().max(100).nullish(),
 });
 

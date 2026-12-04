@@ -37,7 +37,7 @@ beforeAll(async () => {
   `);
   const sql = readFileSync(path.join(import.meta.dirname, "../supabase/migrations/20261119000000_init.sql"), "utf8");
   await db.exec(sql.replace("create extension if not exists pgcrypto;", ""));
-  for (const f of ["20261120000000_grants.sql", "20261120000100_recipes_training_api.sql", "20261120000200_garmin.sql", "20261120000300_service_role_grants.sql", "20261120000400_sigma.sql", "20261121000000_routines.sql", "20261122000000_today_week.sql", "20261122000100_meal_slots.sql", "20261123000000_entry_order.sql", "20261123000100_ai_usage.sql", "20261123000200_waitlist.sql", "20261123000300_body_goal.sql", "20261124000000_body_goal_type.sql", "20261124000100_label_off_cache.sql", "20261125000000_fixed_meals_water.sql", "20261126000000_medication_schedule.sql", "20261128000000_day_notes.sql", "20261129000000_weekly_summary_onboarding.sql", "20261130000000_garmin_device_sync.sql", "20261130000100_waitlist_questions.sql", "20261201000000_extras_feedback.sql", "20261203000000_sport_profile.sql", "20261203000100_planned_sessions.sql"]) {
+  for (const f of ["20261120000000_grants.sql", "20261120000100_recipes_training_api.sql", "20261120000200_garmin.sql", "20261120000300_service_role_grants.sql", "20261120000400_sigma.sql", "20261121000000_routines.sql", "20261122000000_today_week.sql", "20261122000100_meal_slots.sql", "20261123000000_entry_order.sql", "20261123000100_ai_usage.sql", "20261123000200_waitlist.sql", "20261123000300_body_goal.sql", "20261124000000_body_goal_type.sql", "20261124000100_label_off_cache.sql", "20261125000000_fixed_meals_water.sql", "20261126000000_medication_schedule.sql", "20261128000000_day_notes.sql", "20261129000000_weekly_summary_onboarding.sql", "20261130000000_garmin_device_sync.sql", "20261130000100_waitlist_questions.sql", "20261201000000_extras_feedback.sql", "20261203000000_sport_profile.sql", "20261203000100_planned_sessions.sql", "20261203000200_home_layout.sql", "20261204000000_device_health.sql"]) {
     await db.exec(readFileSync(path.join(import.meta.dirname, "../supabase/migrations", f), "utf8"));
   }
   await db.exec(`
@@ -394,6 +394,19 @@ describe("schema", () => {
     await db.exec(`insert into auth.users (id) values ('${C}')`);
     const c = await db.query<{ onboarded_at: string | null }>(`select onboarded_at from public.profiles where id = '${C}'`);
     expect(c.rows).toEqual([{ onboarded_at: null }]);
+  });
+
+  it("accepts health data and workouts from Apple Health and Health Connect, nothing unknown", async () => {
+    await as(A, async () => {
+      await db.exec(`insert into public.daily_health (user_id, entry_date, steps, source) values ('${A}', '2026-12-01', 9000, 'apple_health'), ('${A}', '2026-12-02', 8000, 'health_connect')`);
+      await db.exec(
+        `insert into public.cardio_sessions (user_id, session_date, activity, duration_min, source, source_id) values ('${A}', '2026-12-01', 'run', 30, 'apple_health', 'hk-1'), ('${A}', '2026-12-02', 'bike', 45, 'health_connect', 'hc-1')`,
+      );
+      await expect(db.exec(`insert into public.daily_health (user_id, entry_date, source) values ('${A}', '2026-12-03', 'fitbit')`)).rejects.toThrow(/check constraint/);
+      await expect(
+        db.exec(`insert into public.cardio_sessions (user_id, session_date, activity, duration_min, source) values ('${A}', '2026-12-03', 'run', 30, 'fitbit')`),
+      ).rejects.toThrow(/check constraint/);
+    });
   });
 
   it("stores machine values per cardio machine with plausible limits", async () => {

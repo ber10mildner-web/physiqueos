@@ -209,7 +209,7 @@ export interface CardioSession {
   avg_hr: number | null;
   kcal: number | null;
   notes: string | null;
-  source: "manual" | "garmin" | "strava" | "claude";
+  source: "manual" | "garmin" | "strava" | "claude" | "apple_health" | "health_connect";
   feeling: number | null;
   energy: number | null;
   effort: number | null;
@@ -320,5 +320,5 @@ export interface DailyHealth {
   /** Garmin: active calories and resting energy (BMR) of the day. */
   active_kcal: number | null;
   bmr_kcal: number | null;
-  source: "manual" | "garmin" | "claude";
+  source: "manual" | "garmin" | "claude" | "apple_health" | "health_connect";
 }

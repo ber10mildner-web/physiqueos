@@ -1,5 +1,6 @@
 "use client";
 import { paceLabel } from "@/lib/training/pace";
+import { SOURCE_LABELS } from "@/lib/device-health/map";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronDown, Repeat, Trash2 } from "lucide-react";
@@ -116,7 +117,7 @@ export function CardioList({
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
                 <div className="flex items-center gap-1.5 font-medium">
                   {t.training.activities[c.activity]}
-                  {c.source === "garmin" && <span className="text-xs font-normal text-faint">· Garmin</span>}
+                  {SOURCE_LABELS[c.source] && <span className="text-xs font-normal text-faint">· {SOURCE_LABELS[c.source]}</span>}
                   {c.template_id && c.notes && <span className="truncate text-xs font-normal text-faint">· {c.notes}</span>}
                   <ChevronDown className={cx("size-4 text-faint transition", open === c.id && "rotate-180")} />
                 </div>
