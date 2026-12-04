@@ -37,12 +37,18 @@ export function nativePlatform(): DevicePlatform | null {
   return p === "ios" || p === "android" ? p : null;
 }
 
-const plugin = async () => (await import("@capgo/capacitor-health")).Health;
+/**
+ * The plugin is a Capacitor proxy that answers every property, including
+ * `then`. Returned straight from an async function, `await` would treat it as
+ * a promise and wait forever, so it is wrapped in an object.
+ */
+const loadPlugin = async () => ({ Health: (await import("@capgo/capacitor-health")).Health });
 
 export async function healthAvailable(): Promise<{ available: boolean; reason?: string }> {
   if (!isNativeApp()) return { available: false, reason: "web" };
   try {
-    const r = await (await plugin()).isAvailable();
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000));
+    const r = await Promise.race([(await loadPlugin()).Health.isAvailable(), timeout]);
     return { available: r.available, reason: r.reason };
   } catch (e) {
     return { available: false, reason: e instanceof Error ? e.message : String(e) };
@@ -51,7 +57,7 @@ export async function healthAvailable(): Promise<{ available: boolean; reason?: 
 
 /** Shows the system permission sheet. Returns the types the user allowed (Android reports this; iOS never says what was denied). */
 export async function requestHealthAccess(): Promise<string[]> {
-  const res = await (await plugin()).requestAuthorization({ read: readTypes(nativePlatform() ?? "android") });
+  const res = await (await loadPlugin()).Health.requestAuthorization({ read: readTypes(nativePlatform() ?? "android") });
   localStorage.setItem(CONNECTED_KEY, "1");
   return res.readAuthorized;
 }
@@ -77,7 +83,7 @@ export function markSynced(): void {
 
 /** Android: opens Health Connect, where the user manages permissions (or installs it on Android 13 and older). */
 export async function openHealthSettings(): Promise<void> {
-  await (await plugin()).openHealthConnectSettings();
+  await (await loadPlugin()).Health.openHealthConnectSettings();
 }
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -89,7 +95,7 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 export async function readDeviceData(days = SYNC_DAYS): Promise<DevicePayload | null> {
   const platform = nativePlatform();
   if (!platform) return null;
-  const Health = await plugin();
+  const { Health } = await loadPlugin();
   const now = new Date();
   const from = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)));
   // Sleep that started the evening before the first day still counts for that day.
