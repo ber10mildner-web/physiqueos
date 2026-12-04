@@ -43,6 +43,8 @@ import { NutrientGaps } from "@/components/nutrient-gaps";
 import { WaterCard } from "./nutrition/water-card";
 import { TodayTraining } from "./today-training";
 import { redirect } from "next/navigation";
+import { getTourDone } from "@/lib/data/tour";
+import { AppTour } from "@/components/app-tour";
 
 export default async function DashboardPage() {
   const { t, locale } = await getI18n();
@@ -52,7 +54,7 @@ export default async function DashboardPage() {
   // 28 days back for the calorie check; also covers this week and the nutrient hints.
   const from = addDays(today, -28);
   await ensureRoutines(today);
-  const [entries, goal, weights, profile, water, goals, dayNote, sportDay, homeLayout] = await Promise.all([
+  const [entries, goal, weights, profile, water, goals, dayNote, sportDay, homeLayout, tourDone] = await Promise.all([
     getDiaryRange(from, today),
     getGoalOn(today),
     getWeights(addDays(today, -40)),
@@ -62,6 +64,7 @@ export default async function DashboardPage() {
     getDayNote(today),
     loadSportDay(today),
     getHomeLayout(),
+    getTourDone(),
   ]);
   const { plans, templates, sessions } = sportDay;
   const workouts = sportDay.workouts.filter((w) => w.workout_date >= monday);
@@ -312,6 +315,7 @@ export default async function DashboardPage() {
         {alerts}
         {order.map((k) => (cards[k] ? <Fragment key={k}>{cards[k]}</Fragment> : null))}
       </div>
+      <AppTour autoStart={!tourDone} sportType={sportType} />
     </Page>
   );
 }
