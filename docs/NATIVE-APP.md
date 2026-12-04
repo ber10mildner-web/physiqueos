@@ -43,8 +43,9 @@ Build frisch erzeugt (`npx cap add …` und danach `node scripts/native/configur
 2. Den Pull Request mergen.
 
 Im Browser ändert sich dadurch fast nichts: Unter Einstellungen → Verbindungen gibt es
-den neuen Punkt „Apple Health / Health Connect“ (nur sichtbar, wenn unter Extras
-„Schlaf & Uhr-Daten“ an ist). Im Browser steht dort, dass es nur in der App geht.
+den neuen Punkt „Apple Health / Health Connect“. Im Browser steht dort, dass es nur in
+der App geht. Beim Verbinden in der App schaltet Visely „Schlaf & Uhr-Daten“ (Extras)
+automatisch ein, damit die Werte auch angezeigt werden.
 
 ## Schritt 2: Android-Testversion für deine Geschwister (kostenlos, kein Konto nötig)
 
@@ -54,8 +55,7 @@ den neuen Punkt „Apple Health / Health Connect“ (nur sichtbar, wenn unter Ex
    `visely-android-test` herunterladen. Darin ist `app-debug.apk`.
 3. Die Datei aufs Android-Handy schicken (z. B. per Mail oder Google Drive) und öffnen.
    Android fragt einmal, ob Installationen aus dieser Quelle erlaubt sind → erlauben.
-4. App öffnen → anmelden → Einstellungen → Extras → „Schlaf & Uhr-Daten“ an →
-   Einstellungen → **Apple Health / Health Connect** → **Verbinden** → Werte freigeben.
+4. App öffnen → anmelden → Einstellungen → Verbindungen → **Apple Health / Health Connect** → **Verbinden** → Werte freigeben.
 
 Voraussetzung: Android 9 oder neuer. Auf Android 14+ ist Health Connect schon drin,
 auf älteren Handys „Health Connect“ aus dem Play Store installieren. Die Uhr-App

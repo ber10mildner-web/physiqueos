@@ -6,6 +6,7 @@ import { fmt } from "@/lib/i18n";
 import { Button, Card, Notice } from "@/components/ui";
 import { disconnect, healthAvailable, isConnected, lastSync, nativePlatform, openHealthSettings, requestHealthAccess } from "@/lib/device-health/native";
 import { syncDeviceHealth } from "@/components/device-health-sync";
+import { enableHealthDisplay } from "./actions";
 
 type Msg = { tone: "error" | "success" | "info"; text: string } | null;
 
@@ -83,6 +84,7 @@ export function DeviceHealthPanel() {
                     setMsg({ tone: "error", text: fmt(d.error, { error: e instanceof Error ? e.message : String(e) }) });
                     return;
                   }
+                  await enableHealthDisplay();
                   await refresh();
                   sync();
                 })
