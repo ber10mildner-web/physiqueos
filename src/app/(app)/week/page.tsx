@@ -12,6 +12,8 @@ import { Card, Page, PageHeader, ProgressBar, SectionTitle, buttonClass, cx } fr
 import { NutrientGaps } from "@/components/nutrient-gaps";
 import { DayTagChips } from "@/components/day-note-card";
 import { getDayNotes } from "@/lib/data/day-notes";
+import { loadPlanReview } from "@/lib/sport-data";
+import { PlanReviewCard } from "@/components/plan-review-card";
 
 export default async function WeekPage({ searchParams }: PageProps<"/week">) {
   const { t, locale } = await getI18n();
@@ -19,7 +21,7 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
   const sp = await searchParams;
   const thisMonday = startOfWeek(today);
   const monday = isIsoDate(sp.start) && sp.start <= today ? startOfWeek(sp.start) : thisMonday;
-  const [w, notes] = await Promise.all([weekSummary(monday, today, undefined, locale === "en" ? "en" : "de"), getDayNotes(monday, addDays(monday, 6))]);
+  const [w, notes, review] = await Promise.all([weekSummary(monday, today, undefined, locale === "en" ? "en" : "de"), getDayNotes(monday, addDays(monday, 6)), loadPlanReview(monday, today)]);
   const n = (v: number | null, d = 0) => (v === null ? "–" : formatNumber(v, locale, d));
   const range = `${formatDate(w.monday, locale, { day: "numeric", month: "short" })} – ${formatDate(w.sunday, locale, { day: "numeric", month: "short" })}`;
   const maxKcal = Math.max(1, ...w.days.map((d) => Math.max(d.kcal, d.target ?? 0, d.burn ?? 0)));
@@ -130,22 +132,16 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
           </Card>
         </div>
 
-        {(w.plan.planned > 0 || w.training.km > 0) && (
+        {review.totals.planned > 0 && <PlanReviewCard review={review} today={today} t={t} locale={locale} />}
+
+        {w.training.km > 0 && (
           <Card>
             <SectionTitle>{t.week.planTitle}</SectionTitle>
-            {w.plan.planned > 0 && (
-              <div className="mb-3">
-                <ProgressBar value={w.plan.done} max={w.plan.planned} />
-                <p className="num mt-1.5 text-xs text-muted">{fmt(t.week.planDone, { done: w.plan.done, planned: w.plan.planned })}</p>
-              </div>
-            )}
-            {w.training.km > 0 && (
-              <div className="grid grid-cols-3 gap-2">
-                <Stat label={t.week.km} value={formatNumber(w.training.km, locale, 1)} />
-                <Stat label={t.week.runs} value={w.training.runs ? `${w.training.runs}×` : "–"} sub={w.training.runs ? `${formatNumber(w.training.runKm, locale, 1)} km` : undefined} />
-                <Stat label={t.week.pace} value={w.training.runPace ? `${w.training.runPace}` : "–"} sub={w.training.runPace ? t.week.perKm : undefined} />
-              </div>
-            )}
+            <div className="grid grid-cols-3 gap-2">
+              <Stat label={t.week.km} value={formatNumber(w.training.km, locale, 1)} />
+              <Stat label={t.week.runs} value={w.training.runs ? `${w.training.runs}×` : "–"} sub={w.training.runs ? `${formatNumber(w.training.runKm, locale, 1)} km` : undefined} />
+              <Stat label={t.week.pace} value={w.training.runPace ? `${w.training.runPace}` : "–"} sub={w.training.runPace ? t.week.perKm : undefined} />
+            </div>
           </Card>
         )}
 

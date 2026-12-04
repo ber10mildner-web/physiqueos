@@ -9,6 +9,7 @@ import { sumItems } from "@/lib/nutrition/calc";
 import { workoutMinutes } from "@/lib/training/calc";
 import { paceLabel } from "@/lib/training/pace";
 import { missedSessions, planProgress, scheduleFor, type ScheduleItem } from "@/lib/training/schedule";
+import { planReview, type PlanReview } from "@/lib/training/plan-review";
 import { daysUntil, weeksUntil, type PlannedSession } from "@/lib/sport";
 import { computeRecovery, type Recovery } from "@/lib/sport/recovery";
 import { dailyTips, type Tip, type TipInput } from "@/lib/sport/tips";
@@ -133,4 +134,22 @@ export async function loadSportDay(today: string, ctx?: Ctx): Promise<SportDay> 
     plans,
     templates,
   };
+}
+
+/**
+ * Weekly plan check for `monday`..Sunday: planned against done (one day around the
+ * week is loaded, so a session moved by a day still counts), plus the sessions
+ * already planned for the week after.
+ */
+export async function loadPlanReview(monday: string, today: string, ctx?: Ctx): Promise<PlanReview & { nextWeek: PlannedSession[] }> {
+  const sunday = addDays(monday, 6);
+  const [workouts, cardio, sessions, plans, templates] = await Promise.all([
+    listWorkouts({ from: addDays(monday, -1), to: addDays(sunday, 1), limit: 100 }, ctx),
+    listCardio({ from: addDays(monday, -1), to: addDays(sunday, 1) }, ctx),
+    listPlannedSessions(monday, addDays(sunday, 7), ctx),
+    listPlans(ctx),
+    listCardioTemplates(ctx),
+  ]);
+  const review = planReview(monday, sunday, today, { plans, templates, workouts, cardio, sessions: sessions.filter((s) => s.session_date <= sunday) });
+  return { ...review, nextWeek: sessions.filter((s) => s.session_date > sunday) };
 }
