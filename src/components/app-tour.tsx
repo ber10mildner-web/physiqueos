@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { Compass, Sparkles, X } from "lucide-react";
+import { Compass, Mic, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { TOUR_PARAM, TOUR_STEPS, trainingVariant } from "@/lib/tour";
@@ -130,6 +130,11 @@ export function AppTour({ autoStart, sportType }: { autoStart: boolean; sportTyp
           <p className="mt-1.5 text-[15px] leading-snug text-muted" aria-live="polite">
             {text}
           </p>
+          {key === "claude" && (
+            <p className="mt-2 flex gap-2 rounded-2xl bg-surface-2 px-3 py-2 text-sm text-muted">
+              <Mic className="mt-0.5 size-4 shrink-0 text-[#d97757]" /> {tt.claude.voice}
+            </p>
+          )}
 
           <div className="mt-4 flex items-center gap-2">
             {step === 0 ? (

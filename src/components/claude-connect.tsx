@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Check, Copy, ExternalLink, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, Info, Mic, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { claudeLink } from "@/lib/claude-link";
 import { Button, Notice, buttonClass, cx } from "@/components/ui";
@@ -36,6 +36,7 @@ export function ConnectorUrl({ url }: { url: string }) {
           </li>
         ))}
       </ol>
+      <ClaudeNotice />
       <div className="grid grid-cols-2 gap-2">
         <a href={CLAUDE_CONNECTORS_URL} target="_blank" rel="noreferrer" className={cx(buttonClass("primary", "sm"), "gap-1.5")}>
           <ExternalLink className="size-4" /> {t.connect.openClaude}
@@ -44,6 +45,38 @@ export function ConnectorUrl({ url }: { url: string }) {
           <Sparkles className="size-4 text-[#d97757]" /> {t.connect.test}
         </a>
       </div>
+      <VoiceSetup />
+    </div>
+  );
+}
+
+/** Prepares users for the yellow "unverified connector" warning Claude shows (Claude's UI, we can't remove it). */
+export function ClaudeNotice() {
+  const { t } = useI18n();
+  return (
+    <div className="flex gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-3 text-sm">
+      <Info className="mt-0.5 size-4 shrink-0 text-warn" />
+      <div>
+        <p className="font-medium">{t.connect.claudeNoticeTitle}</p>
+        <p className="mt-1 text-muted">{t.connect.claudeNoticeText}</p>
+      </div>
+    </div>
+  );
+}
+
+/** After connecting: set up profile, goal and sport by telling Claude in a voice message. */
+export function VoiceSetup() {
+  const { t } = useI18n();
+  return (
+    <div className="space-y-2 rounded-2xl border border-line p-4">
+      <p className="flex items-center gap-2 font-semibold">
+        <Mic className="size-4 text-[#d97757]" /> {t.connect.voiceTitle}
+      </p>
+      <p className="text-sm text-muted">{t.connect.voiceText}</p>
+      <p className="text-sm text-muted italic">{t.connect.voiceExample}</p>
+      <a href={claudeLink(t.connect.voicePrompt)} target="_blank" rel="noreferrer" className={cx(buttonClass("secondary", "sm"), "w-full gap-1.5")}>
+        <Mic className="size-4" /> {t.connect.voiceButton}
+      </a>
     </div>
   );
 }
