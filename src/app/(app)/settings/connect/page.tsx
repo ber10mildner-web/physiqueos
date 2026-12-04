@@ -4,6 +4,7 @@ import { isAdminConfigured } from "@/lib/supabase/admin";
 import { check } from "@/lib/data/core";
 import { Card, Notice, Page, PageHeader, SectionTitle } from "@/components/ui";
 import { ConnectForm, TokenList } from "./connect-form";
+import { VoiceSetup } from "@/components/claude-connect";
 
 export default async function ConnectPage() {
   const { t } = await getI18n();
@@ -30,6 +31,7 @@ export default async function ConnectPage() {
           <SectionTitle>{t.connect.existing}</SectionTitle>
           <TokenList tokens={data ?? []} />
         </Card>
+        {(data ?? []).length > 0 && <VoiceSetup />}
       </div>
     </Page>
   );

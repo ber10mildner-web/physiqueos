@@ -1,7 +1,9 @@
 import { loadCoach } from "@/lib/coach";
 import { loadProgress } from "@/lib/progress-data";
 import { upsertWaist } from "@/lib/data/body-goal";
-import { proteinPerKg } from "@/lib/body/goals";
+import { GOAL_TYPES, TRAINING_LEVELS, proteinPerKg, type GoalType, type TrainingLevel } from "@/lib/body/goals";
+import { patchBodyGoal, saveNutritionTargets, saveProfilePatch, suggestedTargets } from "@/lib/data/profile-setup";
+import type { ActivityLevel } from "@/lib/nutrition/energy";
 import { deletePlannedSessions, getSportProfile, listPlannedSessions, savePlannedSessions, saveSportProfile } from "@/lib/data/sport";
 import { INTENSITIES, PLANNED_ACTIVITIES, SPORT_TYPES, daysUntil, weeksUntil, type PlannedSession, type SportType } from "@/lib/sport";
 import { loadPlanReview, loadSportDay } from "@/lib/sport-data";
@@ -84,6 +86,8 @@ Nutrition goals can differ by weekday (e.g. more calories on cardio days): get_d
 Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, speed, incline, resistance, watts, metres, kcal), and save them with set_cardio_machine_data. Visely then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
 
 Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes. Suggest ones that fit the user's goals or nutrient gaps; add_recipe_idea copies one into their recipes (ask first), then log_recipe. Say that bioavailability notes are rough rules of thumb.
+
+Setup by voice: new users often send one long voice message or text about themselves (age, height, weight, everyday activity, sport, goal, training days, injuries). Pull everything out of it, show a short list of what you understood and ask only for what is missing. After they agree, save it: set_profile (body data + body goal), log_weight (today's weight), set_sport_profile (sport, goal, target date, details) and finally set_nutrition_targets (without numbers it uses Visely's own calculation; show the targets first). Mention that everything can be changed later in the app under Profil.
 
 Day notes: the user keeps an optional journal per day (day_notes in get_period_summary, day_note in get_day) with tags (sick, pain, poor_sleep, stress, travel, alcohol, eating_out). In reviews, link tagged days to weight (e.g. water after alcohol or eating out), training (skipped or lighter sessions, lower ratings) and nutrition. When the user tells you about something special on a day (illness, pain, little sleep, a changed training plan because of it), offer to save it with log_day_note; it adds to the existing note and never overwrites what the user wrote.
 
@@ -590,6 +594,64 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
         ctx,
       );
       return res.ok ? json({ ok: true }) : fail(res.error);
+    },
+    true,
+  );
+
+  tool(
+    "set_profile",
+    "Set up or change the user's profile and body goal, e.g. from a voice message during first setup: body data (name, sex, birth date, height, everyday activity) and body goal (goal type, goal weight, pace, training level, their situation in their own words). Only what the user told you; fields left out stay as they are, null clears one. Show the user what you understood before saving. Afterwards offer set_nutrition_targets.",
+    z.object({
+      name: z.string().max(80).nullable().optional(),
+      sex: z.enum(["male", "female"]).nullable().optional(),
+      birth_date: date.nullable().optional().describe("If only the age is known, ask for the birth date or use 1 January of the matching year and say so"),
+      height_cm: z.number().min(100).max(250).nullable().optional(),
+      activity_level: z.enum(["sedentary", "light", "moderate", "active", "very_active"]).nullable().optional().describe("Everyday activity outside training: sedentary = desk job, light, moderate, active, very_active = physical job"),
+      goal_type: z.enum(GOAL_TYPES).nullable().optional().describe("fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain"),
+      goal_weight_kg: z.number().min(30).max(300).nullable().optional(),
+      goal_pace_kg_week: z.number().gt(0).max(1.5).nullable().optional().describe("Only for fat_loss / muscle_gain; null = Visely's recommendation"),
+      training_level: z.enum(TRAINING_LEVELS).nullable().optional(),
+      situation_note: z.string().max(1000).nullable().optional().describe("The user's own description of their situation"),
+    }),
+    async (a: {
+      name?: string | null; sex?: "male" | "female" | null; birth_date?: string | null; height_cm?: number | null; activity_level?: ActivityLevel | null;
+      goal_type?: GoalType | null; goal_weight_kg?: number | null; goal_pace_kg_week?: number | null; training_level?: TrainingLevel | null; situation_note?: string | null;
+    }) => {
+      const p = await saveProfilePatch({ display_name: a.name, sex: a.sex, birth_date: a.birth_date, height_cm: a.height_cm, activity_level: a.activity_level }, ctx);
+      if (!p.ok) return fail(p.error);
+      const g = await patchBodyGoal({ goal_type: a.goal_type, goal_weight_kg: a.goal_weight_kg, goal_pace_kg_week: a.goal_pace_kg_week, training_level: a.training_level, goal_note: a.situation_note }, ctx);
+      if (!g.ok) return fail(g.error);
+      const s = await suggestedTargets(today(), ctx);
+      return json({ ok: true, visely_suggested_targets: s.ok ? s : null, missing_for_suggestion: s.ok ? [] : s.missing });
+    },
+    true,
+  );
+
+  tool(
+    "set_nutrition_targets",
+    "Save daily nutrition targets from today (or valid_from) on; earlier days keep their old targets. Leave out the numbers to use Visely's own calculation from profile, latest weight, body goal and sport (the same as in the app). Show the user the targets and save only after they agree.",
+    z.object({
+      energy_kcal: z.number().int().min(800).max(8000).optional(),
+      protein_g: z.number().int().min(0).max(600).optional(),
+      carbs_g: z.number().int().min(0).max(1200).optional(),
+      fat_g: z.number().int().min(0).max(400).optional(),
+      fiber_g: z.number().int().min(0).max(150).optional(),
+      valid_from: date.optional(),
+    }),
+    async (a: { energy_kcal?: number; protein_g?: number; carbs_g?: number; fat_g?: number; fiber_g?: number; valid_from?: string }) => {
+      const given = [a.energy_kcal, a.protein_g, a.carbs_g, a.fat_g, a.fiber_g];
+      let targets: { energy_kcal: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number };
+      let phase: "cut" | "maintenance" | "lean_bulk" | "custom" = "custom";
+      if (given.every((v) => v === undefined)) {
+        const s = await suggestedTargets(today(), ctx);
+        if (!s.ok) return fail(`Visely can't calculate yet, missing: ${s.missing.join(", ")}. Ask the user and save it with set_profile / log_weight first.`);
+        targets = s.targets;
+        phase = s.phase;
+      } else if (given.some((v) => v === undefined)) {
+        return fail("Give all five values (energy_kcal, protein_g, carbs_g, fat_g, fiber_g) or none for Visely's calculation.");
+      } else targets = { energy_kcal: a.energy_kcal!, protein_g: a.protein_g!, carbs_g: a.carbs_g!, fat_g: a.fat_g!, fiber_g: a.fiber_g! };
+      const res = await saveNutritionTargets({ ...targets, phase, valid_from: a.valid_from ?? today() }, ctx);
+      return res.ok ? json({ ok: true, saved: targets, valid_from: a.valid_from ?? today() }) : fail(res.error);
     },
     true,
   );
