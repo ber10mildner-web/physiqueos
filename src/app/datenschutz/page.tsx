@@ -96,6 +96,16 @@ export default function DatenschutzPage() {
         Verbindest du dein Garmin-Konto, ruft Visely täglich deine Tageswerte (z. B. Schritte, Kalorien, Schlaf, Ruhepuls, Body Battery) und Aktivitäten ab. Die
         Zugangsdaten speichern wir verschlüsselt. Rechtsgrundlage ist deine Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du kannst die Verbindung jederzeit trennen.
       </p>
+      <H3>Apple Health und Health Connect (nur in der App für iPhone und Android)</H3>
+      <p>
+        Verbindest du in der Visely-App Apple Health (iPhone) oder Health Connect (Android), liest Visely auf deinem Handy die Werte, die du im
+        Berechtigungsfenster freigibst: Schritte, aktive Kalorien, Grundumsatz (nur iPhone), Schlafdauer, Ruhepuls, Herzfrequenzvariabilität, Gewicht und
+        Trainings (Art, Dauer, Strecke, Kalorien), jeweils für die letzten 7 Tage. Diese Werte werden in deinem Visely-Konto gespeichert und nur dafür genutzt,
+        sie dir neben deiner Ernährung und deinem Training anzuzeigen und daraus deinen Verbrauch zu berechnen. Visely schreibt nichts in Apple Health oder Health
+        Connect, verkauft diese Daten nicht, nutzt sie nicht für Werbung und gibt sie an niemanden weiter (außer an die oben genannten Auftragsverarbeiter für
+        Hosting und Datenbank). Rechtsgrundlage ist deine Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du kannst den Zugriff jederzeit in den Einstellungen deines
+        Handys entziehen und übernommene Werte in Visely löschen oder dein Konto löschen.
+      </p>
       <H3>Claude</H3>
       <p>
         Du kannst in den Einstellungen einen persönlichen Zugangsschlüssel erstellen und damit dein eigenes Claude-Konto (Anthropic) mit Visely verbinden. Claude kann

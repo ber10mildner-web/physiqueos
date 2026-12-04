@@ -1,0 +1,78 @@
+# Builds the Visely app for Android (and optionally checks the iPhone build).
+# Start it by hand: GitHub → Actions → "Visely-App bauen" → Run workflow.
+# The Android result (app-debug.apk) can be installed on any Android phone for
+# testing, without a Play Store account. Guide: docs/NATIVE-APP.md
+name: Visely-App bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Adresse, die die App lädt"
+        default: "https://www.visely.de"
+        required: true
+      ios:
+        description: "Auch iPhone-Build prüfen (ohne Signatur, kostet mehr Actions-Minuten)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VISELY_APP_URL: ${{ inputs.app_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Android-Projekt erzeugen
+        run: npx cap add android
+      - name: Gesundheits-Berechtigungen, Name und Datenschutz-Link setzen
+        run: node scripts/native/configure.mjs android
+      - name: App-Icon und Startbild
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@4 generate --android --assetPath native/assets --iconBackgroundColor "#1B1C1E" --splashBackgroundColor "#1B1C1E" --iconBackgroundColorDark "#1B1C1E" --splashBackgroundColorDark "#1B1C1E"
+      - run: npx cap sync android
+      - name: APK bauen
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visely-android-test
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+  ios:
+    if: ${{ inputs.ios }}
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      VISELY_APP_URL: ${{ inputs.app_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: iPhone-Projekt erzeugen
+        run: npx cap add ios
+      - name: HealthKit, Name und Berechtigungstext setzen
+        run: node scripts/native/configure.mjs ios
+      - name: App-Icon und Startbild
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@4 generate --ios --assetPath native/assets --iconBackgroundColor "#1B1C1E" --splashBackgroundColor "#1B1C1E" --iconBackgroundColorDark "#1B1C1E" --splashBackgroundColorDark "#1B1C1E"
+      - run: npx cap sync ios
+      - name: Für den Simulator bauen (prüft nur, ob alles kompiliert)
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build | tail -40

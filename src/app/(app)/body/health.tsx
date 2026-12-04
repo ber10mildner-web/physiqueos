@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { SOURCE_LABELS } from "@/lib/device-health/map";
 import { useI18n } from "@/lib/i18n/client";
 import { CollapsibleList } from "@/components/collapsible-list";
 import { fmt } from "@/lib/i18n";
@@ -124,7 +125,7 @@ export function HealthToday({ day }: { day: DailyHealth | null }) {
     <div>
       <div className="mb-2 text-xs text-muted">
         {formatDate(day.entry_date, locale)}
-        {day.source === "garmin" ? " · Garmin" : ""}
+        {SOURCE_LABELS[day.source] ? ` · ${SOURCE_LABELS[day.source]}` : ""}
       </div>
       <div className="grid grid-cols-3 gap-2">
         {tiles.map((x) => (
