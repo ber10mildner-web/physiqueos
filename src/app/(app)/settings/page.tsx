@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
   Watch,
   HeartPulse,
+  Compass,
 } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getGoalOn, getProfile } from "@/lib/data";
@@ -27,6 +28,7 @@ import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Page, PageHeader } from "@/components/ui";
 import { LegalLinks } from "@/components/legal/legal-page";
 import { SettingsGroup as Group } from "./settings-group";
+import { TOUR_PARAM } from "@/lib/tour";
 
 export default async function SettingsPage() {
   const [{ t, locale }, profile, today, { email }, sport] = await Promise.all([getI18n(), getProfile(), getToday(), requireUser(), getSportProfile()]);
@@ -104,6 +106,7 @@ export default async function SettingsPage() {
         <Group
           title={h.groupHelp}
           rows={[
+            { href: `/?${TOUR_PARAM}=1`, icon: Compass, title: h.tourTitle, hint: h.tourHint },
             { href: "/settings/feedback", icon: MessageSquare, title: t.feedback.title, hint: h.feedbackHint },
             { href: "/settings/account", icon: ShieldCheck, title: h.accountTitle, hint: h.accountHint },
           ]}
