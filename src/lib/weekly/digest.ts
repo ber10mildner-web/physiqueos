@@ -23,6 +23,8 @@ export interface DigestInput {
   workouts: number;
   cardioSessions: number;
   verdict: Progress["verdict"] | null;
+  /** Planned strength days and sessions of the week and how many were done (0/0 without a plan). */
+  plan?: { planned: number; done: number };
 }
 
 export interface Digest {
@@ -71,6 +73,10 @@ export function buildDigest(d: DigestInput, t: Dictionary, locale: string): Dige
     const training = fmt(t.weekly.training, { gym: d.workouts, cardio: d.cardioSessions });
     lines.push(`${t.weekly.trainingLabel}: ${training}`);
     if (d.workouts) short.push(fmt(t.weekly.gymShort, { n: d.workouts }));
+  }
+  if (d.plan && d.plan.planned > 0) {
+    lines.push(`${t.weekly.planLabel}: ${fmt(t.weekly.plan, { done: d.plan.done, planned: d.plan.planned })}`);
+    short.push(fmt(t.weekly.planShort, { done: d.plan.done, planned: d.plan.planned }));
   }
   const verdict = d.verdict ? t.checkin.verdict[d.verdict] : null;
   return { title, body: short.join(" · ") || t.weekly.empty, lines, verdict };

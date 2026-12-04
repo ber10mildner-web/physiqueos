@@ -31,6 +31,7 @@ export async function loadWeeklyDigest(today: string, locale: Locale, ctx?: Ctx)
       workouts: w.training.workouts,
       cardioSessions: w.training.cardioSessions,
       verdict: progress?.verdict ?? null,
+      plan: w.plan,
     },
     getDictionary(locale),
     locale,

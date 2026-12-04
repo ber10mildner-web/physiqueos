@@ -12,7 +12,9 @@ import { getDiaryRange, getGoalOn, getGoalsBetween, getProfile, getWeights } fro
 import { getWater } from "@/lib/data/tracking";
 import { getDayNote } from "@/lib/data/day-notes";
 import { DayNoteCard } from "@/components/day-note-card";
-import { loadSportDay } from "@/lib/sport-data";
+import { loadPlanReview, loadSportDay } from "@/lib/sport-data";
+import { PlanReviewCard } from "@/components/plan-review-card";
+import { digestWeekStart } from "@/lib/weekly/digest";
 import { enduranceFirst } from "@/lib/sport";
 import { GoalCountdownCard, RecoveryCard, TipsCard, VolumeCard } from "@/components/sport-cards";
 import { burnForRange } from "@/lib/burn-data";
@@ -111,6 +113,9 @@ export default async function DashboardPage() {
   // Sunday: weekly check-in (weight, waist, strength, protein, photos against the goal)
   const isSunday = isoWeekday(today) === 7;
   const progress = isSunday ? await loadProgress(today, coach, undefined, entries) : null;
+  // Sunday and Monday: planned vs. done for the week (ending today on Sundays), with a Claude button for next week
+  const reviewWeek = isSunday || isoWeekday(today) === 1 ? digestWeekStart(today) : null;
+  const planCheck = reviewWeek ? await loadPlanReview(reviewWeek, today) : null;
 
   // this week so far
   const weekDays = [...new Set(entries.filter((e) => e.entry_date >= monday).map((e) => e.entry_date))];
@@ -288,6 +293,7 @@ export default async function DashboardPage() {
         </Link>
       )}
       {progress && <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" />}
+      {planCheck && planCheck.totals.planned > 0 && <PlanReviewCard review={planCheck} today={today} t={t} locale={locale} compact />}
     </>
   );
   // Order: the user's own layout (Settings > Startseite anpassen), else by kind of sport.

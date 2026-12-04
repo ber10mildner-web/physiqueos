@@ -4,7 +4,7 @@ import { upsertWaist } from "@/lib/data/body-goal";
 import { proteinPerKg } from "@/lib/body/goals";
 import { deletePlannedSessions, getSportProfile, listPlannedSessions, savePlannedSessions, saveSportProfile } from "@/lib/data/sport";
 import { INTENSITIES, PLANNED_ACTIVITIES, SPORT_TYPES, daysUntil, weeksUntil, type PlannedSession, type SportType } from "@/lib/sport";
-import { loadSportDay } from "@/lib/sport-data";
+import { loadPlanReview, loadSportDay } from "@/lib/sport-data";
 import { tipText } from "@/lib/sport/tip-text";
 import "server-only";
 /**
@@ -41,7 +41,8 @@ import { BARCODE_RE } from "@/lib/food-sources/types";
 import { NUTRIENT_KEYS, NUTRIENTS, sanitizeNutrients } from "@/lib/nutrition/nutrients";
 import { sumItems } from "@/lib/nutrition/calc";
 import { recipeNutrition } from "@/lib/nutrition/recipe";
-import { addDays, isIsoDate, todayIn } from "@/lib/dates";
+import { addDays, isIsoDate, startOfWeek, todayIn } from "@/lib/dates";
+import { digestWeekStart } from "@/lib/weekly/digest";
 import { RECIPE_TAGS, matchesFilters, recipeInsights } from "@/lib/recipes/insights";
 import { getRecipeIdea, ideaIngredients, listRecipeIdeas } from "@/lib/recipes/catalog";
 import de from "@/lib/i18n/de";
@@ -71,6 +72,8 @@ Meals: slots are breakfast, pre_workout, post_workout, lunch, dinner, snack. The
 Body goal: get_overview -> coach.body_goal has what the user is after (goal_type: fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain), their training level and their own description of their situation (situation_note). Judge progress against that goal, not against the scale alone: in a cut, a falling waist with stable strength is success even when the weight moves slowly. coach.progress is Visely's weekly check-in (weight trend vs. planned pace, waist change, strength change as median best estimated 1RM of the last 2 weeks vs. the 4 weeks before, protein vs. target, last progress photo) with a verdict. When the user tells you their waist measurement, save it with log_waist.
 
 Sport and goal: get_overview -> sport has the user's kind of sport (type: gym, endurance = running/cycling/swimming/triathlon, hybrid = strength + endurance, team = team/ball sports, general = general fitness), their exact goal in their own words (goal, e.g. "run 50 km within 3 months"), an optional target date with days/weeks left, and extra details (training days, current level, injuries, equipment). When the user asks for a training plan, build it from this together with get_training (what they did so far, records, cardio) and get_period_summary (sleep, HRV, resting pulse, nutrition): week by week until the target date, progress carefully (endurance volume roughly +10 % per week at most, with a lighter week every 3-4 weeks), include rest days and match the training days they gave. Weigh recovery more for endurance and hybrid athletes. Ask for missing details instead of guessing, say that the plan is a suggestion and does not replace a coach or doctor for injuries. When the user tells you their sport, goal or details in chat, offer to save them with set_sport_profile. After the user agrees to a plan, enter it with plan_sessions (one entry per session, rest days as activity "rest"); Visely shows it on the start page, ticks sessions off when matching training is logged and shows plan progress (sport.plan_this_week). To adjust a plan, read get_planned_sessions, then call plan_sessions again for the changed range (it replaces your earlier sessions there).
+
+Weekly plan check (usually on Sundays, when the user asks to adjust next week): call get_plan_review (planned vs. done, moved, missed and extra sessions, adherence), then get_period_summary for the same week (sleep, HRV, resting pulse, nutrition) and get_training for the workout ratings and per-exercise feelings. Explain briefly what went to plan and what did not, and look for the reason in the data (bad sleep, low recovery, too much volume, too little time on certain weekdays) instead of blaming the user. Then propose next week: keep what worked, move sessions away from weekdays that were missed repeatedly, repeat or reduce load after a week with many missed sessions instead of progressing, progress carefully after a fully done week, and keep the goal and target date (get_overview -> sport) in view. Show the proposal and only after the user's OK enter it with plan_sessions for next Monday to Sunday (it replaces earlier Claude-planned sessions in that range).
 
 Today: get_overview -> today_guidance has Visely's recovery traffic light (green/yellow/red with the signals behind it) and the rule-based tips the app shows today. Use them when the user asks how hard to train today, and change upcoming planned sessions if recovery stays red for several days (ask first). Endurance, hybrid and team athletes get more carbs and somewhat less protein in Visely's suggested macros than gym users.
 
@@ -495,6 +498,36 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
       if (f > t2) return fail("from must be <= to");
       if (addDays(f, 400) < t2) return fail("range too long (max 400 days)");
       return json((await listPlannedSessions(f, t2, ctx)).map(plannedOut));
+    },
+  );
+
+  tool(
+    "get_plan_review",
+    "Weekly plan check: what was planned in a week (strength plans on their weekdays and planned sessions) against what was actually done. Each planned item has status done (on the day), moved (done one day earlier or later, see done_on), missed or open (today or later) and the actual workout/cardio with minutes and km; extras is training that was not planned (routine cardio is left out). Totals include adherence in % of the items due so far. next_week lists sessions already planned for the week after. Default week: the week ending today on Sundays, otherwise the last complete week.",
+    z.object({ week_start: date.optional().describe("Any day of the week to check (Monday to Sunday)") }),
+    async ({ week_start }: { week_start?: string }) => {
+      const t0 = today();
+      const monday = week_start ? startOfWeek(week_start) : digestWeekStart(t0);
+      const r = await loadPlanReview(monday, t0, ctx);
+      return json({
+        week: { from: r.from, to: r.to, complete: r.to < t0 },
+        totals: r.totals,
+        planned: r.items.map((i) => ({
+          date: i.date,
+          kind: i.kind === "plan" ? "strength_plan" : "planned_session",
+          id: i.id,
+          title: i.name,
+          activity: i.activity,
+          intensity: i.intensity,
+          planned_min: i.planned.minutes,
+          planned_km: i.planned.km,
+          status: i.status,
+          done_on: i.doneOn,
+          actual: i.actual ? { kind: i.actual.kind, id: i.actual.id, minutes: i.actual.minutes, km: i.actual.km } : null,
+        })),
+        extras: r.extras,
+        next_week: r.nextWeek.map(plannedOut),
+      });
     },
   );
 

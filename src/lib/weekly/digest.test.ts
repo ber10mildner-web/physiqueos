@@ -48,6 +48,13 @@ describe("weekly digest", () => {
     expect(d.verdict).toBeNull();
   });
 
+  it("adds plan adherence when sessions were planned", () => {
+    const d = buildDigest({ ...week, plan: { planned: 5, done: 4 } }, de, "de");
+    expect(d.lines.at(-1)).toBe("Plan: 4 von 5 geplanten Einheiten geschafft");
+    expect(d.body).toBe("Ø 2.149 kcal · 165 g Eiweiß · −0,4 kg · 4× Gym · Plan 4/5");
+    expect(buildDigest({ ...week, plan: { planned: 0, done: 0 } }, de, "de").lines.some((l) => l.startsWith("Plan"))).toBe(false);
+  });
+
   it("has a friendly empty message for a week without any entries", () => {
     const d = buildDigest({ ...week, loggedDays: 0, avgKcal: null, avgProtein: null, avgFiber: null, weightChange: null, workouts: 0, cardioSessions: 0 }, de, "de");
     expect(d.lines).toEqual([]);
