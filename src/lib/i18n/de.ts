@@ -1144,6 +1144,7 @@ const de = {
       weight: "Gewicht",
       coach: "Kalorien-Check",
       claude: "Mit Claude auswerten",
+      learn: "Wissen des Tages",
     },
   },
   sport: {
@@ -1207,6 +1208,16 @@ const de = {
     loadValue: "{v}× vom Schnitt",
     none: "Für die Erholung braucht Visely Schlaf, Ruhepuls oder HRV (z. B. von Garmin) oder ein paar Trainingseinheiten.",
     disclaimer: "Grobe Einschätzung aus deinen Daten, keine medizinische Aussage.",
+  },
+  learn: {
+    title: "Wissen des Tages",
+    topicLabel: "Thema",
+    forYou: "Für dich",
+    topics: { nutrition: "Ernährung", strength: "Kraft", endurance: "Ausdauer", recovery: "Erholung" },
+    ask: "Mit Claude vertiefen",
+    next: "Nächster",
+    hint: "„Für dich“ wählt nach deiner Sportart und deinem Ziel aus. Allgemeines Wissen, keine medizinische Beratung.",
+    prompt: "In Visely habe ich heute das hier gelesen:\n\n„{title}: {text}“\n\nSchau dir bitte mit Visely meine Daten an (get_overview für Ziel und Sportart, get_period_summary und get_training für die letzten 14 Tage) und erklär mir, was das konkret für mich heißt. Was mache ich schon gut, und was kann ich diese Woche umsetzen?",
   },
   tips: {
     title: "Tipps für heute",

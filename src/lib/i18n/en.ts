@@ -1141,6 +1141,7 @@ const en: Dictionary = {
       weight: "Weight",
       coach: "Calorie check",
       claude: "Analyse with Claude",
+      learn: "Learn something new",
     },
   },
   sport: {
@@ -1204,6 +1205,16 @@ const en: Dictionary = {
     loadValue: "{v}× your average",
     none: "For recovery Visely needs sleep, resting pulse or HRV (e.g. from Garmin) or a few training sessions.",
     disclaimer: "A rough guide from your data, not a medical statement.",
+  },
+  learn: {
+    title: "Learn something new",
+    topicLabel: "Topic",
+    forYou: "For you",
+    topics: { nutrition: "Nutrition", strength: "Strength", endurance: "Endurance", recovery: "Recovery" },
+    ask: "Go deeper with Claude",
+    next: "Next",
+    hint: "\"For you\" picks by your sport and goal. General knowledge, not medical advice.",
+    prompt: "In Visely I read this today:\n\n\"{title}: {text}\"\n\nPlease look at my data with Visely (get_overview for my goal and sport, get_period_summary and get_training for the last 14 days) and explain what this means for me specifically. What am I already doing well, and what can I put into practice this week?",
   },
   tips: {
     title: "Tips for today",

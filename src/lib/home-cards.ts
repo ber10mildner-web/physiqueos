@@ -4,7 +4,7 @@
  */
 import type { SportType } from "@/lib/sport";
 
-export const HOME_CARDS = ["goal", "tips", "summary", "training", "recovery", "volume", "actions", "note", "burn", "water", "week", "gaps", "weight", "coach", "claude"] as const;
+export const HOME_CARDS = ["goal", "tips", "summary", "training", "recovery", "volume", "actions", "note", "burn", "water", "week", "learn", "gaps", "weight", "coach", "claude"] as const;
 export type HomeCard = (typeof HOME_CARDS)[number];
 
 export interface HomeLayout {
@@ -17,9 +17,9 @@ const isCard = (v: unknown): v is HomeCard => typeof v === "string" && (HOME_CAR
 /** Visely's order, following the kind of sport (Settings > Sport & Ziel). */
 export function defaultOrder(sport: SportType | null): HomeCard[] {
   if (sport === "endurance" || sport === "team")
-    return ["goal", "recovery", "tips", "training", "volume", "summary", "actions", "note", "burn", "water", "week", "gaps", "weight", "coach", "claude"];
-  if (sport === "hybrid") return ["goal", "tips", "summary", "training", "recovery", "volume", "actions", "note", "burn", "water", "week", "gaps", "weight", "coach", "claude"];
-  return ["summary", "tips", "actions", "goal", "note", "training", "recovery", "burn", "water", "week", "gaps", "weight", "volume", "coach", "claude"];
+    return ["goal", "recovery", "tips", "training", "volume", "summary", "actions", "note", "burn", "water", "week", "learn", "gaps", "weight", "coach", "claude"];
+  if (sport === "hybrid") return ["goal", "tips", "summary", "training", "recovery", "volume", "actions", "note", "burn", "water", "week", "learn", "gaps", "weight", "coach", "claude"];
+  return ["summary", "tips", "actions", "goal", "note", "training", "recovery", "burn", "water", "week", "learn", "gaps", "weight", "volume", "coach", "claude"];
 }
 
 /** Reads a stored layout; anything unknown is dropped, null when nothing usable is stored. */
