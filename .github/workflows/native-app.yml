@@ -5,6 +5,13 @@
 name: Visely-App bauen
 
 on:
+  # Also checks the Android build when a pull request changes the app shell.
+  pull_request:
+    paths:
+      - capacitor.config.ts
+      - native/**
+      - scripts/native/**
+      - .github/workflows/native-app.yml
   workflow_dispatch:
     inputs:
       app_url:
