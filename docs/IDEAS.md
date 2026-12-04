@@ -188,3 +188,10 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [x] Startseite anpassen (Karten ein/aus, Reihenfolge; Warnungen immer oben)
 - [x] „KH“ statt abgeschnittenem „Kohlenhydr…“, Sternchen unter den Makros erklärt
 - [x] Strava über das eigene Claude: Knopf mit fertiger Frage (Startseite für Ausdauer/Hybrid/Teamsport, Trainingsseite), keine eigene Strava-Anbindung nötig
+
+## Weiterbilden in der App (2026-12-04, Leo)
+
+- [x] **„Wissen des Tages“ auf der Startseite:** jeden Tag ein kurzer Eintrag zu Ernährung, Krafttraining, Ausdauer oder Erholung, ausgewählt nach Sportart, Körperziel und Disziplin aus dem Sportziel (z. B. Triathlon: Koppeltraining, Schwimmtechnik, Wechsel). Themen-Auswahl in der Karte, „Nächster“ für einen weiteren Eintrag, „Mit Claude vertiefen“ bezieht den Tipp über den Connector auf die eigenen Daten. Fest geschriebene Inhalte (gut 70, Deutsch und Englisch), keine KI-Kosten. Über „Startseite anpassen“ ausblendbar.
+- [ ] **Lernreihen (Idee Leo):** kleine Kurse zum Abhaken, z. B. „7 Tage Grundlagen Ernährung“, „5 Tage Krafttraining für Einsteiger“, „Triathlon-Start in 7 Tagen“, „Besser schlafen in 5 Tagen“. Pro Tag ein Eintrag mit einer kleinen Aufgabe („Heute: Eiweiß zu jeder Mahlzeit eintragen“), Fortschritt pro Reihe, Abschluss mit „Mit Claude auswerten“ (Claude schaut, ob sich in den Daten etwas verändert hat).
+  - **Ausbaustufen:** Fortschritt erst auf dem Handy speichern (ohne Datenbank), später in Supabase, damit er auf allen Geräten gleich ist. Reihen passend zur Sportart vorschlagen. Optional eine Push-Erinnerung für den nächsten Tag.
+  - **Inhalte:** sachlich, mit Faustregeln statt Versprechen, keine Heil- oder Gesundheitsversprechen, Hinweis „kein Ersatz für ärztlichen Rat“. Vor dem Launch die Texte einmal gegenlesen lassen (z. B. Ökotrophologe oder Sportwissenschaftler).
