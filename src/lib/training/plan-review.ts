@@ -140,7 +140,9 @@ export function planReview(from: string, to: string, today: string, data: Review
   const free = (pred: (w: Workout) => boolean) => data.workouts.find((w) => w.finished_at && !usedWorkouts.has(w.id) && pred(w));
   for (const i of items) {
     if (i.kind !== "plan" || i.status === "done") continue;
-    const moved = free((w) => w.plan_id === i.id && (w.workout_date === addDays(i.date, 1) || w.workout_date === addDays(i.date, -1)));
+    const moved = free(
+      (w) => w.plan_id === i.id && (w.workout_date === addDays(i.date, 1) || w.workout_date === addDays(i.date, -1)) && w.workout_date >= from && w.workout_date <= to,
+    );
     const swapped = moved ? undefined : free((w) => w.workout_date === i.date);
     const w = moved ?? swapped;
     if (!w) continue;
