@@ -94,12 +94,9 @@ export default async function SettingsPage() {
           rows={[
             { href: "/settings/connect", icon: Sparkles, title: t.connect.title, hint: t.connect.settingsHint },
             { href: "/settings/import", icon: FileUp, title: t.dataImport.title, hint: t.dataImport.settingsHint },
-            ...(profile?.show_health
-              ? [
-                  { href: "/settings/health", icon: HeartPulse, title: t.deviceHealth.title, hint: t.deviceHealth.settingsHint },
-                  { href: "/settings/garmin", icon: Watch, title: t.garmin.title, hint: t.health.title },
-                ]
-              : []),
+            // Always listed: in the phone app this is how new users connect their watch data.
+            { href: "/settings/health", icon: HeartPulse, title: t.deviceHealth.title, hint: t.deviceHealth.settingsHint },
+            ...(profile?.show_health ? [{ href: "/settings/garmin", icon: Watch, title: t.garmin.title, hint: t.health.title }] : []),
           ]}
         />
 
