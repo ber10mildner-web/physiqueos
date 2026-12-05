@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { legalOperator, PRIVACY_VERSION_DATE } from "@/lib/legal";
 import { H2, H3, LegalPage, List } from "@/components/legal/legal-page";
+import { billingConfigured } from "@/lib/billing/plan";
 
 export const metadata: Metadata = { title: "Datenschutzerklärung", robots: { index: false } };
 
 // Written from the real data flows in the code (see docs/LEGAL.md). Update PRIVACY_VERSION_DATE with every change.
 export default function DatenschutzPage() {
   const { operator: o, complete } = legalOperator();
+  const billing = billingConfigured(process.env);
   return (
     <LegalPage title="Datenschutzerklärung" draft={!complete}>
       <p>Stand: {PRIVACY_VERSION_DATE}</p>
@@ -116,8 +118,28 @@ export default function DatenschutzPage() {
       <H2>9. Warteliste</H2>
       <p>
         Trägst du dich auf der Warteliste ein, speichern wir deine E-Mail-Adresse, den Zeitpunkt deiner Einwilligung, gegebenenfalls über welchen Link du gekommen
-        bist, und deine freiwilligen Antworten, welche KI und welche Tracking-App du nutzt (nur gesammelt ausgewertet, um Visely auszurichten). Wir nutzen sie nur, um dich über den Start von Visely zu informieren (Art. 6 Abs. 1 lit. a DSGVO). Nach dem Start löschen wir die Warteliste.
+        bist, und deine freiwilligen Antworten, welche KI und welche Tracking-App du nutzt (nur gesammelt ausgewertet, um Visely auszurichten). Wir nutzen sie nur, um dich über den Start von Visely zu informieren (Art. 6 Abs. 1 lit. a DSGVO). {billing
+          ? "Die ersten 100 Adressen behalten wir nach dem Start so lange, bis das Angebot des Gründerpreises endet, um zu prüfen, ob er dir zusteht; danach löschen wir die Warteliste."
+          : "Nach dem Start löschen wir die Warteliste."}
       </p>
+
+      {billing && (
+        <>
+          <H3>Bezahlung von Visely Pro</H3>
+          <p>
+            Visely Pro kaufst du über Link (Stripe Managed Payments). Link ist dabei selbst Verkäufer und für die Zahlungsdaten eigenständig verantwortlich: Karten- und
+            Bankdaten bekommen wir nie zu sehen. Dafür gilt die Datenschutzerklärung von Link und Stripe. Damit wir dein Abo deinem Konto zuordnen können, übermitteln wir Link
+            deine Konto-ID und E-Mail-Adresse und speichern von Stripe die Kunden- und Abo-Nummer, den Status, den Tarif und das Laufzeitende (Art. 6 Abs. 1 lit. b DSGVO).
+            Stripe kann Daten auch in den USA verarbeiten; Grundlage sind das EU-US Data Privacy Framework und Standardvertragsklauseln.
+          </p>
+          <H3>Kündigungen</H3>
+          <p>
+            Kündigst du über &bdquo;Verträge hier kündigen&ldquo;, speichern wir Name, E-Mail-Adresse, Art der Kündigung, gegebenenfalls den Grund und den Zeitpunkt als
+            Nachweis (Art. 6 Abs. 1 lit. c DSGVO, § 312k BGB) für drei Jahre nach Ende des Jahres der Kündigung. Die Bestätigung schicken wir per E-Mail über den Dienst Resend
+            (Resend, Inc., USA; Standardvertragsklauseln).
+          </p>
+        </>
+      )}
 
       <H2>10. Cookies und Speicher auf deinem Gerät</H2>
       <p>

@@ -6,6 +6,7 @@ import { PHOTO_BUCKET } from "@/lib/account/export";
 import { listUserPhotoPaths } from "@/lib/account/storage";
 import { isDeleteConfirmation } from "@/lib/account/confirm";
 import { accessToken, deauthorize } from "@/lib/strava/client";
+import { cancelNow } from "@/lib/billing/stripe";
 
 export type DeleteState = { error?: "confirm" | "server" | "failed" } | undefined;
 
@@ -25,6 +26,9 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
       const { error } = await admin.storage.from(PHOTO_BUCKET).remove(paths.slice(i, i + 100));
       if (error) throw error;
     }
+    // A running Visely Pro subscription must stop billing before the account goes.
+    const { data: billing } = await admin.from("billing").select("subscription_id, status").eq("user_id", userId).maybeSingle();
+    if (billing?.subscription_id && billing.status !== "canceled" && process.env.STRIPE_SECRET_KEY) await cancelNow(billing.subscription_id);
     // Revoke Visely's Strava access too (best effort; the connection row goes with the user).
     await accessToken(admin, userId)
       .then((token) => (token ? deauthorize(token) : undefined))

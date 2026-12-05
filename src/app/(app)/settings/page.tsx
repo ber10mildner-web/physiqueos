@@ -19,7 +19,9 @@ import {
   Watch,
   HeartPulse,
   Compass,
+  Gem,
 } from "lucide-react";
+import { billingOn, getPlan } from "@/lib/billing/server";
 import { getI18n } from "@/lib/i18n/server";
 import { getGoalOn, getProfile } from "@/lib/data";
 import { getSportProfile } from "@/lib/data/sport";
@@ -33,7 +35,9 @@ import { TOUR_PARAM } from "@/lib/tour";
 
 export default async function SettingsPage() {
   const [{ t, locale }, profile, today, { email }, sport] = await Promise.all([getI18n(), getProfile(), getToday(), requireUser(), getSportProfile()]);
-  const goal = await getGoalOn(today);
+  const [goal, plan] = await Promise.all([getGoalOn(today), getPlan()]);
+  const proHint =
+    plan.reason === "comp" ? t.billing.hubComp : plan.reason === "trial" ? fmt(t.billing.hubTrial, { days: plan.trialDaysLeft ?? 0 }) : plan.pro ? t.billing.hubActive : t.billing.hubFree;
   const themeCookie = (await cookies()).get(THEME_COOKIE)?.value;
   const theme = isTheme(themeCookie) ? themeCookie : "system";
   const h = t.settings.hub;
@@ -70,6 +74,8 @@ export default async function SettingsPage() {
               hint: sport.sport_type ? [t.sport.types[sport.sport_type], sport.sport_goal].filter(Boolean).join(" · ") : t.sport.hintNone,
             },
             { href: "/settings/profile", icon: Ruler, title: h.profileTitle, hint: h.profileHint },
+            // Visely Pro only shows up once payments are switched on.
+            ...(billingOn() ? [{ href: "/settings/abo", icon: Gem, title: t.billing.title, hint: proHint }] : []),
           ]}
         />
 
