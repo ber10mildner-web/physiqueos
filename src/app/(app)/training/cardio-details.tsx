@@ -13,6 +13,8 @@ import { Button, Field, Input, Notice, buttonClass, cx } from "@/components/ui";
 import { RatingFields, emptyRating, isRated } from "@/components/rating-form";
 import { resizeImage } from "../body/photos/resize";
 import { INTEGER_FIELDS, MACHINE_VALUE_FIELDS, fieldsFor, type MachineValueField } from "@/lib/training/machine-fields";
+import { StravaRouteCard } from "@/components/strava-route-card";
+import { ROUTE_ACTIVITIES } from "@/lib/strava/activity";
 import { rateTrainingAction, saveMachineAction, setMachinePhotoAction } from "./actions";
 
 const MACHINE_FIELDS = MACHINE_VALUE_FIELDS;
@@ -61,12 +63,15 @@ export function CardioDetails({
   userId,
   photoUrl,
   hasWeight,
+  strava = false,
   onClose,
 }: {
   session: CardioWithEstimate;
   userId: string;
   photoUrl: string | null;
   hasWeight: boolean;
+  /** Strava is connected: show the route and headline stats from Strava on top. */
+  strava?: boolean;
   onClose: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -126,6 +131,7 @@ export function CardioDetails({
 
   return (
     <div className="mt-3 space-y-5 rounded-2xl bg-surface-2/50 p-3">
+      {strava && ROUTE_ACTIVITIES.includes(session.activity) && <StravaRouteCard sessionId={session.id} />}
       <section>
         <h4 className="mb-3 font-semibold">{t.rating.titleCardio}</h4>
         <RatingFields value={rating} onChange={setRating} />

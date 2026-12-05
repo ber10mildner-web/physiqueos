@@ -115,6 +115,17 @@ Garmin bietet Privatpersonen keine offizielle Schnittstelle. Seit März 2026 blo
 
 Die App erneuert den Schlüssel danach selbst und holt jeden Morgen Schlaf, HRV, Ruhepuls, Body Battery, Schritte, Stress und Cardio-Aktivitäten (Krafttraining nicht, das trägst du in der App ein). Der Schlüssel wird verschlüsselt gespeichert. Wenn die Seite einen Fehler zeigt, Schritte 3 und 4 wiederholen.
 
+## Strava verbinden (Strecken bei Läufen und Fahrten)
+
+Öffnet man unter Training eine Lauf-, Rad- oder Wandereinheit, zeigt Visely die Strecke und die Eckdaten aus Strava. Visely speichert davon nichts: alles wird beim Öffnen live geholt (Strava-Regeln: nur eigene Daten, höchstens 7 Tage zwischenspeichern, keine Nutzung für KI, also auch nicht über den Visely-Konnektor an Claude).
+
+1. SQL `supabase/migrations/20261205000000_strava.sql` im Supabase SQL Editor ausführen.
+2. Auf https://www.strava.com/settings/api eine App anlegen: Name „Visely“, Kategorie „Training“, Website `https://www.visely.de`, **Authorization Callback Domain `www.visely.de`** (ohne https und ohne Pfad), Logo hochladen.
+3. In Vercel unter Settings → Environment Variables `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` (aus der Strava-Seite) eintragen, dann neu deployen.
+4. In Visely: Einstellungen → Strava verbinden.
+
+Neue Strava-Apps sind auf wenige Nutzer begrenzt (zum Start 1 bis 10). Für mehr Nutzer muss die App bei Strava eingereicht werden (Developer Program).
+
 ## Update auf einen neuen Stand
 
 Wenn eine neue Datei in `supabase/migrations/` dazukommt, führe nur diese im SQL Editor aus (Schritt 2). Vercel aktualisiert die App von selbst, sobald neuer Code auf GitHub liegt.

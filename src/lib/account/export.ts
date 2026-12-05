@@ -35,6 +35,7 @@ export const EXPORT_TABLES: { table: string; owner: "id" | "user_id"; columns?: 
   { table: "feedback", owner: "user_id" },
   { table: "api_tokens", owner: "user_id", columns: "id, name, token_prefix, can_write, created_at, last_used_at, revoked_at" },
   { table: "garmin_connections", owner: "user_id", columns: "display_name, time_zone, status, last_sync_at, created_at, updated_at" },
+  { table: "strava_connections", owner: "user_id", columns: "athlete_name, status, created_at, updated_at" },
   { table: "push_subscriptions", owner: "user_id", columns: "id, created_at" },
 ];
 

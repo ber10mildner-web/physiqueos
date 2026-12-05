@@ -189,6 +189,13 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [x] „KH“ statt abgeschnittenem „Kohlenhydr…“, Sternchen unter den Makros erklärt
 - [x] Strava über das eigene Claude: Knopf mit fertiger Frage (Startseite für Ausdauer/Hybrid/Teamsport, Trainingsseite), keine eigene Strava-Anbindung nötig
 
+## Strava-Strecken (2026-12-05, Leo)
+
+- [x] Strecke als Karte plus Eckdaten (Distanz, Zeit, Pace/Tempo, Höhenmeter, Puls) beim Öffnen einer Cardio-Einheit, live aus Strava (offizielle Anmeldung). Keine Detailauswertung, bewusst nur eine schöne Übersicht. Nichts aus Strava wird gespeichert oder an Claude gegeben (Strava-Regeln seit 2026: höchstens 7 Tage Cache, keine KI-Nutzung, kein eigener MCP mit Strava-Daten). Die Einheit selbst kommt weiter von Garmin, Health Connect oder manuell; Visely sucht die passende Strava-Aktivität am selben Tag (Garmin-ID, sonst Dauer/Distanz).
+- [ ] Echte Kartenkacheln unter der Strecke (z. B. MapLibre + OpenFreeMap, kostenlos), statt der gezeichneten Linie
+- [ ] Samsung Health / andere Uhren: GPS-Strecken über Health Connect (ExerciseRoute, muss pro Einheit freigegeben werden) in der Store-App; dann auch ohne Strava
+- [ ] Einheiten, die nur in Strava sind (keine Garmin-/Handy-Einheit), live in der Liste anzeigen (dürfen nicht dauerhaft gespeichert werden)
+
 ## Weiterbilden in der App (2026-12-04, Leo)
 
 - [x] **„Wissen des Tages“ auf der Startseite:** jeden Tag ein kurzer Eintrag zu Ernährung, Krafttraining, Ausdauer oder Erholung, ausgewählt nach Sportart, Körperziel und Disziplin aus dem Sportziel (z. B. Triathlon: Koppeltraining, Schwimmtechnik, Wechsel). Themen-Auswahl in der Karte, „Nächster“ für einen weiteren Eintrag, „Mit Claude vertiefen“ bezieht den Tipp über den Connector auf die eigenen Daten. Fest geschriebene Inhalte (gut 70, Deutsch und Englisch), keine KI-Kosten. Über „Startseite anpassen“ ausblendbar.
