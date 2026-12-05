@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PHOTO_BUCKET } from "@/lib/account/export";
 import { listUserPhotoPaths } from "@/lib/account/storage";
 import { isDeleteConfirmation } from "@/lib/account/confirm";
+import { accessToken, deauthorize } from "@/lib/strava/client";
 
 export type DeleteState = { error?: "confirm" | "server" | "failed" } | undefined;
 
@@ -24,6 +25,10 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
       const { error } = await admin.storage.from(PHOTO_BUCKET).remove(paths.slice(i, i + 100));
       if (error) throw error;
     }
+    // Revoke Visely's Strava access too (best effort; the connection row goes with the user).
+    await accessToken(admin, userId)
+      .then((token) => (token ? deauthorize(token) : undefined))
+      .catch(() => undefined);
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error) throw error;
   } catch (e) {

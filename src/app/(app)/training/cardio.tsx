@@ -92,11 +92,13 @@ export function CardioList({
   userId,
   photoUrls,
   hasWeight,
+  strava = false,
 }: {
   sessions: CardioWithEstimate[];
   userId: string;
   photoUrls: Record<string, string>;
   hasWeight: boolean;
+  strava?: boolean;
 }) {
   const { t, locale } = useI18n();
   const [pending, start] = useTransition();
@@ -165,7 +167,7 @@ export function CardioList({
               </button>
             </div>
             {open === c.id && (
-              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} onClose={() => setOpen(null)} />
+              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} strava={strava} onClose={() => setOpen(null)} />
             )}
           </>
         );

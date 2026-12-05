@@ -42,6 +42,7 @@ describe("data export", () => {
     const cols = (t: string) => EXPORT_TABLES.find((x) => x.table === t)?.columns ?? "*";
     expect(cols("api_tokens")).not.toMatch(/token_hash|\*/);
     expect(cols("garmin_connections")).not.toMatch(/enc_tokens|\*/);
+    expect(cols("strava_connections")).not.toMatch(/enc_tokens|\*/);
     expect(cols("push_subscriptions")).not.toMatch(/p256dh|auth|\*/);
   });
 

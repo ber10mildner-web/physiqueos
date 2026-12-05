@@ -37,6 +37,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
     getSportProfile(),
   ]);
   const cardio = await withKcalEstimates(rawCardio);
+  const { data: stravaConn } = await ctx.supabase.from("strava_connections").select("status").eq("user_id", ctx.userId).maybeSingle();
   // "Als Vorlage speichern" on a logged session opens the template form with its values
   const fromId = (await searchParams).vorlage;
   const from = typeof fromId === "string" ? cardio.find((c) => c.id === fromId) : undefined;
@@ -190,7 +191,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
             </a>
             <div className="mt-5 border-t border-line pt-4">
               <div className="mb-1 text-sm font-medium">{t.training.recentCardio}</div>
-              <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} />
+              <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} strava={Boolean(stravaConn)} />
             </div>
           </Card>
         </div>

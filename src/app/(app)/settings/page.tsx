@@ -15,6 +15,7 @@ import {
   Target,
   ToggleRight,
   UtensilsCrossed,
+  Route,
   Watch,
   HeartPulse,
   Compass,
@@ -96,6 +97,7 @@ export default async function SettingsPage() {
             { href: "/settings/import", icon: FileUp, title: t.dataImport.title, hint: t.dataImport.settingsHint },
             // Always listed: in the phone app this is how new users connect their watch data.
             { href: "/settings/health", icon: HeartPulse, title: t.deviceHealth.title, hint: t.deviceHealth.settingsHint },
+            { href: "/settings/strava", icon: Route, title: t.strava.title, hint: t.strava.settingsHint },
             ...(profile?.show_health ? [{ href: "/settings/garmin", icon: Watch, title: t.garmin.title, hint: t.health.title }] : []),
           ]}
         />
