@@ -204,3 +204,9 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [ ] **Lernreihen (Idee Leo):** kleine Kurse zum Abhaken, z. B. „7 Tage Grundlagen Ernährung“, „5 Tage Krafttraining für Einsteiger“, „Triathlon-Start in 7 Tagen“, „Besser schlafen in 5 Tagen“. Pro Tag ein Eintrag mit einer kleinen Aufgabe („Heute: Eiweiß zu jeder Mahlzeit eintragen“), Fortschritt pro Reihe, Abschluss mit „Mit Claude auswerten“ (Claude schaut, ob sich in den Daten etwas verändert hat).
   - **Ausbaustufen:** Fortschritt erst auf dem Handy speichern (ohne Datenbank), später in Supabase, damit er auf allen Geräten gleich ist. Reihen passend zur Sportart vorschlagen. Optional eine Push-Erinnerung für den nächsten Tag.
   - **Inhalte:** sachlich, mit Faustregeln statt Versprechen, keine Heil- oder Gesundheitsversprechen, Hinweis „kein Ersatz für ärztlichen Rat“. Vor dem Launch die Texte einmal gegenlesen lassen (z. B. Ökotrophologe oder Sportwissenschaftler).
+
+## COROS und andere Uhren (2026-12-05, Leo)
+
+- [~] **COROS über das Handy (geht mit der Store-App schon):** Die COROS-App gibt Einheiten an Apple Health (iPhone) bzw. Health Connect (Android) weiter, und der native Visely-Abgleich liest dort Schritte, Schlaf, Puls und Einheiten. Die GPS-Strecke kommt auf diesem Weg meist nicht an. Offen: auf Android testen, was COROS wirklich an Health Connect teilt.
+- [ ] **COROS direkt über die offizielle Partner-API:** nur nach Antrag als Partner (ähnlich wie Garmin), damit kämen auch Strecken und genauere Trainingsdaten. Erst nach dem Gewerbe angehen.
+- [ ] **Hinweis „Welche Uhr hast du?“ in Einstellungen/Einrichtung:** je nach Marke (Garmin, COROS, Apple Watch, Polar, Samsung …) kurz zeigen, welcher Weg passt und was ankommt (z. B. „COROS: über Apple Health/Health Connect, Strecken noch nicht“).
