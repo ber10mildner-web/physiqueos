@@ -8,10 +8,17 @@ import { formatNumber } from "@/lib/format";
 import { RECIPE_TAGS, matchesFilters, recipeInsights, type RecipeTag } from "@/lib/recipes/insights";
 import { ideaIngredients, listRecipeIdeas } from "@/lib/recipes/catalog";
 import { currentGapKeys } from "@/lib/recipes/gap-keys";
+import { fitsGoal, goalLimits } from "@/lib/recipes/goal-fit";
+import { FAMILY_SERVINGS } from "@/lib/recipes/thermomix-format";
+import { getGoalOn } from "@/lib/data";
+import { getToday } from "@/lib/auth";
 import { TagPills } from "@/components/recipe-insights";
 import { Card, EmptyState, Page, PageHeader, SegmentLinks, buttonClass, cx } from "@/components/ui";
 
-const FILTERS = ["gaps", ...RECIPE_TAGS] as const;
+/** Kind filters (Thermomix, family, own goal) come first, then the nutrient tags. */
+const KINDS = ["goal", "tm", "family"] as const;
+type Kind = (typeof KINDS)[number];
+const FILTERS = [...KINDS, "gaps", ...RECIPE_TAGS] as const;
 type Filter = (typeof FILTERS)[number];
 
 function parseFilters(raw: string | string[] | undefined): Filter[] {
@@ -36,23 +43,43 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
   const r = t.recipeIdeas;
   const sp = await searchParams;
   const filters = parseFilters(sp.f);
-  const [recipes, gapKeys] = await Promise.all([listRecipes(), currentGapKeys()]);
+  const [recipes, gapKeys, goal] = await Promise.all([listRecipes(), currentGapKeys(), getToday().then((d) => getGoalOn(d))]);
   // Without own recipes the ideas are the useful start; otherwise the user's own list comes first.
   const tab: Tab = sp.tab === "ideas" || (sp.tab !== "mine" && recipes.length === 0) ? "ideas" : "mine";
 
   const mine = recipes.map((rec) => {
     const n = recipeNutrition(rec.ingredients, rec.cooked_weight_g);
-    return { rec, n, ins: recipeInsights(rec.ingredients, rec.cooked_weight_g, rec.servings) };
+    const perServing =
+      rec.servings && rec.servings > 0 ? { energy_kcal: n.total.energy_kcal !== undefined ? n.total.energy_kcal / rec.servings : undefined, protein_g: n.total.protein_g !== undefined ? n.total.protein_g / rec.servings : undefined } : null;
+    const kinds: Kind[] = [];
+    if (perServing && fitsGoal(perServing, goal)) kinds.push("goal");
+    if (/thermomix|varoma/i.test(rec.notes ?? "")) kinds.push("tm");
+    if ((rec.servings ?? 0) >= FAMILY_SERVINGS) kinds.push("family");
+    return { rec, n, kinds, ins: recipeInsights(rec.ingredients, rec.cooked_weight_g, rec.servings) };
   });
   const ideas = listRecipeIdeas(locale).map((idea) => {
     const ings = ideaIngredients(idea);
     const n = recipeNutrition(ings, idea.cookedWeightG);
-    return { idea, n, ins: recipeInsights(ings, idea.cookedWeightG, idea.servings) };
+    const perServing = { energy_kcal: n.total.energy_kcal !== undefined ? n.total.energy_kcal / idea.servings : undefined, protein_g: n.total.protein_g !== undefined ? n.total.protein_g / idea.servings : undefined };
+    const kinds: Kind[] = [];
+    if (fitsGoal(perServing, goal)) kinds.push("goal");
+    if (idea.thermomix) kinds.push("tm");
+    if (idea.family) kinds.push("family");
+    return { idea, n, kinds, ins: recipeInsights(ings, idea.cookedWeightG, idea.servings) };
   });
-  const mineShown = mine.filter((m) => matchesFilters(m.ins, filters, gapKeys));
-  const ideasShown = ideas.filter((m) => matchesFilters(m.ins, filters, gapKeys));
-  const chips: Filter[] = gapKeys.length ? [...FILTERS] : [...RECIPE_TAGS];
-  const label = (f: Filter) => (f === "gaps" ? r.gapsTag : r.tags[f as RecipeTag]);
+  const matches = (m: { kinds: Kind[]; ins: Parameters<typeof matchesFilters>[0] }) =>
+    filters.every((f) => ((KINDS as readonly string[]).includes(f) ? m.kinds.includes(f as Kind) : matchesFilters(m.ins, [f], gapKeys)));
+  const mineShown = mine.filter(matches);
+  const ideasShown = ideas.filter(matches);
+  const chips: Filter[] = [...(goal ? KINDS : KINDS.filter((k) => k !== "goal")), ...(gapKeys.length ? ["gaps" as const] : []), ...RECIPE_TAGS];
+  const limits = goal ? goalLimits(goal) : null;
+  const label = (f: Filter) => (f === "gaps" ? r.gapsTag : (KINDS as readonly string[]).includes(f) ? r.kinds[f as Kind] : r.tags[f as RecipeTag]);
+  const why = (f: Filter) => {
+    if (f === "gaps") return gapKeys.length ? fmt(r.gapsWhy, { list: gapKeys.map((k) => t.nutrients[k]).join(", ") }) : r.noGaps;
+    if (f === "goal") return limits ? fmt(r.kindWhy.goal, { kcal: formatNumber(limits.kcal, locale), protein: formatNumber(limits.protein, locale) }) : r.kindWhy.noGoal;
+    if (f === "tm" || f === "family") return r.kindWhy[f];
+    return r.tagWhy[f as RecipeTag];
+  };
 
   return (
     <Page>
@@ -90,7 +117,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
               aria-pressed={on}
               className={cx(
                 "shrink-0 rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap",
-                on ? "border-accent bg-accent text-accent-ink" : f === "gaps" ? "border-accent/50 bg-accent/10 text-text" : "border-line bg-surface text-muted",
+                on ? "border-accent bg-accent text-accent-ink" : f === "gaps" || (KINDS as readonly string[]).includes(f) ? "border-accent/50 bg-accent/10 text-text" : "border-line bg-surface text-muted",
               )}
             >
               {label(f)}
@@ -104,7 +131,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
           {filters.map((f) => (
             <p key={f} className="text-[13px] leading-snug text-muted">
               <span className="font-medium text-text">{label(f)}:</span>{" "}
-              {f === "gaps" ? (gapKeys.length ? fmt(r.gapsWhy, { list: gapKeys.map((k) => t.nutrients[k]).join(", ") }) : r.noGaps) : r.tagWhy[f as RecipeTag]}
+              {why(f)}
             </p>
           ))}
         </Card>
@@ -172,6 +199,8 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
                           <div className="num mt-0.5 flex items-center gap-1 text-xs text-muted">
                             <Clock className="size-3" /> {fmt(r.minutes, { n: idea.minutes })}
                             {protein !== null && <> · {formatNumber(protein, locale)} g {t.nutrients.protein_g}</>}
+                            {idea.family && <> · {fmt(r.servings, { n: idea.servings })}</>}
+                            {idea.thermomix && <> · Thermomix</>}
                           </div>
                           <TagPills tags={ins.tags} t={t} highlight={filters} />
                         </div>

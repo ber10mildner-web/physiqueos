@@ -147,6 +147,7 @@ export const FOODS = [
   { ndb: "11937", de: "Gewürzgurken", en: "Pickles, cucumber, dill", alias: ["Gewürzgurke", "Gewürzgurken", "Essiggurken", "Cornichons", "Pickles"] },
   { ndb: "11546", de: "Tomatenmark", en: "Tomato paste", alias: ["Tomatenmark", "Tomato paste"] },
   { ndb: "11547", de: "Passierte Tomaten", en: "Tomato puree", alias: ["passierte Tomaten", "Passata", "Tomatenpüree"] },
+  { ndb: "11531", de: "Tomaten, gehackt (Dose)", en: "Tomatoes, canned in tomato juice", alias: ["Dosentomaten", "stückige Tomaten", "gehackte Tomaten", "Tomaten Dose", "Canned tomatoes"] },
 
   // ---------------------------------------------------------------- Kartoffeln & Knollen
   { ndb: "11352", de: "Kartoffel, roh", en: "Potato, raw (flesh and skin)", alias: ["Kartoffel", "Kartoffeln", "Erdapfel", "Erdäpfel", "Potato", "Potatoes"], portion: 150 },
@@ -158,7 +159,8 @@ export const FOODS = [
   { ndb: "11510", de: "Süßkartoffel, gekocht", en: "Sweet potato, boiled", alias: ["Süßkartoffel gekocht"] },
 
   // ---------------------------------------------------------------- Hülsenfrüchte & Soja
-  { ndb: "16069", de: "Linsen, roh (getrocknet)", en: "Lentils, raw", alias: ["Linse", "Linsen", "Lentils", "rote Linsen", "Berglinsen"] },
+  { ndb: "16069", de: "Linsen, roh (getrocknet)", en: "Lentils, raw", alias: ["Linse", "Linsen", "Lentils", "Berglinsen", "Tellerlinsen"] },
+  { ndb: "16144", de: "Rote Linsen, roh (getrocknet)", en: "Lentils, pink or red, raw", alias: ["rote Linsen", "Red lentils", "Masoor dal"] },
   { ndb: "16070", de: "Linsen, gekocht", en: "Lentils, boiled", alias: ["Linsen gekocht"] },
   { ndb: "16056", de: "Kichererbsen, roh (getrocknet)", en: "Chickpeas, raw", alias: ["Kichererbse", "Kichererbsen", "Chickpeas", "Garbanzo"] },
   { ndb: "16057", de: "Kichererbsen, gekocht", en: "Chickpeas, boiled", alias: ["Kichererbsen gekocht"] },
@@ -220,6 +222,7 @@ export const FOODS = [
   { ndb: "12142", de: "Pekannüsse", en: "Pecans", alias: ["Pekannuss", "Pekannüsse", "Pecans"] },
   { ndb: "12104", de: "Kokosnuss, Fruchtfleisch, frisch", en: "Coconut meat, raw", alias: ["Kokosnuss", "Kokos", "Coconut"] },
   { ndb: "12108", de: "Kokosraspeln, ungesüßt", en: "Coconut, desiccated, unsweetened", alias: ["Kokosraspeln", "Kokosflocken", "Kokos"] },
+  { ndb: "12118", de: "Kokosmilch (Dose)", en: "Coconut milk, canned", alias: ["Kokosmilch", "Coconut milk"] },
   { ndb: "12006", de: "Chiasamen", en: "Chia seeds", alias: ["Chia", "Chiasamen", "Chia seeds"] },
   { ndb: "12220", de: "Leinsamen", en: "Flaxseed", alias: ["Leinsamen", "Flaxseed", "Leinsaat"] },
   { ndb: "12036", de: "Sonnenblumenkerne", en: "Sunflower seeds", alias: ["Sonnenblumenkerne", "Sunflower seeds"] },
@@ -293,8 +296,11 @@ export const FOODS = [
   { ndb: "19904", de: "Zartbitterschokolade (70–85 %)", en: "Dark chocolate, 70-85%", alias: ["Zartbitterschokolade", "Schokolade", "dunkle Schokolade", "Bitterschokolade", "Dark chocolate"] },
   { ndb: "19165", de: "Kakaopulver, ungesüßt", en: "Cocoa powder, unsweetened", alias: ["Kakao", "Kakaopulver", "Backkakao", "Cocoa"] },
   { ndb: "14209", de: "Kaffee, schwarz", en: "Coffee, brewed", alias: ["Kaffee", "Filterkaffee", "Coffee"] },
+  { ndb: "14411", de: "Wasser (Leitungswasser)", en: "Water, tap", alias: ["Wasser", "Leitungswasser", "Water"] },
+  { ndb: "06700", de: "Gemüsebrühe (zubereitet)", en: "Vegetable broth, ready to serve", alias: ["Gemüsebrühe", "Brühe", "Gemüsefond", "Vegetable broth", "Bouillon"] },
   { ndb: "14355", de: "Schwarzer Tee", en: "Tea, black, brewed", alias: ["Tee", "Schwarztee", "Tea"] },
   { ndb: "02010", de: "Zimt, gemahlen", en: "Cinnamon, ground", alias: ["Zimt", "Cinnamon"] },
+  { ndb: "02047", de: "Salz", en: "Salt, table", alias: ["Speisesalz", "Kochsalz", "Salt"] },
   { ndb: "02043", de: "Kurkuma, gemahlen", en: "Turmeric, ground", alias: ["Kurkuma", "Turmeric", "Gelbwurz"] },
   { ndb: "02028", de: "Paprikapulver", en: "Paprika (spice)", alias: ["Paprikapulver", "Paprika edelsüß", "Paprika geräuchert"] },
   { ndb: "02030", de: "Pfeffer, schwarz", en: "Black pepper", alias: ["Pfeffer", "schwarzer Pfeffer", "Black pepper"] },

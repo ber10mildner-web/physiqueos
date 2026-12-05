@@ -85,7 +85,7 @@ Nutrition goals can differ by weekday (e.g. more calories on cardio days): get_d
 
 Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, speed, incline, resistance, watts, metres, kcal), and save them with set_cardio_machine_data. Visely then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
 
-Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes. Suggest ones that fit the user's goals or nutrient gaps; add_recipe_idea copies one into their recipes (ask first), then log_recipe. Say that bioavailability notes are rough rules of thumb.
+Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes, plus family recipes for the Thermomix (thermomix: true, 4 servings, each step with its setting like "5 Sek. / Stufe 5"). Suggest ones that fit the user's goals (per serving vs. their daily targets) or nutrient gaps; for parents or "what can we cook for the family" suggest the Thermomix ones. add_recipe_idea copies one into their recipes (ask first; servings scales it; cooked_weight_g if they weighed the finished dish), then log_recipe with the grams they ate. Visely cannot send recipes to a Thermomix or Cookidoo (no open API). Say that bioavailability notes are rough rules of thumb.
 
 Setup by voice: new users often send one long voice message or text about themselves (age, height, weight, everyday activity, sport, goal, training days, injuries). Pull everything out of it, show a short list of what you understood and ask only for what is missing. After they agree, save it: set_profile (body data + body goal), log_weight (today's weight), set_sport_profile (sport, goal, target date, details) and finally set_nutrition_targets (without numbers it uses Visely's own calculation; show the targets first). Mention that everything can be changed later in the app under Profil.
 
@@ -345,9 +345,11 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
   tool(
     "list_recipe_ideas",
     "Visely's bundled recipe ideas (simple dishes; nutrient values from USDA SR28, never estimated) with filter tags, nutrients per serving and short learning notes (e.g. bioavailability rules of thumb). Optionally filter by tags (all must match). Use it to suggest dishes that fit the user's goals or nutrient gaps; add_recipe_idea copies one into the user's recipes.",
-    z.object({ tags: z.array(z.enum(RECIPE_TAGS)).optional() }),
-    async ({ tags }: { tags?: string[] }) => {
+    z.object({ tags: z.array(z.enum(RECIPE_TAGS)).optional(), thermomix: z.boolean().optional().describe("true = only Thermomix family recipes"), family: z.boolean().optional().describe("true = only recipes with at least 4 servings") }),
+    async ({ tags, thermomix, family }: { tags?: string[]; thermomix?: boolean; family?: boolean }) => {
       const out = listRecipeIdeas("de").flatMap((idea) => {
+        if (thermomix && !idea.thermomix) return [];
+        if (family && !idea.family) return [];
         const ings = ideaIngredients(idea);
         const ins = recipeInsights(ings, idea.cookedWeightG, idea.servings);
         if (tags?.length && !matchesFilters(ins, tags)) return [];
@@ -359,20 +361,28 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
           servings: idea.servings,
           serving_weight_g: Math.round(n.totalWeightG / idea.servings),
           ingredients: idea.ingredients.map((i) => `${i.amount_g} g ${i.food.name}`),
-          steps: idea.steps,
+          steps: idea.steps.map((st, i) => (idea.stepSettings[i] ? `${st} [${idea.stepSettings[i]}]` : st)),
+          thermomix: idea.thermomix,
+          family: idea.family,
+          estimated_cooked_weight_g: idea.cookedWeightG,
           per_serving: perServing,
           tags: ins.tags,
           rich_in: ins.richIn.map((x) => x.key),
           notes: ins.notes.map((x) => fmt(de.recipeIdeas.notes[x.key], x.vars ?? {})),
         }];
       });
-      return json({ ideas: out, note: "Bioavailability notes are rough rules of thumb, not measurements. Omega-3 is not measured; that tag comes from the ingredients." });
+      return json({ ideas: out, note: "Bioavailability notes are rough rules of thumb, not measurements. Omega-3 is not measured; that tag comes from the ingredients. Thermomix settings in [brackets] are for TM5 or newer; the cooked weight is an estimate (water boiling off, juice lost when steaming)." });
     },
   );
 
-  tool("add_recipe_idea", "Copy one of Visely's recipe ideas (slug from list_recipe_ideas) into the user's recipes. Returns the recipe_id for log_recipe. Ask the user first.", z.object({ slug: z.string().max(100) }), async ({ slug }: { slug: string }) => {
-    const idea = getRecipeIdea(slug, "de");
-    if (!idea) return fail("unknown slug");
+  tool(
+    "add_recipe_idea",
+    "Copy one of Visely's recipe ideas (slug from list_recipe_ideas) into the user's recipes, optionally scaled to a number of servings and with the weighed finished dish. Returns the recipe_id for log_recipe. If a recipe with that name already exists it is returned unchanged. Ask the user first.",
+    z.object({ slug: z.string().max(100), servings: z.number().int().min(1).max(12).optional(), cooked_weight_g: z.number().positive().max(50000).optional().describe("weight of the whole finished dish, if the user weighed it") }),
+    async ({ slug, servings, cooked_weight_g }: { slug: string; servings?: number; cooked_weight_g?: number }) => {
+    const base = getRecipeIdea(slug, "de", servings);
+    if (!base) return fail("unknown slug");
+    const idea = cooked_weight_g ? { ...base, cookedWeightG: cooked_weight_g } : base;
     const res = await saveRecipeIdea(idea, `${de.recipeIdeas.adoptNote} · ${de.recipeIdeas.source}`, ctx);
     return res.ok ? json({ ok: true, recipe_id: res.id, already_existed: res.existed }) : fail(res.error);
   }, true);

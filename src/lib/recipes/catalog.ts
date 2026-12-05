@@ -13,17 +13,24 @@
  */
 import { getBasicFood } from "@/lib/food-sources/basic";
 import type { FoodCandidate } from "@/lib/food-sources/types";
+import { FAMILY_SERVINGS, formatTm, renderStep, scaleAmount, type TmSetting } from "./thermomix-format";
+import { THERMOMIX_IDEAS } from "./thermomix-ideas";
 
 type L = { de: string; en: string };
 
-interface IdeaDef {
+export interface IdeaDef {
   slug: string;
   name: L;
   servings: number;
   minutes: number;
   /** [basic food NDB id, grams for the whole recipe, cooking loss 0–1] */
   ingredients: [string, number, number?][];
-  steps: L[];
+  /** Step texts; {{280}} = an amount in grams that scales with the servings. tm = Thermomix setting. */
+  steps: (L & { tm?: TmSetting })[];
+  /** Written for a Thermomix. */
+  thermomix?: boolean;
+  /** Estimated water that boils off while simmering (grams, for the recipe's own servings). */
+  evaporatesG?: number;
 }
 
 const IDEAS: IdeaDef[] = [
@@ -222,33 +229,51 @@ const IDEAS: IdeaDef[] = [
     ingredients: [["16070", 200], ["11821", 150], ["11959", 40], ["11291", 30], ["12014", 15], ["04053", 10], ["09152", 15]],
     steps: [{ de: "Linsen abkühlen lassen, mit Paprika, Frühlingszwiebel und Rucola mischen, mit Öl und Zitrone anmachen, Kürbiskerne darüber.", en: "Let the lentils cool, mix with pepper, spring onion and rocket, dress with oil and lemon, top with pumpkin seeds." }],
   },
+  ...THERMOMIX_IDEAS,
 ];
 
 export interface RecipeIdea {
   slug: string;
   name: string;
+  /** Servings this (possibly scaled) idea makes. */
   servings: number;
+  /** Servings the recipe was written for (Thermomix: what fits into one mixing bowl). */
+  baseServings: number;
   minutes: number;
   steps: string[];
+  /** Thermomix setting per step ("5 Sek. / Stufe 5"), null where the step has none. */
+  stepSettings: (string | null)[];
+  thermomix: boolean;
+  /** Makes at least FAMILY_SERVINGS servings. */
+  family: boolean;
   ingredients: { food: FoodCandidate; amount_g: number; loss: number }[];
   /** Estimated weight of the finished dish when ingredients lose water while cooking; null = raw weight. */
   cookedWeightG: number | null;
 }
 
-function build(def: IdeaDef, locale: "de" | "en"): RecipeIdea {
+/** Highest number of servings an idea can be scaled to. */
+export const MAX_IDEA_SERVINGS = 12;
+
+function build(def: IdeaDef, locale: "de" | "en", servings?: number): RecipeIdea {
+  const target = servings && servings > 0 ? Math.min(Math.round(servings), MAX_IDEA_SERVINGS) : def.servings;
+  const f = target / def.servings;
   const ingredients = def.ingredients.map(([id, amount, loss]) => {
     const food = getBasicFood(`sr28-${id}`, locale);
     if (!food) throw new Error(`recipe idea ${def.slug}: unknown basic food ${id}`);
-    return { food, amount_g: amount, loss: loss ?? 0 };
+    return { food, amount_g: scaleAmount(amount, f), loss: loss ?? 0 };
   });
-  const lossG = ingredients.reduce((s, i) => s + i.amount_g * i.loss, 0);
+  const lossG = ingredients.reduce((s, i) => s + i.amount_g * i.loss, 0) + (def.evaporatesG ?? 0) * f;
   const raw = ingredients.reduce((s, i) => s + i.amount_g, 0);
   return {
     slug: def.slug,
     name: def.name[locale],
-    servings: def.servings,
+    servings: target,
+    baseServings: def.servings,
     minutes: def.minutes,
-    steps: def.steps.map((s) => s[locale]),
+    steps: def.steps.map((s) => renderStep(s[locale], f)),
+    stepSettings: def.steps.map((s) => (s.tm ? formatTm(s.tm, locale) : null)),
+    thermomix: def.thermomix ?? false,
+    family: target >= FAMILY_SERVINGS,
     ingredients,
     cookedWeightG: lossG > 0 ? Math.round(raw - lossG) : null,
   };
@@ -258,9 +283,15 @@ export function listRecipeIdeas(locale: "de" | "en" = "de"): RecipeIdea[] {
   return IDEAS.map((d) => build(d, locale));
 }
 
-export function getRecipeIdea(slug: string, locale: "de" | "en" = "de"): RecipeIdea | null {
+/** One idea; with servings, every amount (and the estimated cooked weight) is scaled to that many servings. */
+export function getRecipeIdea(slug: string, locale: "de" | "en" = "de", servings?: number): RecipeIdea | null {
   const def = IDEAS.find((d) => d.slug === slug);
-  return def ? build(def, locale) : null;
+  return def ? build(def, locale, servings) : null;
+}
+
+/** Step templates for client-side scaling ({{g}} placeholders kept). */
+export function ideaStepTemplates(slug: string, locale: "de" | "en"): string[] {
+  return IDEAS.find((d) => d.slug === slug)?.steps.map((s) => s[locale]) ?? [];
 }
 
 /** Ingredients in the shape recipe nutrition / insights expect. */
