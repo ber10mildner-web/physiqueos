@@ -124,7 +124,7 @@ Die App erneuert den Schlüssel danach selbst und holt jeden Morgen Schlaf, HRV,
 3. In Vercel unter Settings → Environment Variables `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` (aus der Strava-Seite) eintragen, dann neu deployen.
 4. In Visely: Einstellungen → Strava verbinden.
 
-Neue Strava-Apps sind auf wenige Nutzer begrenzt (zum Start 1 bis 10). Für mehr Nutzer muss die App bei Strava eingereicht werden (Developer Program).
+Ohne die beiden Schlüssel ist der Punkt in den Einstellungen ausgeblendet und nichts davon aktiv. Eine Strava-API-App braucht seit Juni 2026 ein bezahltes Strava-Abo auf dem Konto, dem die App gehört (Nutzer brauchen nur ein kostenloses Konto); endet das Abo, wird die App inaktiv. Neue Strava-Apps sind auf wenige Nutzer begrenzt (zum Start 1 bis 10). Für mehr Nutzer muss die App bei Strava eingereicht werden (Developer Program).
 
 ## Update auf einen neuen Stand
 

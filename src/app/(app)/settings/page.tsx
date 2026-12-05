@@ -30,6 +30,7 @@ import { Page, PageHeader } from "@/components/ui";
 import { LegalLinks } from "@/components/legal/legal-page";
 import { SettingsGroup as Group } from "./settings-group";
 import { TOUR_PARAM } from "@/lib/tour";
+import { isStravaConfigured } from "@/lib/strava/client";
 
 export default async function SettingsPage() {
   const [{ t, locale }, profile, today, { email }, sport] = await Promise.all([getI18n(), getProfile(), getToday(), requireUser(), getSportProfile()]);
@@ -97,7 +98,8 @@ export default async function SettingsPage() {
             { href: "/settings/import", icon: FileUp, title: t.dataImport.title, hint: t.dataImport.settingsHint },
             // Always listed: in the phone app this is how new users connect their watch data.
             { href: "/settings/health", icon: HeartPulse, title: t.deviceHealth.title, hint: t.deviceHealth.settingsHint },
-            { href: "/settings/strava", icon: Route, title: t.strava.title, hint: t.strava.settingsHint },
+            // Only once the operator has set up a Strava API app (needs a paid Strava subscription on the owner account).
+            ...(isStravaConfigured() ? [{ href: "/settings/strava", icon: Route, title: t.strava.title, hint: t.strava.settingsHint }] : []),
             ...(profile?.show_health ? [{ href: "/settings/garmin", icon: Watch, title: t.garmin.title, hint: t.health.title }] : []),
           ]}
         />
