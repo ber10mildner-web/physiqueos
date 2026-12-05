@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodePolyline, routePath } from "./polyline";
+import { decodePolyline, routePath } from "@/lib/route/polyline";
 import { mapSportType, matchActivity, toOverview, type StravaSummary } from "./activity";
 
 const act = (o: Partial<StravaSummary>): StravaSummary => ({

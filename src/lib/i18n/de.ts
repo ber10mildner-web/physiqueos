@@ -698,7 +698,7 @@ const de = {
   },
   garmin: {
     title: "Garmin verbinden",
-    intro: "Holt jeden Morgen Schlaf-Score, Schlafdauer, HRV, Ruhepuls, Body Battery, Schritte, Stress und deine Cardio-Aktivitäten aus Garmin Connect. Krafttraining trägst du weiter in der App ein.",
+    intro: "Holt jeden Morgen Schlaf-Score, Schlafdauer, HRV, Ruhepuls, Body Battery, Schritte, Stress und deine Cardio-Aktivitäten samt Strecke aus Garmin Connect. Krafttraining trägst du weiter in der App ein.",
     experimental: "Versuch: Garmin bietet Privatpersonen keine offizielle Schnittstelle. Seit März 2026 blockt Garmin Anmeldungen von Servern, deshalb meldest du dich einmal auf deinem Computer an. Wenn Garmin etwas ändert, kann der Abgleich ausfallen.",
     stepsTitle: "Einmalig auf deinem Computer",
     step1: "Python installieren (python.org), dann im Terminal: pip install garminconnect",
@@ -762,6 +762,8 @@ const de = {
       viewOnStrava: "Auf Strava ansehen",
       source: "Daten von Strava",
       garmin: "Aufgezeichnet mit Garmin",
+      viewOnGarmin: "In Garmin Connect öffnen",
+      hasRoute: "Mit Strecke",
     },
   },
   deviceHealth: {

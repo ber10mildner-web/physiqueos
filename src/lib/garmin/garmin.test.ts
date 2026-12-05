@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deviceSyncTime, jwtExp, mapActivity, mapHealth, parseTokens } from "./map";
+import { deviceSyncTime, jwtExp, mapActivity, mapActivityStats, mapHealth, mapRoute, parseTokens } from "./map";
+import { decodePolyline, encodePolyline, thinPoints } from "@/lib/route/polyline";
 import { decrypt, encrypt } from "./crypto";
 import { needsRefresh, refreshTokens } from "./client";
 
@@ -91,5 +92,44 @@ describe("garmin mapping", () => {
     expect(mapActivity({ activityId: 2, startTimeLocal: "2026-11-19 18:00:00", activityType: { typeKey: "hiking" }, duration: 600, distance: 0 })?.activity).toBe("hike");
     expect(mapActivity({ activityId: 3, startTimeLocal: "2026-11-19 18:00:00", activityType: { typeKey: "padel" }, duration: 600 })?.activity).toBe("other");
     expect(mapActivity({ activityName: "x" })).toBeNull();
+  });
+});
+
+describe("garmin routes", () => {
+  it("reads headline values from the activity list", () => {
+    expect(mapActivityStats({ elevationGain: 63.6, maxHR: 176, movingDuration: 2766, startTimeLocal: "2026-12-04 07:14:05" })).toEqual({
+      elevation_gain_m: 64,
+      max_hr: 176,
+      moving_min: 46.1,
+      start_time: "07:14",
+    });
+    expect(mapActivityStats({ elevationGain: null, maxHR: 400 })).toEqual({});
+    expect(mapActivityStats(null)).toEqual({});
+  });
+
+  it("turns the GPS track into a thinned encoded polyline", () => {
+    const polyline = Array.from({ length: 1000 }, (_, i) => ({ lat: 48.1 + i * 0.0001, lon: 11.5 + i * 0.0002, altitude: 520 }));
+    const enc = mapRoute({ geoPolylineDTO: { polyline } });
+    const back = decodePolyline(enc);
+    expect(back).toHaveLength(400);
+    expect(back[0]).toEqual([48.1, 11.5]);
+    expect(back[399][0]).toBeCloseTo(48.1999, 4);
+  });
+
+  it("returns '' for indoor sessions and junk", () => {
+    expect(mapRoute({ geoPolylineDTO: null })).toBe("");
+    expect(mapRoute({ geoPolylineDTO: { polyline: [{ lat: 0, lon: 0 }, { lat: 0, lon: 0 }] } })).toBe("");
+    expect(mapRoute(null)).toBe("");
+  });
+
+  it("round-trips the polyline encoder and keeps first and last when thinning", () => {
+    const pts: [number, number][] = [
+      [38.5, -120.2],
+      [40.7, -120.95],
+      [43.252, -126.453],
+    ];
+    expect(encodePolyline(pts)).toBe("_p~iF~ps|U_ulLnnqC_mqNvxq`@");
+    expect(thinPoints([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([1, 4, 7]);
+    expect(thinPoints([1, 2], 5)).toEqual([1, 2]);
   });
 });

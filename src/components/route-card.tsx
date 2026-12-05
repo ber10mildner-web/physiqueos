@@ -5,8 +5,10 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
 import { paceLabel } from "@/lib/training/pace";
-import { decodePolyline, routePath } from "@/lib/strava/polyline";
+import { decodePolyline, routePath } from "@/lib/route/polyline";
 import type { StravaOverview } from "@/lib/strava/activity";
+import type { CardioActivity, CardioSession } from "@/lib/data/types";
+import type { CardioRoute } from "@/lib/data/training";
 import { stravaOverviewAction, type StravaOverviewResult } from "@/app/(app)/training/strava-actions";
 
 /** Strava's brand orange, required for the "View on Strava" link. */
@@ -63,8 +65,22 @@ const duration = (min: number) => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
 };
 
-/** Pure view of one Strava activity (also used for the preview with demo data). */
-export function StravaRouteView({ overview: o }: { overview: StravaOverview }) {
+/** What the route card shows; filled from the Garmin sync or live from Strava. */
+export interface RouteData {
+  name: string | null;
+  activity: CardioActivity;
+  startTime: string | null;
+  polyline: string | null;
+  distanceKm: number | null;
+  movingMin: number;
+  elevationM: number | null;
+  avgHr: number | null;
+  maxHr: number | null;
+  avgSpeedKmh: number | null;
+}
+
+/** Route drawing plus headline stats. Pure view (also used for previews with demo data). */
+export function RouteView({ route: o, note, link }: { route: RouteData; note: string; link?: { href: string; label: string; color?: string } }) {
   const { t, locale } = useI18n();
   const c = t.strava.card;
   const stats: { label: string; value: string; unit?: string; sub?: string }[] = [];
@@ -85,7 +101,7 @@ export function StravaRouteView({ overview: o }: { overview: StravaOverview }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex items-baseline justify-between gap-3 px-3 pt-3">
-        <div className="min-w-0 truncate font-semibold">{o.name}</div>
+        <div className="min-w-0 truncate font-semibold">{o.name ?? t.training.activities[o.activity]}</div>
         {o.startTime && <div className="num shrink-0 text-xs text-muted">{fmt(c.startedAt, { time: o.startTime })}</div>}
       </div>
       {o.polyline ? (
@@ -101,15 +117,51 @@ export function StravaRouteView({ overview: o }: { overview: StravaOverview }) {
         ))}
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs">
-        <span className="text-faint">
-          {c.source}
-          {o.fromGarmin && ` · ${c.garmin}`}
-        </span>
-        <a href={`https://www.strava.com/activities/${o.id}`} target="_blank" rel="noreferrer" className="shrink-0 whitespace-nowrap font-bold" style={{ color: STRAVA_ORANGE }}>
-          {c.viewOnStrava}
-        </a>
+        <span className="text-faint">{note}</span>
+        {link && (
+          <a href={link.href} target="_blank" rel="noreferrer" className="shrink-0 whitespace-nowrap font-bold" style={{ color: link.color }}>
+            {link.label}
+          </a>
+        )}
       </div>
     </div>
+  );
+}
+
+/** One Strava activity, with Strava's required attribution and "View on Strava" link. */
+export function StravaRouteView({ overview: o }: { overview: StravaOverview }) {
+  const { t } = useI18n();
+  const c = t.strava.card;
+  return (
+    <RouteView
+      route={o}
+      note={o.fromGarmin ? `${c.source} · ${c.garmin}` : c.source}
+      link={{ href: `https://www.strava.com/activities/${o.id}`, label: c.viewOnStrava, color: STRAVA_ORANGE }}
+    />
+  );
+}
+
+/** A Garmin session with its synced route (stored in Visely, no request when opened). */
+export function GarminRouteView({ session, route }: { session: CardioSession; route: CardioRoute }) {
+  const { t } = useI18n();
+  const moving = route.moving_min ?? session.duration_min;
+  return (
+    <RouteView
+      route={{
+        name: session.notes,
+        activity: session.activity,
+        startTime: route.start_time,
+        polyline: route.route_polyline || null,
+        distanceKm: session.distance_km,
+        movingMin: moving,
+        elevationM: route.elevation_gain_m,
+        avgHr: session.avg_hr,
+        maxHr: route.max_hr,
+        avgSpeedKmh: session.distance_km && moving > 0 ? Math.round((session.distance_km / (moving / 60)) * 10) / 10 : null,
+      }}
+      note={t.strava.card.garmin}
+      link={route.source_id ? { href: `https://connect.garmin.com/modern/activity/${route.source_id}`, label: t.strava.card.viewOnGarmin } : undefined}
+    />
   );
 }
 

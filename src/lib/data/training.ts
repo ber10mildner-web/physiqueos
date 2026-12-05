@@ -294,6 +294,35 @@ export async function listCardio(range: { from?: string; to?: string } = {}, ctx
   return (data ?? []).map(mapCardio);
 }
 
+/** GPS route and headline values of cardio sessions (Garmin sync). Kept out of CARDIO_COLUMNS so the long route strings stay out of lists and the Claude connector. */
+export interface CardioRoute {
+  id: string;
+  source_id: string | null;
+  route_polyline: string;
+  elevation_gain_m: number | null;
+  max_hr: number | null;
+  moving_min: number | null;
+  start_time: string | null;
+}
+
+/** Only sessions that have a route; empty when the route migration hasn't run yet. */
+export async function listCardioRoutes(ids: string[], ctx?: Ctx): Promise<Record<string, CardioRoute>> {
+  if (!ids.length) return {};
+  const { supabase, userId } = await ctxOr(ctx);
+  const { data, error } = await supabase
+    .from("cardio_sessions")
+    .select("id, source_id, route_polyline, elevation_gain_m, max_hr, moving_min, start_time")
+    .eq("user_id", userId)
+    .in("id", ids)
+    .neq("route_polyline", "");
+  if (error) return {};
+  return Object.fromEntries(
+    (data ?? [])
+      .filter((r) => r.route_polyline)
+      .map((r) => [r.id, { ...(r as CardioRoute), moving_min: num(r.moving_min), start_time: r.start_time ? String(r.start_time).slice(0, 5) : null }]),
+  );
+}
+
 export async function getCardio(id: string, ctx?: Ctx): Promise<CardioSession | null> {
   if (!uuid.safeParse(id).success) return null;
   const { supabase, userId } = await ctxOr(ctx);

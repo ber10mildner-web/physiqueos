@@ -97,3 +97,8 @@ export async function getActivities(tokens: GarminTokens, from: string, to: stri
   const data = await garminGet(tokens, "/activitylist-service/activities/search/activities", { startDate: from, endDate: to, start: "0", limit: "50" });
   return Array.isArray(data) ? data : [];
 }
+
+/** Activity details with the GPS track (one request per activity; only used for activities without a stored route). */
+export async function getActivityDetails(tokens: GarminTokens, activityId: string): Promise<unknown> {
+  return garminGet(tokens, `/activity-service/activity/${encodeURIComponent(activityId)}/details`, { maxChartSize: "10", maxPolylineSize: "1000" });
+}
