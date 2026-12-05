@@ -3,13 +3,14 @@ import { paceLabel } from "@/lib/training/pace";
 import { SOURCE_LABELS } from "@/lib/device-health/map";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronDown, Repeat, Trash2 } from "lucide-react";
+import { ChevronDown, Repeat, Route as RouteIcon, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { hasMachineData } from "@/lib/training/cardio-kcal";
 import { formatDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 import { CARDIO_ACTIVITIES } from "@/lib/data/types";
 import type { CardioWithEstimate } from "@/lib/cardio";
+import type { CardioRoute } from "@/lib/data/training";
 import { fmt } from "@/lib/i18n";
 import { cx } from "@/components/ui";
 import { CollapsibleList } from "@/components/collapsible-list";
@@ -93,12 +94,14 @@ export function CardioList({
   photoUrls,
   hasWeight,
   strava = false,
+  routes = {},
 }: {
   sessions: CardioWithEstimate[];
   userId: string;
   photoUrls: Record<string, string>;
   hasWeight: boolean;
   strava?: boolean;
+  routes?: Record<string, CardioRoute>;
 }) {
   const { t, locale } = useI18n();
   const [pending, start] = useTransition();
@@ -119,6 +122,7 @@ export function CardioList({
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
                 <div className="flex items-center gap-1.5 font-medium">
                   {t.training.activities[c.activity]}
+                  {routes[c.id] && <RouteIcon className="size-3.5 text-accent" aria-label={t.strava.card.hasRoute} />}
                   {SOURCE_LABELS[c.source] && <span className="text-xs font-normal text-faint">· {SOURCE_LABELS[c.source]}</span>}
                   {c.template_id && c.notes && <span className="truncate text-xs font-normal text-faint">· {c.notes}</span>}
                   <ChevronDown className={cx("size-4 text-faint transition", open === c.id && "rotate-180")} />
@@ -167,7 +171,7 @@ export function CardioList({
               </button>
             </div>
             {open === c.id && (
-              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} strava={strava} onClose={() => setOpen(null)} />
+              <CardioDetails session={c} userId={userId} photoUrl={photoUrls[c.id] ?? null} hasWeight={hasWeight} strava={strava} route={routes[c.id]} onClose={() => setOpen(null)} />
             )}
           </>
         );

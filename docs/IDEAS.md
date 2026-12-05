@@ -193,6 +193,7 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 ## Strava-Strecken (2026-12-05, Leo)
 
 - [x] Strecke als Karte plus Eckdaten (Distanz, Zeit, Pace/Tempo, Höhenmeter, Puls) beim Öffnen einer Cardio-Einheit, live aus Strava (offizielle Anmeldung). Keine Detailauswertung, bewusst nur eine schöne Übersicht. Nichts aus Strava wird gespeichert oder an Claude gegeben (Strava-Regeln seit 2026: höchstens 7 Tage Cache, keine KI-Nutzung, kein eigener MCP mit Strava-Daten). Die Einheit selbst kommt weiter von Garmin, Health Connect oder manuell; Visely sucht die passende Strava-Aktivität am selben Tag (Garmin-ID, sonst Dauer/Distanz).
+- [x] **Strecken über den Garmin-Abgleich (2026-12-05):** Leo will kein Strava-Abo zahlen (Strava-API-Apps brauchen seit Juni 2026 ein Abo des Besitzers). Der Garmin-Abgleich holt jetzt pro Einheit die GPS-Strecke (Garmin activity details, max. 10 pro Abgleich, letzte 30 Tage) plus Höhenmeter, Maxpuls, Bewegungszeit und Startzeit; dieselbe Übersicht wie für Strava, ohne Abfrage beim Öffnen.
 - [ ] Echte Kartenkacheln unter der Strecke (z. B. MapLibre + OpenFreeMap, kostenlos), statt der gezeichneten Linie
 - [ ] Samsung Health / andere Uhren: GPS-Strecken über Health Connect (ExerciseRoute, muss pro Einheit freigegeben werden) in der Store-App; dann auch ohne Strava
 - [ ] Einheiten, die nur in Strava sind (keine Garmin-/Handy-Einheit), live in der Liste anzeigen (dürfen nicht dauerhaft gespeichert werden)

@@ -4,8 +4,8 @@ import { addDays, todayIn } from "@/lib/dates";
 import { addCardio } from "@/lib/data/training";
 import { upsertHealth } from "@/lib/data/health";
 import { decrypt, encrypt } from "./crypto";
-import { GarminError, getActivities, getDay, getDisplayName, needsRefresh, refreshTokens } from "./client";
-import { deviceSyncTime, mapActivity, mapHealth, parseTokens, type GarminTokens } from "./map";
+import { GarminError, getActivities, getActivityDetails, getDay, getDisplayName, needsRefresh, refreshTokens } from "./client";
+import { deviceSyncTime, mapActivity, mapActivityStats, mapHealth, mapRoute, parseTokens, type GarminTokens } from "./map";
 
 export interface SyncResult {
   ok: boolean;
@@ -84,6 +84,9 @@ export async function syncUser(admin: SupabaseClient, userId: string, days = 3):
     }
     if (writeError) return fail(`Speichern fehlgeschlagen: ${writeError}`);
 
+    // Routes are a nice extra: a failure here never fails the sync.
+    await syncRoutes(admin, userId, tokens, today).catch(() => undefined);
+
     await admin
       .from("garmin_connections")
       .update({ status: "ok", last_error: null, last_sync_at: new Date().toISOString(), updated_at: new Date().toISOString() })
@@ -94,4 +97,54 @@ export async function syncUser(admin: SupabaseClient, userId: string, days = 3):
     const msg = e instanceof GarminError ? (e.auth ? `${e.message}. Bitte neu verbinden.` : e.message) : e instanceof Error ? e.message : "Unbekannter Fehler";
     return fail(msg);
   }
+}
+
+/** Outdoor activities where a GPS route can exist. */
+const ROUTE_ACTIVITIES = ["run", "bike", "walk", "hike", "swim", "row", "other"];
+const ROUTE_DAYS = 30;
+const ROUTES_PER_SYNC = 10;
+
+/**
+ * Adds GPS route and headline values (elevation, max heart rate, moving time, start
+ * time) to Garmin sessions of the last 30 days that don't have them yet. Updates
+ * only existing rows, so sessions the user deleted never come back. At most 10
+ * detail requests per sync; "" marks "checked, no route" so nothing is asked twice.
+ */
+export async function syncRoutes(admin: SupabaseClient, userId: string, tokens: GarminTokens, today: string) {
+  const from = addDays(today, -(ROUTE_DAYS - 1));
+  const { data: rows, error } = await admin
+    .from("cardio_sessions")
+    .select("id, source_id")
+    .eq("user_id", userId)
+    .eq("source", "garmin")
+    .is("route_polyline", null)
+    .in("activity", ROUTE_ACTIVITIES)
+    .gte("session_date", from)
+    .order("session_date", { ascending: false })
+    .limit(ROUTES_PER_SYNC);
+  if (error || !rows?.length) return 0;
+  const stats = new Map<string, ReturnType<typeof mapActivityStats>>();
+  for (const a of await getActivities(tokens, from, today)) {
+    const id = (a as { activityId?: unknown })?.activityId;
+    if (typeof id === "number") stats.set(String(id), mapActivityStats(a));
+  }
+  let done = 0;
+  for (const r of rows) {
+    if (!r.source_id) continue;
+    let route = "";
+    try {
+      route = mapRoute(await getActivityDetails(tokens, r.source_id));
+    } catch (e) {
+      if (e instanceof GarminError && (e.auth || e.status === 429)) break;
+      // Activity deleted at Garmin: mark as checked. Anything else (server hiccup): try again next sync.
+      if (!(e instanceof GarminError && e.status === 404)) continue;
+    }
+    const { error: ue } = await admin
+      .from("cardio_sessions")
+      .update({ route_polyline: route, ...(stats.get(r.source_id) ?? {}) })
+      .eq("id", r.id)
+      .eq("user_id", userId);
+    if (!ue) done++;
+  }
+  return done;
 }

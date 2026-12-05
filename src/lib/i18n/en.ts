@@ -695,7 +695,7 @@ const en: Dictionary = {
   },
   garmin: {
     title: "Connect Garmin",
-    intro: "Every morning, fetches sleep score, sleep duration, HRV, resting heart rate, Body Battery, steps, stress and your cardio activities from Garmin Connect. Keep logging strength training in the app.",
+    intro: "Every morning, fetches sleep score, sleep duration, HRV, resting heart rate, Body Battery, steps, stress and your cardio activities including the route from Garmin Connect. Keep logging strength training in the app.",
     experimental: "Experimental: Garmin offers no official API for individuals. Since March 2026 Garmin blocks sign-ins from servers, so you sign in once on your computer. If Garmin changes something, the sync can stop working.",
     stepsTitle: "Once on your computer",
     step1: "Install Python (python.org), then in a terminal: pip install garminconnect",
@@ -759,6 +759,8 @@ const en: Dictionary = {
       viewOnStrava: "View on Strava",
       source: "Data from Strava",
       garmin: "Recorded with Garmin",
+      viewOnGarmin: "Open in Garmin Connect",
+      hasRoute: "With route",
     },
   },
   deviceHealth: {

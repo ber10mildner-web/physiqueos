@@ -1,5 +1,6 @@
 /** Pure mapping of Garmin Connect JSON (field names as in python-garminconnect 0.3.20) to PhysiqueOS rows. */
 import type { CardioActivity } from "@/lib/data/types";
+import { encodePolyline, thinPoints } from "@/lib/route/polyline";
 
 type J = Record<string, unknown>;
 const obj = (v: unknown): J | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as J) : null);
@@ -129,4 +130,45 @@ export function deviceSyncTime(summary: unknown): string | null {
   if (typeof v === "number" && Number.isFinite(v)) d = new Date(v);
   else if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) d = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(v) ? v : `${v}Z`);
   return d && !Number.isNaN(d.getTime()) && d.getUTCFullYear() > 2000 ? d.toISOString() : null;
+}
+
+/** Extra headline values of an activity from the activity list (no extra request). Missing values are left out. */
+export interface ActivityStats {
+  elevation_gain_m?: number;
+  max_hr?: number;
+  moving_min?: number;
+  start_time?: string;
+}
+
+export function mapActivityStats(a: unknown): ActivityStats {
+  const o = obj(a);
+  if (!o) return {};
+  const out: ActivityStats = {};
+  const elev = int(n(o.elevationGain), 0, 10000);
+  if (elev !== null) out.elevation_gain_m = elev;
+  const max = int(n(o.maxHR), 30, 250);
+  if (max !== null) out.max_hr = max;
+  const moving = n(o.movingDuration);
+  if (moving !== null && moving > 0 && moving <= 86400) out.moving_min = Math.round((moving / 60) * 10) / 10;
+  const t = typeof o.startTimeLocal === "string" ? /[ T](\d{2}:\d{2})/.exec(o.startTimeLocal) : null;
+  if (t) out.start_time = t[1];
+  return out;
+}
+
+/**
+ * GPS route from the activity details (geoPolylineDTO.polyline: [{lat, lon}, …]),
+ * thinned to 400 points and stored as an encoded polyline. "" = activity has no route
+ * (treadmill, indoor), so it is not asked for again.
+ */
+export function mapRoute(details: unknown): string {
+  const pts = obj(obj(details)?.geoPolylineDTO)?.polyline;
+  if (!Array.isArray(pts)) return "";
+  const latLng: [number, number][] = [];
+  for (const p of pts) {
+    const q = obj(p);
+    const lat = n(q?.lat) ?? n(q?.latitude);
+    const lon = n(q?.lon) ?? n(q?.longitude);
+    if (lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0)) latLng.push([lat, lon]);
+  }
+  return latLng.length < 2 ? "" : encodePolyline(thinPoints(latLng, 400));
 }
