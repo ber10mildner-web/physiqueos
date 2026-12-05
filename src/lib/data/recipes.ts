@@ -166,7 +166,8 @@ export async function saveRecipeIdea(idea: RecipeIdea, sourceNote: string, ctx?:
   const c = await ctxOr(ctx);
   const existing = (await listRecipes({}, c)).find((r) => r.name.trim().toLowerCase() === idea.name.toLowerCase());
   if (existing) return { ok: true, id: existing.id, existed: true };
-  const notes = [...idea.steps.map((s, i) => `${i + 1}. ${s}`), "", sourceNote].join("\n");
+  const steps = idea.steps.map((s, i) => `${i + 1}. ${s}${idea.stepSettings[i] ? ` [${idea.stepSettings[i]}]` : ""}`);
+  const notes = [...(idea.thermomix ? ["Thermomix", ""] : []), ...steps, "", sourceNote].join("\n").slice(0, 2000);
   const res = await saveRecipe(
     {
       name: idea.name,
@@ -178,4 +179,12 @@ export async function saveRecipeIdea(idea: RecipeIdea, sourceNote: string, ctx?:
     c,
   );
   return res.ok ? { ok: true, id: res.id, existed: false } : res;
+}
+
+/** Sets the weight of the finished dish (e.g. after weighing the pot), so logged grams use it. */
+export async function setRecipeCookedWeight(id: string, cookedWeightG: number, ctx?: Ctx): Promise<Result> {
+  if (!z.string().uuid().safeParse(id).success || !(cookedWeightG > 0) || cookedWeightG > 50000) return { ok: false, error: "invalid" };
+  const { supabase, userId } = await ctxOr(ctx);
+  const { error } = await supabase.from("recipes").update({ cooked_weight_g: Math.round(cookedWeightG) }).eq("id", id).eq("user_id", userId);
+  return error ? { ok: false, error: error.message } : { ok: true };
 }

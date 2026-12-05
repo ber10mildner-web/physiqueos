@@ -129,7 +129,8 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 ## Rezepte & Wearables (2026-11-24)
 
 - [x] Rezeptbereich mit Filtern (Viel Protein, Ballaststoffe, unter 500 kcal, gut für die Haut, Eisen gut verwertbar, Omega-3, Calcium, Vitamin D, vegetarisch/vegan, „Passt zu deinen Lücken“) mit kurzer Erklärung und „Gut zu wissen“ zur Aufnahme (Bioverfügbarkeit nur als grobe Faustregel); 19 Rezeptideen mit USDA-Werten zum Übernehmen
-- [ ] Mehr Rezeptideen (z. B. Leos Lieblingsgerichte, Thermomix-Klassiker) und weitere Filter (z. B. „gut für den Schlaf“, „vor dem Training“)
+- [x] Thermomix-Rezeptideen für Familien (2026-12-05): 10 eigene Familienrezepte mit Stufe/Zeit/Temperatur je Schritt, Filter „Thermomix“, „Für die Familie“ und „Passt zu deinem Ziel“ (Portion ≤ 40 % der Tageskalorien und ≥ 25 % des Proteinziels), Portionen umrechnen, „Gekocht? Portion eintragen“ in einem Schritt (optional mit gewogenem Gericht), Claude kann sie vorschlagen und skaliert übernehmen. Kein Senden an Thermomix/Cookidoo (keine offene Schnittstelle).
+- [ ] Mehr Rezeptideen (z. B. Leos Lieblingsgerichte, weitere Familien-/Thermomix-Gerichte, Kinder-Favoriten) und weitere Filter (z. B. „gut für den Schlaf“, „vor dem Training“)
 - [ ] Andere Wearables neben Garmin (Polar, Fitbit, Whoop, Apple Watch …): am besten über Apple Health bzw. Health Connect (Android). Braucht eine native App-Hülle, eine reine Web-App kommt da nicht ran. Strava ginge schon jetzt direkt. Angehen, wenn Visely in den App Store soll.
 
 ## Datenqualität, Widget, Einnahme-Rhythmus (2026-11-26)

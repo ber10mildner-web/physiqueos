@@ -1,18 +1,18 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Clock, Users } from "lucide-react";
+import { Clock, CookingPot, Users } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { listRecipes } from "@/lib/data/recipes";
 import { recipeNutrition } from "@/lib/nutrition/recipe";
 import { PRIMARY_NUTRIENTS, type NutrientMap } from "@/lib/nutrition/nutrients";
 import { formatNumber, formatNutrient } from "@/lib/format";
-import { getRecipeIdea, ideaIngredients } from "@/lib/recipes/catalog";
+import { MAX_IDEA_SERVINGS, getRecipeIdea, ideaIngredients, ideaStepTemplates } from "@/lib/recipes/catalog";
 import { recipeInsights } from "@/lib/recipes/insights";
 import { currentGapKeys } from "@/lib/recipes/gap-keys";
 import { RecipeInsightsCard } from "@/components/recipe-insights";
-import { Card, Page, PageHeader, SectionTitle, buttonClass, cx } from "@/components/ui";
-import { AdoptButton } from "./adopt-button";
+import { getToday } from "@/lib/auth";
+import { Card, Page, PageHeader, SectionTitle } from "@/components/ui";
+import { IdeaCook } from "./idea-cook";
 
 export default async function RecipeIdeaPage({ params, searchParams }: PageProps<"/nutrition/recipes/ideas/[slug]">) {
   const { slug } = await params;
@@ -21,7 +21,7 @@ export default async function RecipeIdeaPage({ params, searchParams }: PageProps
   const r = t.recipeIdeas;
   const idea = getRecipeIdea(slug, locale);
   if (!idea) notFound();
-  const [mine, gapKeys] = await Promise.all([listRecipes(), currentGapKeys()]);
+  const [mine, gapKeys, today] = await Promise.all([listRecipes(), currentGapKeys(), getToday()]);
   const existing = mine.find((m) => m.name.trim().toLowerCase() === idea.name.toLowerCase());
 
   const ings = ideaIngredients(idea);
@@ -42,6 +42,11 @@ export default async function RecipeIdeaPage({ params, searchParams }: PageProps
           <Users className="size-3.5" /> {idea.servings === 1 ? r.oneServing : fmt(r.servings, { n: idea.servings })}
         </span>
         <span className="num">{fmt(r.servingWeight, { g: formatNumber(servingG, locale) })}</span>
+        {idea.thermomix && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[12px] text-text">
+            <CookingPot className="size-3.5" /> Thermomix
+          </span>
+        )}
       </div>
 
       <div className="space-y-4">
@@ -59,39 +64,23 @@ export default async function RecipeIdeaPage({ params, searchParams }: PageProps
 
         <RecipeInsightsCard insights={insights} t={t} perServing={perServing} gapKeys={gapKeys} />
 
-        <Card>
-          <SectionTitle>{r.ingredients}</SectionTitle>
-          <ul className="space-y-1.5 text-[15px]">
-            {idea.ingredients.map((i) => (
-              <li key={i.food.source_id} className="flex justify-between gap-3">
-                <span className="min-w-0">{i.food.name}</span>
-                <span className="num shrink-0 text-muted">{formatNumber(i.amount_g, locale)} g</span>
-              </li>
-            ))}
-          </ul>
-          {idea.cookedWeightG && <p className="mt-3 text-[11px] leading-snug text-faint">{r.cookedEstimate}</p>}
-        </Card>
-
-        <Card>
-          <SectionTitle>{r.steps}</SectionTitle>
-          <ol className="list-decimal space-y-2 pl-5 text-[15px] leading-snug marker:text-muted">
-            {idea.steps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </Card>
-
-        {existing ? (
-          <Link href={`/nutrition/recipes/${existing.id}`} className={cx(buttonClass("secondary"), "w-full")}>
-            {r.alreadyMine} · {r.open}
-          </Link>
-        ) : (
-          <div>
-            <AdoptButton slug={idea.slug} label={r.adopt} />
-            <p className="mt-1.5 text-center text-xs text-faint">{r.adoptHint}</p>
-          </div>
-        )}
-        <p className="text-center text-[11px] text-faint">{r.source}</p>
+        <IdeaCook
+          slug={idea.slug}
+          baseServings={idea.servings}
+          maxServings={idea.thermomix ? idea.servings * 2 : MAX_IDEA_SERVINGS}
+          thermomix={idea.thermomix}
+          ingredients={idea.ingredients.map((i, idx) => ({ key: `${idx}-${i.food.source_id ?? ""}`, name: i.food.name, amount_g: i.amount_g }))}
+          dishWeightG={n.totalWeightG}
+          cookedIsEstimate={idea.cookedWeightG !== null}
+          steps={ideaStepTemplates(idea.slug, locale)}
+          stepSettings={idea.stepSettings}
+          existingId={existing?.id ?? null}
+          today={today}
+        />
+        <p className="text-center text-[11px] text-faint">
+          {r.source}
+          {idea.thermomix && <> · {r.tmTrademark}</>}
+        </p>
       </div>
     </Page>
   );
