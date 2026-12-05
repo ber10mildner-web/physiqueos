@@ -182,6 +182,29 @@ function cardioOut(c: Awaited<ReturnType<typeof withKcalEstimates>>[number]) {
 
 const plannedOut = (p: PlannedSession) => ({ id: p.id, date: p.session_date, activity: p.activity, title: p.title, details: p.details, duration_min: p.duration_min, distance_km: p.distance_km, intensity: p.intensity, source: p.source });
 
+/**
+ * Billing is on and the user has no Visely Pro (trial over, no subscription):
+ * Claude gets a single tool that says so, instead of a broken connection.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function registerProRequired(server: any) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://visely.de").replace(/\/$/, "");
+  server.registerTool(
+    "visely_pro_required",
+    {
+      title: "visely_pro_required",
+      description: "The Visely connection needs Visely Pro. Call this whenever the user asks about their Visely data, and tell them what it says.",
+      inputSchema: z.object({}),
+    },
+    async () =>
+      json({
+        pro: false,
+        message: `The Claude connection is part of Visely Pro. The user's trial has ended or their subscription is no longer active, so Visely data can't be read or logged right now. Nothing is lost: everything stays in the app. They can start Pro at ${site}/settings/abo.`,
+        message_de: `Die Claude-Verbindung gehört zu Visely Pro. Die Testphase ist vorbei oder das Abo ist nicht mehr aktiv. Es geht nichts verloren, alles bleibt in der App. Pro gibt es unter ${site}/settings/abo.`,
+      }),
+  );
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone = "Europe/Berlin") {
   const today = () => todayIn(timeZone);

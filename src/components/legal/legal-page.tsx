@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { billingConfigured } from "@/lib/billing/plan";
 
 // Shared frame for the public legal pages (German only, like the waitlist page).
 export function LegalPage({ title, draft, children }: { title: string; draft: boolean; children: ReactNode }) {
@@ -23,14 +24,29 @@ export function LegalPage({ title, draft, children }: { title: string; draft: bo
 }
 
 export function LegalLinks({ className }: { className?: string }) {
+  // Terms, withdrawal and the cancel button (§ 312k BGB) only matter once Visely Pro can be bought.
+  const billing = billingConfigured(process.env);
   return (
-    <nav className={`flex gap-5 text-xs text-faint ${className ?? ""}`}>
+    <nav className={`flex flex-wrap gap-x-5 gap-y-2 text-xs text-faint ${className ?? ""}`}>
       <Link href="/impressum" className="underline-offset-2 hover:underline">
         Impressum
       </Link>
       <Link href="/datenschutz" className="underline-offset-2 hover:underline">
         Datenschutz
       </Link>
+      {billing && (
+        <>
+          <Link href="/agb" className="underline-offset-2 hover:underline">
+            AGB
+          </Link>
+          <Link href="/widerruf" className="underline-offset-2 hover:underline">
+            Widerruf
+          </Link>
+          <Link href="/kuendigen" className="font-medium text-muted underline underline-offset-2">
+            Verträge hier kündigen
+          </Link>
+        </>
+      )}
     </nav>
   );
 }

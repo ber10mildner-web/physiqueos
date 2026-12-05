@@ -6,6 +6,7 @@
  */
 export const EXPORT_TABLES: { table: string; owner: "id" | "user_id"; columns?: string }[] = [
   { table: "profiles", owner: "id" },
+  { table: "billing", owner: "user_id", columns: "comp, trial_ends_at, status, plan, current_period_end, cancel_at_period_end, updated_at" },
   { table: "nutrition_goals", owner: "user_id" },
   { table: "foods", owner: "user_id" },
   { table: "diary_entries", owner: "user_id" },

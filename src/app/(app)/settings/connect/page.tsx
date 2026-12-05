@@ -5,9 +5,11 @@ import { check } from "@/lib/data/core";
 import { Card, Notice, Page, PageHeader, SectionTitle } from "@/components/ui";
 import { ConnectForm, TokenList } from "./connect-form";
 import { VoiceSetup } from "@/components/claude-connect";
+import { getPlan } from "@/lib/billing/server";
+import { ProTeaser } from "@/components/pro-teaser";
 
 export default async function ConnectPage() {
-  const { t } = await getI18n();
+  const [{ t }, plan] = await Promise.all([getI18n(), getPlan()]);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("api_tokens")
@@ -24,9 +26,13 @@ export default async function ConnectPage() {
           <p className="text-sm text-muted">{t.connect.intro}</p>
         </Card>
         {!isAdminConfigured() && <Notice tone="warn">{t.connect.serverMissing}</Notice>}
-        <Card>
-          <ConnectForm />
-        </Card>
+        {plan.pro ? (
+          <Card>
+            <ConnectForm />
+          </Card>
+        ) : (
+          <ProTeaser title={t.billing.lockedTitle} text={t.billing.lockedConnect} cta={t.billing.seePro} />
+        )}
         <Card>
           <SectionTitle>{t.connect.existing}</SectionTitle>
           <TokenList tokens={data ?? []} />
