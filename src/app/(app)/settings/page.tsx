@@ -71,7 +71,10 @@ export default async function SettingsPage() {
               href: "/settings/sport",
               icon: Activity,
               title: t.sport.title,
-              hint: sport.sport_type ? [t.sport.types[sport.sport_type], sport.sport_goal].filter(Boolean).join(" · ") : t.sport.hintNone,
+              hint:
+                sport.sport_types.length || sport.custom_sports.length
+                  ? [[...sport.sport_types.map((x) => t.sport.types[x]), ...sport.custom_sports].join(", "), sport.sport_goal].filter(Boolean).join(" · ")
+                  : t.sport.hintNone,
             },
             { href: "/settings/profile", icon: Ruler, title: h.profileTitle, hint: h.profileHint },
             // Visely Pro only shows up once payments are switched on.

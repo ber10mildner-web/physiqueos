@@ -1,12 +1,28 @@
 import "server-only";
 import { z } from "zod";
-import { ctxOr, type Ctx } from "./core";
+import { ctxOr, missingColumn, type Ctx } from "./core";
 import type { Result } from "./mutations";
 import { dateSchema } from "./mutations";
-import { INTENSITIES, PLANNED_ACTIVITIES, SPORT_TYPES, isSportType, type PlannedSession, type SportType } from "@/lib/sport";
+import {
+  INTENSITIES,
+  MAX_CUSTOM_SPORTS,
+  PLANNED_ACTIVITIES,
+  SPORT_TYPES,
+  combinedSport,
+  isSportType,
+  normalizeCustomSports,
+  normalizeSportTypes,
+  type PlannedSession,
+  type SportType,
+} from "@/lib/sport";
 
 export interface SportProfile {
+  /** Everything the user picked under "Was machst du?" (several allowed). */
+  sport_types: SportType[];
+  /** The picks combined into one type, which the rest of Visely works with (see combinedSport). */
   sport_type: SportType | null;
+  /** Own sports the user added, e.g. "Volleyball"; they can log sessions of them. */
+  custom_sports: string[];
   /** The exact goal in the user's words, e.g. "In 3 Monaten 50 km laufen". */
   sport_goal: string | null;
   sport_goal_date: string | null;
@@ -14,18 +30,24 @@ export interface SportProfile {
   sport_note: string | null;
 }
 
-export const EMPTY_SPORT: SportProfile = { sport_type: null, sport_goal: null, sport_goal_date: null, sport_note: null };
+export const EMPTY_SPORT: SportProfile = { sport_types: [], sport_type: null, custom_sports: [], sport_goal: null, sport_goal_date: null, sport_note: null };
 
-/** Sport type and goal. Empty (not an error) before the migration has run. */
+/** Sport types and goal. Empty (not an error) before the migrations have run. */
 export async function getSportProfile(ctx?: Ctx): Promise<SportProfile> {
   const { supabase, userId } = await ctxOr(ctx);
-  const { data, error } = await supabase.from("profiles").select("sport_type, sport_goal, sport_goal_date, sport_note").eq("id", userId).maybeSingle();
+  let { data, error } = await supabase.from("profiles").select("sport_type, sport_types, custom_sports, sport_goal, sport_goal_date, sport_note").eq("id", userId).maybeSingle();
+  if (missingColumn(error)) ({ data, error } = await supabase.from("profiles").select("sport_type, sport_goal, sport_goal_date, sport_note").eq("id", userId).maybeSingle());
   if (error || !data) return EMPTY_SPORT;
+  const row = data as Record<string, unknown>;
+  // Older rows only have the single sport_type.
+  const types = normalizeSportTypes(Array.isArray(row.sport_types) && row.sport_types.length ? row.sport_types : isSportType(row.sport_type) ? [row.sport_type] : []);
   return {
-    sport_type: isSportType(data.sport_type) ? data.sport_type : null,
-    sport_goal: data.sport_goal ?? null,
-    sport_goal_date: data.sport_goal_date ?? null,
-    sport_note: data.sport_note ?? null,
+    sport_types: types,
+    sport_type: combinedSport(types),
+    custom_sports: normalizeCustomSports(row.custom_sports),
+    sport_goal: (row.sport_goal as string | null) ?? null,
+    sport_goal_date: (row.sport_goal_date as string | null) ?? null,
+    sport_note: (row.sport_note as string | null) ?? null,
   };
 }
 
@@ -38,17 +60,40 @@ const text = (max: number) =>
     .transform((v) => v || null);
 
 export const sportSchema = z.object({
-  sport_type: z.enum(SPORT_TYPES).nullable(),
+  sport_types: z.array(z.enum(SPORT_TYPES)).max(SPORT_TYPES.length),
+  custom_sports: z.array(z.string().trim().min(1).max(40)).max(MAX_CUSTOM_SPORTS).optional(),
   sport_goal: text(300),
   sport_goal_date: dateSchema.nullable(),
   sport_note: text(2000),
 });
 
-export async function saveSportProfile(input: z.input<typeof sportSchema>, ctx?: Ctx): Promise<Result> {
+export type SportInput = z.input<typeof sportSchema>;
+
+export async function saveSportProfile(input: SportInput, ctx?: Ctx): Promise<Result> {
   const parsed = sportSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { supabase, userId } = await ctxOr(ctx);
-  const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
+  const types = normalizeSportTypes(parsed.data.sport_types);
+  const base = { sport_type: combinedSport(types), sport_goal: parsed.data.sport_goal, sport_goal_date: parsed.data.sport_goal_date, sport_note: parsed.data.sport_note };
+  const row = { ...base, sport_types: types, ...(parsed.data.custom_sports ? { custom_sports: normalizeCustomSports(parsed.data.custom_sports) } : {}) };
+  let { error } = await supabase.from("profiles").update(row).eq("id", userId);
+  // Before the multi-sport migration: keep the combined type at least.
+  if (missingColumn(error)) ({ error } = await supabase.from("profiles").update(base).eq("id", userId));
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+/** Adds an own sport to the user's list (when they log a session of a new one). */
+export async function addCustomSport(name: string, ctx?: Ctx): Promise<Result> {
+  const clean = normalizeCustomSports([name])[0];
+  if (!clean) return { ok: false, error: "invalid" };
+  const cur = await getSportProfile(ctx);
+  if (cur.custom_sports.some((s) => s.toLowerCase() === clean.toLowerCase())) return { ok: true };
+  if (cur.custom_sports.length >= MAX_CUSTOM_SPORTS) return { ok: false, error: "too_many" };
+  const { supabase, userId } = await ctxOr(ctx);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ custom_sports: [...cur.custom_sports, clean] })
+    .eq("id", userId);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 

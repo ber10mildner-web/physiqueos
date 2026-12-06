@@ -31,6 +31,8 @@ interface CardioLike {
   activity: string;
   duration_min: number;
   notes: string | null;
+  /** Own sport such as "Volleyball". */
+  sport_name?: string | null;
 }
 
 interface SessionLike {
@@ -158,7 +160,7 @@ export function scheduleFor(
   for (const w of workouts.filter((w) => !usedWorkouts.has(w.id)))
     items.push({ kind: "workout", id: w.id, name: w.name, status: w.finished_at ? "done" : "active" });
   for (const c of cardio.filter((c) => !usedCardio.has(c.id)))
-    items.push({ kind: "cardio", id: c.id, name: c.notes, activity: c.activity, minutes: c.duration_min, status: "done" });
+    items.push({ kind: "cardio", id: c.id, name: c.sport_name ?? c.notes, activity: c.activity, minutes: c.duration_min, status: "done" });
   return items;
 }
 

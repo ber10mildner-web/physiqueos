@@ -175,7 +175,7 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           {coach.goal.goal_note && <p className="mt-1 line-clamp-2 text-xs text-faint">{coach.goal.goal_note}</p>}
           <Link href="/settings/sport" className="mt-2 flex items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2 text-xs text-muted">
             <span className="min-w-0 flex-1 truncate">
-              {t.sport.sportGoalShort}: {sport.sport_goal ?? (sport.sport_type ? t.sport.types[sport.sport_type] : t.sport.notSet)}
+              {t.sport.sportGoalShort}: {sport.sport_goal ?? (sport.sport_types.length || sport.custom_sports.length ? [...sport.sport_types.map((x) => t.sport.types[x]), ...sport.custom_sports].join(", ") : t.sport.notSet)}
             </span>
             <ChevronRight className="size-4 shrink-0 text-faint" />
           </Link>

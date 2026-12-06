@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { check, ctxOr, num, type Ctx } from "./core";
+import { check, ctxOr, missingColumn, num, type Ctx } from "./core";
+import { addCustomSport } from "./sport";
+import { normalizeCustomSports } from "@/lib/sport";
 import { dateSchema, type Result } from "./mutations";
 import { CARDIO_ACTIVITIES, EQUIPMENT, MUSCLE_GROUPS, type CardioSession, type CardioTemplate, type ExerciseNote, type TrainingRating, type Exercise, type Workout, type WorkoutPlan, type WorkoutSet } from "./types";
 
@@ -268,12 +270,16 @@ export async function getSetsForExercises(exerciseIds: string[], ctx?: Ctx): Pro
   return (data ?? []).map(mapSet);
 }
 
-const CARDIO_COLUMNS =
+const CARDIO_COLUMNS_OLD =
   "id, session_date, activity, duration_min, distance_km, avg_hr, kcal, notes, source, feeling, energy, effort, rating_note, machine_minutes, machine_level, machine_floors, machine_steps, machine_kcal, machine_resistance, machine_watts, machine_meters, machine_photo_path, incline_pct, speed_kmh, template_id";
+
+/** sport_name (own sports) comes with the multi-sport migration; until then the old columns are read. */
+const CARDIO_COLUMNS = `${CARDIO_COLUMNS_OLD}, sport_name`;
 
 function mapCardio(r: Record<string, unknown>): CardioSession {
   return {
     ...(r as unknown as CardioSession),
+    sport_name: (r.sport_name as string | null | undefined) ?? null,
     duration_min: Number(r.duration_min),
     distance_km: num(r.distance_km),
     machine_minutes: num(r.machine_minutes),
@@ -286,12 +292,16 @@ function mapCardio(r: Record<string, unknown>): CardioSession {
 
 export async function listCardio(range: { from?: string; to?: string } = {}, ctx?: Ctx): Promise<CardioSession[]> {
   const { supabase, userId } = await ctxOr(ctx);
-  let q = supabase.from("cardio_sessions").select(CARDIO_COLUMNS).eq("user_id", userId);
-  if (range.from) q = q.gte("session_date", range.from);
-  if (range.to) q = q.lte("session_date", range.to);
-  const { data, error } = await q.order("session_date", { ascending: false }).limit(200);
+  const query = (cols: string) => {
+    let q = supabase.from("cardio_sessions").select(cols).eq("user_id", userId);
+    if (range.from) q = q.gte("session_date", range.from);
+    if (range.to) q = q.lte("session_date", range.to);
+    return q.order("session_date", { ascending: false }).limit(200);
+  };
+  let { data, error } = await query(CARDIO_COLUMNS);
+  if (missingColumn(error)) ({ data, error } = await query(CARDIO_COLUMNS_OLD));
   check(error, !ctx);
-  return (data ?? []).map(mapCardio);
+  return ((data ?? []) as unknown as Record<string, unknown>[]).map(mapCardio);
 }
 
 /** GPS route and headline values of cardio sessions (Garmin sync). Kept out of CARDIO_COLUMNS so the long route strings stay out of lists and the Claude connector. */
@@ -326,9 +336,11 @@ export async function listCardioRoutes(ids: string[], ctx?: Ctx): Promise<Record
 export async function getCardio(id: string, ctx?: Ctx): Promise<CardioSession | null> {
   if (!uuid.safeParse(id).success) return null;
   const { supabase, userId } = await ctxOr(ctx);
-  const { data, error } = await supabase.from("cardio_sessions").select(CARDIO_COLUMNS).eq("user_id", userId).eq("id", id).maybeSingle();
+  const one = (cols: string) => supabase.from("cardio_sessions").select(cols).eq("user_id", userId).eq("id", id).maybeSingle();
+  let { data, error } = await one(CARDIO_COLUMNS);
+  if (missingColumn(error)) ({ data, error } = await one(CARDIO_COLUMNS_OLD));
   check(error, !ctx);
-  return data ? mapCardio(data) : null;
+  return data ? mapCardio(data as unknown as Record<string, unknown>) : null;
 }
 
 const scale = z.number().int().min(1).max(10).nullable();
@@ -380,6 +392,8 @@ export async function setCardioMachine(id: string, input: Partial<MachineData> &
 export const cardioSchema = z.object({
   date: dateSchema,
   activity: z.enum(CARDIO_ACTIVITIES),
+  /** Own sport, e.g. "Volleyball": saved with activity "other" and added to the user's list. */
+  sport_name: z.string().trim().max(40).nullish(),
   duration_min: z.number().positive().max(1440),
   distance_km: z.number().min(0).max(1000).nullish(),
   avg_hr: z.number().int().min(30).max(250).nullish(),
@@ -396,8 +410,15 @@ export const cardioSchema = z.object({
 export async function addCardio(input: z.input<typeof cardioSchema>, ctx?: Ctx): Promise<Result> {
   const parsed = cardioSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { supabase, userId } = await ctxOr(ctx);
+  const c = await ctxOr(ctx);
+  const { supabase, userId } = c;
   const { date, ...rest } = parsed.data;
+  const sportName = normalizeCustomSports([rest.sport_name ?? ""])[0] ?? null;
+  if (sportName) {
+    rest.activity = "other";
+    rest.sport_name = sportName;
+    await addCustomSport(sportName, c);
+  } else delete rest.sport_name;
   // Only send optional columns that were given, so an upsert (Garmin) never wipes them.
   const row = Object.fromEntries(Object.entries({ ...rest, user_id: userId, session_date: date, source_id: rest.source_id ?? null }).filter(([, v]) => v !== undefined));
   const { error } = rest.source_id

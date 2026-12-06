@@ -148,7 +148,7 @@ export function GarminRouteView({ session, route }: { session: CardioSession; ro
   return (
     <RouteView
       route={{
-        name: session.notes,
+        name: session.sport_name ?? session.notes,
         activity: session.activity,
         startTime: route.start_time,
         polyline: route.route_polyline || null,

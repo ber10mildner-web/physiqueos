@@ -168,7 +168,15 @@ export function planReview(from: string, to: string, today: string, data: Review
       })),
     ...data.cardio
       .filter((c) => c.session_date >= from && c.session_date <= to && !usedCardio.has(c.id) && !(c.template_id && routineIds.has(c.template_id)))
-      .map((c) => ({ date: c.session_date, kind: "cardio" as const, id: c.id, name: c.notes, activity: c.activity, minutes: c.duration_min, km: c.distance_km ?? null })),
+      .map((c) => ({
+        date: c.session_date,
+        kind: "cardio" as const,
+        id: c.id,
+        name: c.sport_name ?? c.notes,
+        activity: c.activity,
+        minutes: c.duration_min,
+        km: c.distance_km ?? null,
+      })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   const count = (s: ReviewStatus) => items.filter((i) => i.status === s).length;
