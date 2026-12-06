@@ -177,7 +177,7 @@ export function ExerciseBlock({
     : suggestion.kind === "first"
       ? fmt(t.training.suggestFirst, { min: repMin, max: repMax })
       : suggestion.kind === "increase"
-        ? fmt(t.training.coachIncrease, { weight: kgText(suggestion.weight_kg), reps: suggestion.reps, from: kgText(suggestion.from_kg) })
+        ? fmt(t.training.coachIncrease, { weight: kgText(suggestion.weight_kg), reps: suggestion.reps, from: kgText(suggestion.from_kg), max: repMax })
         : suggestion.kind === "lighter"
           ? fmt(t.training.coachLighter, { weight: kgText(suggestion.weight_kg), reps: suggestion.reps, min: repMin, max: repMax })
           : suggestion.kind === "deload"
