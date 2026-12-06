@@ -1186,7 +1186,7 @@ const en: Dictionary = {
   homeLayout: {
     title: "Customise start page",
     hubHint: "Show or hide cards, change the order",
-    intro: "Choose which cards your start page shows and in which order. Warnings like \"losing too fast\" and the Sunday check-in always appear.",
+    intro: "Choose which cards your start page shows and in which order. The order stays the same every day. Only the \"losing too fast\" warning always appears at the top.",
     hint: "Without your own choice, Visely orders the cards by your kind of sport.",
     up: "Move up",
     down: "Move down",
@@ -1208,6 +1208,8 @@ const en: Dictionary = {
       gaps: "Nutrient hints",
       weight: "Weight",
       coach: "Calorie check",
+      checkin: "Weekly check-in (Sundays)",
+      planCheck: "Weekly plan check (Sun & Mon)",
       claude: "Analyse with Claude",
       learn: "Learn something new",
     },
