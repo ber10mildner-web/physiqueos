@@ -87,7 +87,7 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
   - Garmin-Abgleich ist inoffiziell und läuft über ein Skript am PC: für andere Nutzer offiziell über Strava oder die Garmin-Developer-API (nur für Firmen)
   - Gemeinsamer Produkt-Cache für Barcodes (seit 2026-11-24 gibt es einen geteilten Open-Food-Facts-Speicher; eigene Lebensmittel bleiben pro Nutzer)
   - Vercel Pro + Supabase Pro (Hobby/Free sind nicht für kommerzielle Nutzung bzw. haben Limits), Fehler-Monitoring, Backups
-  - Bezahlmodell (z. B. Abo über Stripe), falls nicht nur über Affiliate verdient wird
+  - [x] Bezahlmodell vorbereitet (2026-12-05): Visely Pro über Stripe Managed Payments, ausgeschaltet bis nach der Gewerbeanmeldung, siehe docs/BILLING.md
 - [ ] **ChatGPT als kritischer Zweitprüfer (Idee Leo, 2026-11-24, geparkt bis Werbung/Launch):** ChatGPT baut keinen Code, sondern prüft kritisch gegen. Claude macht Audits im Code mit echten Belegen, Leo gibt die Ergebnisse an ChatGPT weiter (Leo ist der Bote, keine direkte Verbindung möglich). ChatGPT hatte schon berechtigte Punkte: Garmins private API ist nicht für kommerzielle Nutzung, Datenschutz bei Gesundheitsdaten, Aktivitätskalorien doppelt gezählt. Einführen, wenn Werbung bzw. Launch startet.
 
 ## Ideen von Claude
@@ -193,6 +193,7 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 ## Strava-Strecken (2026-12-05, Leo)
 
 - [x] Strecke als Karte plus Eckdaten (Distanz, Zeit, Pace/Tempo, Höhenmeter, Puls) beim Öffnen einer Cardio-Einheit, live aus Strava (offizielle Anmeldung). Keine Detailauswertung, bewusst nur eine schöne Übersicht. Nichts aus Strava wird gespeichert oder an Claude gegeben (Strava-Regeln seit 2026: höchstens 7 Tage Cache, keine KI-Nutzung, kein eigener MCP mit Strava-Daten). Die Einheit selbst kommt weiter von Garmin, Health Connect oder manuell; Visely sucht die passende Strava-Aktivität am selben Tag (Garmin-ID, sonst Dauer/Distanz).
+- [x] **Strecken über den Garmin-Abgleich (2026-12-05):** Leo will kein Strava-Abo zahlen (Strava-API-Apps brauchen seit Juni 2026 ein Abo des Besitzers). Der Garmin-Abgleich holt jetzt pro Einheit die GPS-Strecke (Garmin activity details, max. 10 pro Abgleich, letzte 30 Tage) plus Höhenmeter, Maxpuls, Bewegungszeit und Startzeit; dieselbe Übersicht wie für Strava, ohne Abfrage beim Öffnen.
 - [ ] Echte Kartenkacheln unter der Strecke (z. B. MapLibre + OpenFreeMap, kostenlos), statt der gezeichneten Linie
 - [ ] Samsung Health / andere Uhren: GPS-Strecken über Health Connect (ExerciseRoute, muss pro Einheit freigegeben werden) in der Store-App; dann auch ohne Strava
 - [ ] Einheiten, die nur in Strava sind (keine Garmin-/Handy-Einheit), live in der Liste anzeigen (dürfen nicht dauerhaft gespeichert werden)
@@ -203,3 +204,14 @@ Gesammelte Ideen von Leo und Claude. Erledigtes wird abgehakt, nichts wird gelö
 - [ ] **Lernreihen (Idee Leo):** kleine Kurse zum Abhaken, z. B. „7 Tage Grundlagen Ernährung“, „5 Tage Krafttraining für Einsteiger“, „Triathlon-Start in 7 Tagen“, „Besser schlafen in 5 Tagen“. Pro Tag ein Eintrag mit einer kleinen Aufgabe („Heute: Eiweiß zu jeder Mahlzeit eintragen“), Fortschritt pro Reihe, Abschluss mit „Mit Claude auswerten“ (Claude schaut, ob sich in den Daten etwas verändert hat).
   - **Ausbaustufen:** Fortschritt erst auf dem Handy speichern (ohne Datenbank), später in Supabase, damit er auf allen Geräten gleich ist. Reihen passend zur Sportart vorschlagen. Optional eine Push-Erinnerung für den nächsten Tag.
   - **Inhalte:** sachlich, mit Faustregeln statt Versprechen, keine Heil- oder Gesundheitsversprechen, Hinweis „kein Ersatz für ärztlichen Rat“. Vor dem Launch die Texte einmal gegenlesen lassen (z. B. Ökotrophologe oder Sportwissenschaftler).
+
+## COROS und andere Uhren (2026-12-05, Leo)
+
+- [~] **COROS über das Handy (geht mit der Store-App schon):** Die COROS-App gibt Einheiten an Apple Health (iPhone) bzw. Health Connect (Android) weiter, und der native Visely-Abgleich liest dort Schritte, Schlaf, Puls und Einheiten. Die GPS-Strecke kommt auf diesem Weg meist nicht an. Offen: auf Android testen, was COROS wirklich an Health Connect teilt.
+- [ ] **COROS direkt über die offizielle Partner-API:** nur nach Antrag als Partner (ähnlich wie Garmin), damit kämen auch Strecken und genauere Trainingsdaten. Erst nach dem Gewerbe angehen.
+- [ ] **Hinweis „Welche Uhr hast du?“ in Einstellungen/Einrichtung:** je nach Marke (Garmin, COROS, Apple Watch, Polar, Samsung …) kurz zeigen, welcher Weg passt und was ankommt (z. B. „COROS: über Apple Health/Health Connect, Strecken noch nicht“).
+
+## Einkaufsliste und Familien-Rezepte (2026-12-05, Leo: Einkaufsliste gefällt, erst mal geparkt)
+
+- [ ] Einkaufsliste: Rezepte für die Woche auswählen (Rezeptideen **und** eigene gespeicherte Rezepte, z. B. Mamas Thermomix-Gerichte), Portionen pro Rezept einstellen, gleiche Zutaten werden zusammengezählt (z. B. 3 × Zwiebel → 450 g), nach Bereichen sortiert (Obst & Gemüse, Kühlregal, Vorrat), abhaken beim Einkaufen. Leos Einwand: Die mitgelieferte Rezeptauswahl ist noch klein (29 Ideen); lohnt sich vor allem mit eigenen Rezepten oder nach „Mehr Rezeptideen“.
+- [ ] Familien-Rezepte teilen: Ein Familienmitglied legt ein Rezept einmal an, alle anderen Konten der Familie sehen es und tragen nur ihre Portion ein (Familie per Einladungslink, eigene Tabelle mit RLS über die Familie).

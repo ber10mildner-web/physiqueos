@@ -13,6 +13,9 @@ import { WeightChart } from "./weight-chart";
 import { BodyGoalForm } from "./body-goal-form";
 import { WaistCard } from "./waist-form";
 import { CheckinCard } from "@/components/checkin-card";
+import { ProTeaser } from "@/components/pro-teaser";
+import { getPlan } from "@/lib/billing/server";
+import { Lock } from "lucide-react";
 import { loadProgress } from "@/lib/progress-data";
 import { goalLabel } from "@/lib/body/goal-label";
 import { GoalStatus } from "@/components/goal-status";
@@ -33,7 +36,11 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
   const { t, locale } = await getI18n();
   const today = await getToday();
   const sp = await searchParams;
-  const range: RangeKey = typeof sp.range === "string" && sp.range in RANGES ? (sp.range as RangeKey) : "90";
+  const { pro } = await getPlan();
+  // Without Pro (only once billing is on) history stops at 90 days.
+  const proRange = (r: RangeKey) => r === "365" || r === "all";
+  const asked: RangeKey = typeof sp.range === "string" && sp.range in RANGES ? (sp.range as RangeKey) : "90";
+  const range: RangeKey = !pro && proRange(asked) ? "90" : asked;
   const days = RANGES[range];
   const from = days ? addDays(today, -days + 1) : undefined;
   await ensureRoutines(today);
@@ -93,11 +100,13 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
             {(Object.keys(RANGES) as RangeKey[]).map((r) => (
               <Link
                 key={r}
-                href={`/body?range=${r}`}
+                href={!pro && proRange(r) ? "/settings/abo" : `/body?range=${r}`}
+                aria-label={!pro && proRange(r) ? t.billing.lockedRange : undefined}
                 replace
                 scroll={false}
                 className={cx("flex h-8 items-center justify-center rounded-xl text-[13px] font-medium", r === range ? "bg-surface-3 text-text" : "text-muted")}
               >
+                {!pro && proRange(r) && <Lock className="mr-1 size-3" aria-hidden="true" />}
                 {{ "30": t.body.range30, "90": t.body.range90, "365": t.body.range365, all: t.body.rangeAll }[r]}
               </Link>
             ))}
@@ -132,7 +141,11 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
           )}
         </Card>
 
-        <CheckinCard progress={progress} goalLabel={null} t={t} locale={locale} />
+        {pro ? (
+          <CheckinCard progress={progress} goalLabel={null} t={t} locale={locale} />
+        ) : (
+          <ProTeaser title={t.billing.lockedTitle} text={t.billing.lockedCheckin} cta={t.billing.seePro} />
+        )}
 
 
         <div id="waist" className="scroll-mt-4">

@@ -7,7 +7,7 @@ import { PHOTO_BUCKET, getLatestWeight } from "@/lib/data";
 import { withKcalEstimates } from "@/lib/cardio";
 import { addDays, formatDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
-import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
+import { listCardio, listCardioRoutes, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
 import { ensureRoutines } from "@/lib/data/routines";
 import { volume, workoutMinutes } from "@/lib/training/calc";
 import { Card, EmptyState, Page, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
@@ -55,6 +55,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
       }
     : null;
   const shown = cardio.slice(0, 15);
+  const routes = await listCardioRoutes(shown.map((c) => c.id));
   const photoPaths = shown.filter((c) => c.machine_photo_path).map((c) => c.machine_photo_path!);
   const photoUrls: Record<string, string> = {};
   if (photoPaths.length) {
@@ -191,7 +192,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
             </a>
             <div className="mt-5 border-t border-line pt-4">
               <div className="mb-1 text-sm font-medium">{t.training.recentCardio}</div>
-              <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} strava={Boolean(stravaConn)} />
+              <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} strava={Boolean(stravaConn)} routes={routes} />
             </div>
           </Card>
         </div>

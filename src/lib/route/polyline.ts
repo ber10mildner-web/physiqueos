@@ -49,3 +49,34 @@ export function routePath(points: [number, number][], width: number, height: num
   const d = xy.map(([x, y], k) => `${k ? "L" : "M"}${x} ${y}`).join(" ");
   return { d, start: xy[0], end: xy[xy.length - 1] };
 }
+
+/** Encodes [lat, lng] pairs as a Google encoded polyline (5 decimals). Pure (tested). */
+export function encodePolyline(points: [number, number][]): string {
+  const enc = (v: number) => {
+    let x = v < 0 ? ~(v << 1) : v << 1;
+    let s = "";
+    while (x >= 0x20) {
+      s += String.fromCharCode((0x20 | (x & 0x1f)) + 63);
+      x >>= 5;
+    }
+    return s + String.fromCharCode(x + 63);
+  };
+  let pLat = 0;
+  let pLng = 0;
+  let out = "";
+  for (const [lat, lng] of points) {
+    const a = Math.round(lat * 1e5);
+    const b = Math.round(lng * 1e5);
+    out += enc(a - pLat) + enc(b - pLng);
+    pLat = a;
+    pLng = b;
+  }
+  return out;
+}
+
+/** Keeps at most `max` points, evenly spaced, always including the first and last. */
+export function thinPoints<T>(points: T[], max: number): T[] {
+  if (points.length <= max) return points;
+  const step = (points.length - 1) / (max - 1);
+  return Array.from({ length: max }, (_, i) => points[Math.round(i * step)]);
+}

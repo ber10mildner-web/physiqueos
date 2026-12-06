@@ -1,5 +1,7 @@
 # Rechtsseiten: Impressum und Datenschutz
 
+Für Bezahlung, AGB, Widerruf und den Kündigungsknopf siehe `docs/BILLING.md`.
+
 Öffentliche Seiten (ohne Login): `/impressum` und `/datenschutz`. Verlinkt auf der Warteliste, beim Login und unten in den Einstellungen. Deutsch, wie die Warteliste.
 
 ## Betreiberangaben (Vercel → Settings → Environment Variables)

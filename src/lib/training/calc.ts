@@ -58,9 +58,9 @@ export function workoutMinutes(startedAt: string, finishedAt: string | null): nu
 
 export type Coach =
   | { kind: "first" }
-  /** All working sets at the top weight reached the top of the range: go up one step. */
+  /** The best set at the top weight reached the top of the range: go up one step. */
   | { kind: "increase"; weight_kg: number; reps: number; from_kg: number }
-  /** Same weight, one more rep than last time (up to the top of the range). */
+  /** Same weight, one more rep than the best set last time (up to the top of the range). */
   | { kind: "reps"; weight_kg: number; reps: number }
   /** Last time no set reached the bottom of the range: one step lighter. */
   | { kind: "lighter"; weight_kg: number; reps: number }
@@ -86,14 +86,16 @@ export function coachNext(sessions: SetLike[][], repMin: number, repMax: number,
   const last = tops[0];
   if (!last) return { kind: "first" };
   const step = loadStep(equipment);
-  const lowest = Math.min(...last.reps);
   const highest = Math.max(...last.reps);
 
   if (step === 0) {
     // Bodyweight: only reps can go up.
     return { kind: "reps", weight_kg: last.weight, reps: highest + 1 };
   }
-  if (lowest >= repMax) return { kind: "increase", weight_kg: roundToStep(last.weight + step, step / 2), reps: repMin, from_kg: last.weight };
+  if (highest >= repMax) {
+    const next = roundToStep(last.weight + step, step / 2);
+    return { kind: "increase", weight_kg: next, reps: repsAfterIncrease(last.weight, highest, next, repMin, repMax), from_kg: last.weight };
+  }
   if (highest < repMin && last.weight - step > 0) return { kind: "lighter", weight_kg: roundToStep(last.weight - step, step / 2), reps: repMin };
 
   // Stall: the last three sessions at the same weight without more total reps.
@@ -105,7 +107,17 @@ export function coachNext(sessions: SetLike[][], repMin: number, repMax: number,
       if (lighter < last.weight) return { kind: "deload", weight_kg: lighter, reps: repMax, sessions: 3 };
     }
   }
-  return { kind: "reps", weight_kg: last.weight, reps: Math.min(repMax, lowest + 1) };
+  return { kind: "reps", weight_kg: last.weight, reps: Math.min(repMax, highest + 1) };
+}
+
+/**
+ * Realistic target after a weight step: the reps that keep the estimated max (Epley) of last
+ * time's best set, kept inside the range and below its top (otherwise the step was too small to count).
+ */
+function repsAfterIncrease(weight: number, reps: number, next: number, repMin: number, repMax: number): number {
+  const e1rm = weight * (1 + reps / 30);
+  const est = Math.floor(30 * (e1rm / next - 1) + 1e-6);
+  return Math.max(repMin, Math.min(repMax - 1, est));
 }
 
 export interface StrengthPoint {

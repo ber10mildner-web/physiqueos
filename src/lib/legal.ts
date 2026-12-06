@@ -48,4 +48,7 @@ export function legalOperator(): { operator: LegalOperator; complete: boolean } 
 }
 
 /** Date of the current version of the privacy policy (update with every content change). */
-export const PRIVACY_VERSION_DATE = "29.11.2026";
+export const PRIVACY_VERSION_DATE = "05.12.2026";
+
+/** Date of the current version of the terms (AGB), update with every content change. */
+export const TERMS_VERSION_DATE = "05.12.2026";

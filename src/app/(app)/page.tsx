@@ -28,6 +28,7 @@ import { eatenFoods, suggestGapFoods } from "@/lib/nutrition/gap-foods";
 import { loadCoach } from "@/lib/coach";
 import { CoachCard } from "@/components/coach-card";
 import { CheckinCard } from "@/components/checkin-card";
+import { getPlan } from "@/lib/billing/server";
 import { loadProgress } from "@/lib/progress-data";
 import { goalLabel } from "@/lib/body/goal-label";
 import { isoWeekday } from "@/lib/nutrition/goal-days";
@@ -51,6 +52,7 @@ import { allLessons, dayNumber, lessonList } from "@/lib/learn/pick";
 export default async function DashboardPage() {
   const { t, locale } = await getI18n();
   const today = await getToday();
+  const plan = await getPlan();
   const tomorrow = addDays(today, 1);
   const monday = startOfWeek(today);
   // 28 days back for the calorie check; also covers this week and the nutrient hints.
@@ -268,7 +270,10 @@ export default async function DashboardPage() {
         day={dayNumber(today)}
       />
     ),
-    coach: <CoachCard coach={coach} />,
+    coach: plan.pro ? <CoachCard coach={coach} /> : null,
+    // Sundays only (weekly check-in) and Sundays/Mondays (plan vs. done), in their own fixed slot
+    checkin: plan.pro && progress ? <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" /> : null,
+    planCheck: planCheck && planCheck.totals.planned > 0 ? <PlanReviewCard review={planCheck} today={today} t={t} locale={locale} compact /> : null,
     claude: (
       <Card>
         <SectionTitle>
@@ -295,19 +300,14 @@ export default async function DashboardPage() {
       </Card>
     ),
   };
-  // Warnings always show, on top: losing too fast, and the check-in on Sundays.
-  const alerts = (
-    <>
-      {/* on Sundays the check-in already says "too fast" */}
-      {progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" && (
-        <Link href="/body" className="block">
-          <FastLossWarning warning={coach.fastLoss} t={t} locale={locale} compact />
-        </Link>
-      )}
-      {progress && <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" />}
-      {planCheck && planCheck.totals.planned > 0 && <PlanReviewCard review={planCheck} today={today} t={t} locale={locale} compact />}
-    </>
-  );
+  // Only the "losing too fast" warning sits on top; everything else keeps its fixed slot.
+  const alerts =
+    progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" ? (
+      // on Sundays the check-in already says "too fast"
+      <Link href="/body" className="block">
+        <FastLossWarning warning={coach.fastLoss} t={t} locale={locale} compact />
+      </Link>
+    ) : null;
   // Order: the user's own layout (Settings > Startseite anpassen), else by kind of sport.
   const order = homeOrder(sportType, homeLayout);
 
