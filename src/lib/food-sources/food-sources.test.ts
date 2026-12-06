@@ -161,9 +161,9 @@ describe("offGet retry", () => {
     calls = 0;
     const limited = (async () => {
       calls++;
-      return new Response("", { status: 429 });
+      return new Response("", { status: 429, headers: { "Retry-After": "42" } });
     }) as unknown as typeof fetch;
-    await expect(offGet("https://x", 1000, 0, limited)).rejects.toThrow("HTTP 429");
+    await expect(offGet("https://x", 1000, 0, limited)).rejects.toMatchObject({ message: "HTTP 429", rateLimited: true, retryAfterS: 42 });
     expect(calls).toBe(1);
 
     const missing = (async () => new Response("", { status: 404 })) as unknown as typeof fetch;

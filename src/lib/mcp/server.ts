@@ -35,11 +35,11 @@ import { hasMachineData } from "@/lib/training/cardio-kcal";
 import { PHOTO_BUCKET } from "@/lib/data";
 import { CARDIO_ACTIVITIES, DAY_TAGS, SKIN_AREAS } from "@/lib/data/types";
 import { periodSummary } from "@/lib/summary";
-import { lookupOffProduct, searchOffCached } from "@/lib/food-sources/off-cache-store";
-import { searchUsda } from "@/lib/food-sources/usda";
+import { lookupOffProduct, lookupUsdaFood, searchOffCached, searchUsdaCached } from "@/lib/food-sources/off-cache-store";
 import { getBasicFood, isBasicSourceId, searchBasic } from "@/lib/food-sources/basic";
 import type { FoodCandidate } from "@/lib/food-sources/types";
-import { BARCODE_RE } from "@/lib/food-sources/types";
+import { BARCODE_RE, SourceUnavailableError } from "@/lib/food-sources/types";
+import { sourceErrorMessage } from "./source-errors";
 import { NUTRIENT_KEYS, NUTRIENTS, sanitizeNutrients } from "@/lib/nutrition/nutrients";
 import { sumItems } from "@/lib/nutrition/calc";
 import { recipeNutrition } from "@/lib/nutrition/recipe";
@@ -62,6 +62,7 @@ NEVER invent nutritional values. Use values from search_foods / lookup_barcode r
 A food result with "warning" has calories that don't fit its macros (usually a typo in Open Food Facts): tell the user and prefer another match or the corrected value.
 
 Recipe photos: read the ingredient list and amounts, look up each ingredient with search_foods (prefer the user's library, then "basic" for whole/unprocessed foods like fruit, vegetables, rice or eggs, then Open Food Facts for branded products, then USDA for anything else), show the user your matches and amounts, and only then call create_recipe. Ask for the cooked weight of the finished dish if the user knows it.
+If an external food database (Open Food Facts or USDA) reports a rate limit (HTTP 429), nothing was saved: don't retry immediately. Wait the retry_after_seconds it gives, or go on right away with matches from "mine"/"basic" or the per-100 g values search_foods already returned, passed as "manual".
 
 Meal photos (a photo of the plate, Visely has no in-app photo AI): name the visible components, estimate raw amounts from the user's eaten weight (fried/cooked foods lose water: say so and account for added fat), look each one up with search_foods, show the user the list clearly marked as an estimate, and log only after they confirm (log_food per component, or create_recipe + log_recipe for a mixed dish). Nutrition label photos: read only printed values per 100 g (convert from per-serving values with the printed serving size) and log them with log_food including the barcode when the user gives one.
 
@@ -101,6 +102,7 @@ const meal = z.enum(["breakfast", "pre_workout", "lunch", "post_workout", "dinne
 type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 const json = (value: unknown): { content: Content[] } => ({ content: [{ type: "text", text: JSON.stringify(value, null, 1) }] });
 const fail = (message: string) => ({ content: [{ type: "text" as const, text: message }], isError: true });
+
 
 function compactFood(f: FoodCandidate) {
   return {
@@ -147,8 +149,8 @@ async function resolveFood(ref: FoodRef, ctx: Ctx): Promise<FoodCandidate | stri
     return getBasicFood(ref.source_id) ?? `basic food ${ref.source_id} not found`;
   }
   if (ref.source === "usda" && ref.source_id) {
-    const hits = await searchUsda(ref.source_id, 5);
-    return hits.find((h) => h.source_id === ref.source_id) ?? `USDA food ${ref.source_id} not found – pass the food via search_foods result instead`;
+    // Usually cached by the search_foods call that found it, so USDA is not asked again.
+    return (await lookupUsdaFood(ref.source_id)) ?? `USDA food ${ref.source_id} not found – pass the food via search_foods result instead`;
   }
   if (ref.manual) {
     return {
@@ -217,6 +219,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
         await (routines ??= ensureRoutines(today(), ctx));
         return await handler(args);
       } catch (e) {
+        if (e instanceof SourceUnavailableError) return fail(sourceErrorMessage(e));
         return fail(`Error: ${(e as Error).message}`);
       }
     });
@@ -333,18 +336,24 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "search_foods",
-    "Search the user's library, Visely's basic foods (whole/unprocessed foods with German names, USDA SR28 values incl. fibre and vitamins; source \"usda\", source_id \"sr28-…\"), Open Food Facts (branded products, German names) and USDA (generic foods, English names, detailed micronutrients). Values per 100 g.",
+    "Search the user's library, Visely's basic foods (whole/unprocessed foods with German names, USDA SR28 values incl. fibre and vitamins; source \"usda\", source_id \"sr28-…\"), Open Food Facts (branded products, German names) and USDA (generic foods, English names, detailed micronutrients). Values per 100 g. Without sources, USDA is only asked when library and basic foods find fewer than 3 matches (its free quota is small); pass sources [\"usda\"] to ask it anyway.",
     z.object({ query: z.string().min(2).max(100), sources: z.array(z.enum(["mine", "basic", "openfoodfacts", "usda"])).optional() }),
     async ({ query, sources }: { query: string; sources?: string[] }) => {
       const want = (s: string) => !sources || sources.includes(s);
-      const [mine, off, usda] = await Promise.allSettled([
+      const basicHits = want("basic") ? searchBasic(query, "de", 6) : [];
+      const [mine, off] = await Promise.allSettled([
         want("mine") ? searchMyFoods(query, 10, ctx) : Promise.resolve([]),
         want("openfoodfacts") ? searchOffCached(query, "de", 8) : Promise.resolve([]),
-        want("usda") ? searchUsda(query, 6) : Promise.resolve([]),
       ]);
-      const v = (r: PromiseSettledResult<FoodCandidate[]>) => (r.status === "fulfilled" ? r.value.map(compactFood) : `unavailable: ${(r.reason as Error)?.message}`);
-      const basic = want("basic") ? searchBasic(query, "de", 6).map(compactFood) : [];
-      return json({ mine: v(mine), basic, openfoodfacts: v(off), usda: v(usda) });
+      const mineCount = mine.status === "fulfilled" ? mine.value.length : 0;
+      const askUsda = sources ? sources.includes("usda") : basicHits.length + mineCount < 3;
+      const [usda] = await Promise.allSettled([askUsda ? searchUsdaCached(query, 6) : Promise.resolve([])]);
+      const v = (r: PromiseSettledResult<FoodCandidate[]>) => {
+        if (r.status === "fulfilled") return r.value.map(compactFood);
+        const e = r.reason as Error;
+        return e instanceof SourceUnavailableError && e.rateLimited ? `unavailable: rate limit (HTTP 429), retry_after_seconds ${e.retryAfterS ?? 60}` : `unavailable: ${e?.message}`;
+      };
+      return json({ mine: v(mine), basic: basicHits.map(compactFood), openfoodfacts: v(off), usda: askUsda ? v(usda) : "not asked (enough matches above; pass sources [\"usda\"] to ask)" });
     },
   );
 
@@ -501,7 +510,13 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
     async (a: { name: string; notes?: string; cooked_weight_g?: number; servings?: number; ingredients: (FoodRef & { amount_g: number })[] }) => {
       const resolved = [];
       for (const ing of a.ingredients) {
-        const food = await resolveFood(ing, ctx);
+        let food: Awaited<ReturnType<typeof resolveFood>>;
+        try {
+          food = await resolveFood(ing, ctx);
+        } catch (e) {
+          if (e instanceof SourceUnavailableError) return fail(sourceErrorMessage(e, `ingredient ${ing.source ?? ""} ${ing.source_id ?? ing.barcode ?? ""}`.replace(/\s+/g, " ").trim()));
+          throw e;
+        }
         if (typeof food === "string") return fail(`Ingredient: ${food}`);
         if (food.source === "recipe") return fail("Recipes cannot contain recipes");
         resolved.push({ food: { ...food, source: food.source as "openfoodfacts" | "usda" | "custom" }, amount_g: ing.amount_g });

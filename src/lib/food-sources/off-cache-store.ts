@@ -9,6 +9,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchOffProduct, searchOff } from "./openfoodfacts";
 import { createOffCache, type CacheRow, type Locale, type OffCacheStore } from "./off-cache";
+import { fetchUsdaFood, searchUsda } from "./usda";
+import { createUsdaCache } from "./usda-cache";
 import type { FoodCandidate } from "./types";
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -40,10 +42,20 @@ function supabaseStore(): OffCacheStore | null {
 }
 
 let cache: ReturnType<typeof createOffCache> | null = null;
-const instance = () => (cache ??= createOffCache(supabaseStore(), { product: fetchOffProduct, search: searchOff }));
+let usdaCache: ReturnType<typeof createUsdaCache> | null = null;
+let store: OffCacheStore | null | undefined;
+const getStore = () => (store === undefined ? (store = supabaseStore()) : store);
+const instance = () => (cache ??= createOffCache(getStore(), { product: fetchOffProduct, search: searchOff }));
+const usdaInstance = () => (usdaCache ??= createUsdaCache(getStore(), { food: fetchUsdaFood, search: searchUsda }));
 
 /** Barcode lookup on Open Food Facts through the cache. */
 export const lookupOffProduct = (code: string, locale: Locale = "de") => instance().lookupProduct(code, locale);
 
 /** Open Food Facts search through the cache. */
 export const searchOffCached = (query: string, locale: Locale = "de", pageSize = 15) => instance().search(query, locale, pageSize);
+
+/** USDA search through the cache (USDA's DEMO_KEY allows only a few requests per hour). */
+export const searchUsdaCached = (query: string, pageSize = 10) => usdaInstance().search(query, pageSize);
+
+/** One USDA food by FDC id: from the cache (filled by searches) or a single USDA request. */
+export const lookupUsdaFood = (fdcId: string) => usdaInstance().lookupFood(fdcId);

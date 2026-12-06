@@ -9,7 +9,7 @@
  * - The key is used server-side only (env USDA_API_KEY).
  */
 import { NUTRIENTS, NUTRIENT_KEYS, unitFactor, type NutrientMap } from "@/lib/nutrition/nutrients";
-import { SourceUnavailableError, type FoodCandidate } from "./types";
+import { parseRetryAfter, SourceUnavailableError, type FoodCandidate } from "./types";
 
 const BASE = "https://api.nal.usda.gov/fdc/v1";
 
@@ -70,22 +70,41 @@ export function mapUsdaFood(f: UsdaFood): FoodCandidate {
   };
 }
 
-export async function searchUsda(query: string, pageSize = 10): Promise<FoodCandidate[]> {
-  const key = process.env.USDA_API_KEY || "DEMO_KEY";
-  const params = new URLSearchParams({ query, pageSize: String(pageSize) });
-  params.append("dataType", "Foundation");
-  params.append("dataType", "SR Legacy");
+const apiKey = () => process.env.USDA_API_KEY || "DEMO_KEY";
+
+async function usdaGet(url: string): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}/foods/search?${params}`, {
-      headers: { "X-Api-Key": key, Accept: "application/json" },
+    res = await fetch(url, {
+      headers: { "X-Api-Key": apiKey(), Accept: "application/json" },
       signal: AbortSignal.timeout(10000),
       next: { revalidate: 86_400 },
     });
   } catch (e) {
     throw new SourceUnavailableError("usda", (e as Error).message);
   }
-  if (!res.ok) throw new SourceUnavailableError("usda", `HTTP ${res.status}`);
+  if (res.ok || res.status === 404) return res;
+  // api.data.gov answers 429 when the key's hourly budget is used up (DEMO_KEY: a few dozen per hour, shared per IP).
+  const retryAfter = res.status === 429 ? (parseRetryAfter(res.headers.get("retry-after")) ?? 3600) : undefined;
+  throw new SourceUnavailableError("usda", `HTTP ${res.status}`, res.status, retryAfter);
+}
+
+/** Live search (no cache). Use searchUsdaCached from off-cache-store.ts in the app. */
+export async function searchUsda(query: string, pageSize = 10): Promise<FoodCandidate[]> {
+  const params = new URLSearchParams({ query, pageSize: String(pageSize) });
+  params.append("dataType", "Foundation");
+  params.append("dataType", "SR Legacy");
+  const res = await usdaGet(`${BASE}/foods/search?${params}`);
+  if (res.status === 404) return [];
   const body = (await res.json()) as { foods?: UsdaFood[] };
   return (body.foods ?? []).map(mapUsdaFood);
+}
+
+/** One food by its FDC id (a single request instead of a search). Use lookupUsdaFood from off-cache-store.ts in the app. */
+export async function fetchUsdaFood(fdcId: string): Promise<FoodCandidate | null> {
+  if (!/^[0-9]{1,10}$/.test(fdcId)) return null;
+  const res = await usdaGet(`${BASE}/food/${fdcId}`);
+  if (res.status === 404) return null;
+  const f = (await res.json()) as UsdaFood;
+  return f && typeof f.fdcId === "number" ? mapUsdaFood(f) : null;
 }
