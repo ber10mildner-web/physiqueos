@@ -16,10 +16,11 @@ export type TipKey =
   | "sleepShort"
   | "proteinLow"
   | "carbsBeforeHard"
+  | "carbsBeforeLong"
+  | "longEasy"
   | "fiberLow"
   | "raceSoon"
   | "taper"
-  | "goHard"
   | "moveAgain"
   | "restDay";
 
@@ -36,8 +37,11 @@ export interface TipInput {
   yesterdayCardio: { activity: string; minutes: number; distance_km: number | null }[];
   /** What is planned today (planned sessions, plans with today's weekday, cardio routines). */
   todayPlanned: { activity: PlannedActivity | "cardio"; intensity: Intensity | null; minutes: number | null }[];
-  /** Yesterday's intake against the goal (null when nothing was logged or no goal). */
-  yesterday: { protein: number; proteinGoal: number; carbs: number; carbsGoal: number; fiber: number; fiberGoal: number } | null;
+  /**
+   * Yesterday's intake against the goal (null when nothing was logged or no goal). fiber is null
+   * when too few entries had a fibre value to judge it (same 70 % rule as the nutrient hints).
+   */
+  yesterday: { protein: number; proteinGoal: number; carbs: number; carbsGoal: number; fiber: number | null; fiberGoal: number } | null;
   /** Nights under 6 h among the last 3. */
   shortNights: number;
   daysToGoal: number | null;
@@ -51,14 +55,16 @@ export function dailyTips(i: TipInput, limit = 3): Tip[] {
   const out: { tip: Tip; prio: number }[] = [];
   const add = (prio: number, key: TipKey, params: Tip["params"] = {}) => out.push({ prio, tip: { key, params } });
   const planned = i.todayPlanned.filter((p) => p.activity !== "rest");
-  const hardToday = planned.some((p) => p.intensity === "hard" || p.intensity === "race" || (p.minutes ?? 0) >= 90);
+  // hard = intensity; long = 90 min or more at an easy or moderate pace (a long easy run is not "hard")
+  const hardToday = planned.some((p) => p.intensity === "hard" || p.intensity === "race");
+  const longToday = !hardToday && planned.some((p) => (p.minutes ?? 0) >= 90 && p.activity !== "strength");
   const strengthToday = planned.some((p) => p.activity === "strength");
   const endurance = enduranceFirst(i.sport);
   // endurance sports weigh recovery higher than a pure gym routine
   const recoveryWeight = endurance ? 10 : 0;
 
   if (i.recovery === "red") {
-    if (hardToday) add(100 + recoveryWeight, "recoveryEaseOff");
+    if (hardToday || longToday) add(100 + recoveryWeight, "recoveryEaseOff");
     else add(90 + recoveryWeight, "recoveryRest");
   }
 
@@ -78,15 +84,17 @@ export function dailyTips(i: TipInput, limit = 3): Tip[] {
 
   const y = i.yesterday;
   if (y && strengthFocus(i.sport) && y.proteinGoal > 0 && y.protein < y.proteinGoal * 0.8) add(70, "proteinLow", { g: Math.round(y.protein), goal: y.proteinGoal });
-  if (y && endurance && hardToday && y.carbsGoal > 0 && y.carbs < y.carbsGoal * 0.75) add(75, "carbsBeforeHard", { g: Math.round(y.carbs), goal: y.carbsGoal });
-  if (y && y.fiberGoal > 0 && y.fiber < y.fiberGoal * 0.7) add(30, "fiberLow", { g: Math.round(y.fiber), goal: y.fiberGoal });
+  if (y && endurance && (hardToday || longToday) && y.carbsGoal > 0 && y.carbs < y.carbsGoal * 0.75)
+    add(75, hardToday ? "carbsBeforeHard" : "carbsBeforeLong", { g: Math.round(y.carbs), goal: y.carbsGoal });
+  if (y && y.fiber !== null && y.fiberGoal > 0 && y.fiber < y.fiberGoal * 0.7) add(30, "fiberLow", { g: Math.round(y.fiber), goal: y.fiberGoal });
 
   if (i.daysToGoal !== null && i.daysToGoal >= 0) {
     if (i.daysToGoal <= 2) add(95, "raceSoon", { n: i.daysToGoal });
     else if (endurance && i.daysToGoal <= 14) add(65, "taper", { n: i.daysToGoal });
   }
 
-  if (hardToday && i.recovery === "green") add(40, "goHard");
+  // "good recovery, go hard" is already said by the recovery card; a long easy day gets its pacing hint
+  if (longToday && i.recovery !== "red") add(40, "longEasy");
   if (i.daysSinceTraining !== null && i.daysSinceTraining >= 5 && i.recovery !== "red") add(45, "moveAgain", { n: i.daysSinceTraining });
   if (!planned.length && endurance && i.recovery !== "red" && (i.daysSinceTraining ?? 99) < 5) add(20, "restDay");
 

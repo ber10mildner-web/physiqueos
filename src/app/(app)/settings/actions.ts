@@ -1,4 +1,5 @@
 "use server";
+import { ensureGoalTargets } from "@/lib/body/auto-goal";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -41,6 +42,7 @@ export async function saveProfile(formData: FormData): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
   if (error) return { ok: false, error: error.message };
+  await ensureGoalTargets({ supabase, userId }, await getToday()).catch(() => false);
   revalidatePath("/", "layout");
   return { ok: true };
 }

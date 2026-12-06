@@ -1,13 +1,14 @@
 import { getSportProfile } from "@/lib/data/sport";
 import Link from "next/link";
 import { ensureRoutines } from "@/lib/data/routines";
-import { ImageIcon, ChevronRight } from "lucide-react";
+import { ImageIcon, ChevronRight, Sparkles } from "lucide-react";
+import { claudeLink } from "@/lib/claude-link";
 import { getI18n } from "@/lib/i18n/server";
 import { getProfile, getWeights } from "@/lib/data";
 import { getToday } from "@/lib/auth";
 import { addDays } from "@/lib/dates";
 import { movingAverage, trendChange } from "@/lib/body/weight";
-import { Card, Page, PageHeader, SectionTitle, SegmentLinks, cx } from "@/components/ui";
+import { Card, Page, PageHeader, SectionTitle, SegmentLinks, buttonClass, cx } from "@/components/ui";
 import { WeightForm } from "./weight-form";
 import { WeightChart } from "./weight-chart";
 import { BodyGoalForm } from "./body-goal-form";
@@ -179,12 +180,19 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
             </span>
             <ChevronRight className="size-4 shrink-0 text-faint" />
           </Link>
-          <details className="group mt-3" open={!coach.goal.goal_type}>
-            <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
-              {coach.goal.goal_type ? t.bodyGoal.edit : t.bodyGoal.set}
-            </summary>
-            <BodyGoalForm goal={coach.goal} currentKg={coach.current === null ? null : Math.round(coach.current * 10) / 10} />
-          </details>
+          {coach.goal.goal_type ? (
+            <details className="group mt-3">
+              <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
+                {t.bodyGoal.edit}
+              </summary>
+              <BodyGoalForm goal={coach.goal} currentKg={coach.current === null ? null : Math.round(coach.current * 10) / 10} />
+            </details>
+          ) : (
+            // no goal yet: the form is shown directly, without a "set goal" button above an already open form
+            <div className="mt-3">
+              <BodyGoalForm goal={coach.goal} currentKg={coach.current === null ? null : Math.round(coach.current * 10) / 10} />
+            </div>
+          )}
         </Card>
         </div>
 
@@ -214,6 +222,10 @@ export default async function BodyPage({ searchParams }: PageProps<"/body">) {
             <Card>
               <SectionTitle>{t.wellbeing.history}</SectionTitle>
               <WellbeingHistory skin={skin} logs={medLogs} days={last14} />
+              {/* the skin review moved here from the start page, next to the data it is about */}
+              <a href={claudeLink(t.askClaude.skinPrompt)} target="_blank" rel="noreferrer" className={cx(buttonClass("secondary", "sm"), "mt-3 w-full gap-1.5")}>
+                <Sparkles className="size-4 text-[#d97757]" /> {t.askClaude.skinWithClaude}
+              </a>
             </Card>
           </>
         )}

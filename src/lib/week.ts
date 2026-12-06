@@ -6,7 +6,7 @@ import { getWaterRange } from "@/lib/data/tracking";
 import { getHealthRange } from "@/lib/data/health";
 import { listCardio, listCardioTemplates, listPlans, listWorkouts } from "@/lib/data/training";
 import { listPlannedSessions } from "@/lib/data/sport";
-import { planProgress } from "@/lib/training/schedule";
+import { planReview } from "@/lib/training/plan-review";
 import { paceLabel } from "@/lib/training/pace";
 import { burnForRange } from "@/lib/burn-data";
 import { addDays } from "@/lib/dates";
@@ -82,7 +82,9 @@ export async function weekSummary(monday: string, today: string, ctx?: Ctx, lang
   const weighIns = weights.filter((w) => w.entry_date >= monday && w.entry_date <= last).length;
 
   // plan: strength days + planned sessions up to today; endurance: distance and pace on foot
-  const plan = planProgress(monday, last, { plans, templates, workouts, cardio, sessions });
+  // counted like the weekly plan check: a session moved by a day still counts as done
+  const review = planReview(monday, sunday, today, { plans, templates, workouts, cardio, sessions: sessions.filter((s) => s.session_date <= sunday) }).totals;
+  const plan = { planned: review.planned, done: review.done + review.moved };
   const onFoot = cardio.filter((c) => c.activity === "run" && c.distance_km);
   const runKm = onFoot.reduce((s, c) => s + (c.distance_km ?? 0), 0);
   const runMin = onFoot.reduce((s, c) => s + c.duration_min, 0);

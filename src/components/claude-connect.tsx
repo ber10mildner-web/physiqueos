@@ -45,7 +45,6 @@ export function ConnectorUrl({ url }: { url: string }) {
           <Sparkles className="size-4 text-[#d97757]" /> {t.connect.test}
         </a>
       </div>
-      <VoiceSetup />
     </div>
   );
 }

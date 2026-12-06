@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import type { NutritionGoal, Profile } from "@/lib/data/types";
@@ -13,7 +14,6 @@ import type { BodyGoal } from "@/lib/data/body-goal";
 import { sportMacros } from "@/lib/sport/nutrition";
 import type { SportType } from "@/lib/sport";
 
-const PHASES: Phase[] = ["cut", "maintenance", "lean_bulk", "custom"];
 type Key = keyof Targets;
 
 export function GoalForm({
@@ -35,7 +35,7 @@ export function GoalForm({
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
   const goalType = bodyGoal.goal_type;
-  const [phase, setPhase] = useState<Phase>(goal?.phase ?? (goalType ? phaseForGoal(goalType) : "maintenance"));
+  const [phase, setPhase] = useState<Phase>(goal?.phase ?? (goalType ? phaseForGoal(goalType) : "custom"));
   // With a body goal the targets follow it; "custom" keeps the user's own numbers.
   const fromGoal = goalType !== null && phase !== "custom";
   const [values, setValues] = useState<Record<Key, string>>({
@@ -141,22 +141,13 @@ export function GoalForm({
           )}
         </div>
       ) : (
-        <div>
-          <span className="mb-1.5 block text-[13px] text-muted">{t.settings.phase}</span>
-          <div className="grid grid-cols-4 gap-1 rounded-2xl bg-surface-2 p-1">
-            {PHASES.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPhase(p)}
-                className={cx("h-10 rounded-xl px-1 text-[13px] font-medium transition", p === phase ? "bg-surface-3 text-text shadow" : "text-muted")}
-              >
-                {t.phases[p]}
-              </button>
-            ))}
-          </div>
-          <p className="mt-1.5 text-xs text-faint">{t.settings.noBodyGoal}</p>
-        </div>
+        // no body goal: own values only. "What do you want" (fat loss, build muscle …) lives in one place, the body goal.
+        <p className="text-xs text-faint">
+          {t.settings.noBodyGoal}{" "}
+          <Link href="/body" className="text-accent underline-offset-2 hover:underline">
+            {t.settings.setBodyGoal}
+          </Link>
+        </p>
       )}
 
       {phase !== "custom" &&

@@ -90,7 +90,8 @@ export function NutrientGaps({
           );
         })
       )}
-      {result.unknown.length > 0 && (
+      {/* with nothing rated the sentence above already says why; a list of every nutrient would only add noise */}
+      {result.unknown.length > 0 && result.rated.length > 0 && (
         <p className="text-xs text-faint">{fmt(t.gaps.unknown, { list: result.unknown.map((k) => t.nutrients[k]).join(", ") })}</p>
       )}
       <p className="text-[11px] text-faint">{t.gaps.disclaimer}</p>

@@ -52,7 +52,7 @@ export function DaySummary({ totals, goal, t, locale, entries }: { totals: Nutri
                   : fmt(t.dashboard.caloriesLeft, { value: formatNumber(target - kcal, locale) })}
               </div>
               <div className="num mt-1 text-sm text-muted">
-                {t.dashboard.target}: {formatNumber(target, locale)} kcal · {t.phases[goal.phase]}
+                {t.dashboard.target}: {formatNumber(target, locale)} kcal
                 {goal.alt_day && <span className="text-accent"> · {t.dashboard.altDay}</span>}
               </div>
             </>

@@ -8,7 +8,7 @@ import { addDays, startOfWeek } from "@/lib/dates";
 import { sumItems } from "@/lib/nutrition/calc";
 import { workoutMinutes } from "@/lib/training/calc";
 import { paceLabel } from "@/lib/training/pace";
-import { missedSessions, planProgress, scheduleFor, type ScheduleItem } from "@/lib/training/schedule";
+import { missedSessions, scheduleFor, type ScheduleItem } from "@/lib/training/schedule";
 import { planReview, type PlanReview } from "@/lib/training/plan-review";
 import { daysUntil, weeksUntil, type PlannedSession } from "@/lib/sport";
 import { computeRecovery, type Recovery } from "@/lib/sport/recovery";
@@ -31,8 +31,11 @@ export interface SportDay {
   tips: Tip[];
   /** Planned sessions from today on (next 14 days). */
   upcoming: PlannedSession[];
-  /** This week's planned strength days and sessions (no rest days, no routines) and how many are done. */
-  planWeek: { planned: number; done: number };
+  /**
+   * This week's planned strength days and sessions (no rest days, no routines), counted exactly like
+   * the weekly plan check: done includes sessions moved by a day, due = done + moved + missed.
+   */
+  planWeek: { planned: number; done: number; due: number; open: number };
   /** Planned sessions of the last 7 days that were not done. */
   missed: PlannedSession[];
   /** Endurance volume (cardio) this week so far and last week. */
@@ -104,15 +107,24 @@ export async function loadSportDay(today: string, ctx?: Ctx): Promise<SportDay> 
     todayPlanned,
     yesterday:
       yTotals && yGoal
-        ? { protein: yTotals.protein_g.value, proteinGoal: yGoal.protein_g, carbs: yTotals.carbs_g.value, carbsGoal: yGoal.carbs_g, fiber: yTotals.fiber_g.value, fiberGoal: yGoal.fiber_g }
+        ? {
+            protein: yTotals.protein_g.value,
+            proteinGoal: yGoal.protein_g,
+            carbs: yTotals.carbs_g.value,
+            carbsGoal: yGoal.carbs_g,
+            fiber: yTotals.fiber_g.of > 0 && yTotals.fiber_g.known / yTotals.fiber_g.of >= 0.7 ? yTotals.fiber_g.value : null,
+            fiberGoal: yGoal.fiber_g,
+          }
         : null,
     shortNights,
     daysToGoal,
     daysSinceTraining: lastTraining ? daysUntil(lastTraining, today) : null,
   });
 
-  // plan progress this week: strength plans on their weekdays and planned sessions (rest days and routines do not count)
-  const { planned, done } = planProgress(monday, addDays(monday, 6), schedule);
+  // plan progress this week, the same numbers as the weekly plan check (moved sessions count as done)
+  const sunday = addDays(monday, 6);
+  const week = planReview(monday, sunday, today, { ...schedule, sessions: sessions.filter((s) => s.session_date <= sunday) }).totals;
+  const planWeek = { planned: week.planned, done: week.done + week.moved, due: week.done + week.moved + week.missed, open: week.open };
   const missed = missedSessions(today, schedule);
 
   return {
@@ -122,7 +134,7 @@ export async function loadSportDay(today: string, ctx?: Ctx): Promise<SportDay> 
     recovery,
     tips,
     upcoming: sessions.filter((s) => s.session_date >= today),
-    planWeek: { planned, done },
+    planWeek,
     missed,
     volume: {
       thisWeek: volumeOf(cardio.filter((c) => c.session_date >= monday && c.session_date <= today)),
