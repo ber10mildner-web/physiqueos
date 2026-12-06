@@ -24,9 +24,26 @@ export class SourceUnavailableError extends Error {
   constructor(
     public readonly source: FoodSource,
     message: string,
+    /** HTTP status of the external source, if it answered at all (429 = rate limit). */
+    public readonly status?: number,
+    /** Seconds the source asked us to wait (Retry-After), if it said so. */
+    public readonly retryAfterS?: number,
   ) {
     super(message);
   }
+
+  get rateLimited() {
+    return this.status === 429;
+  }
+}
+
+/** Retry-After header in seconds (number or HTTP date), capped to something sensible. */
+export function parseRetryAfter(value: string | null, now = Date.now()): number | undefined {
+  if (!value) return undefined;
+  const n = Number(value);
+  const s = Number.isFinite(n) ? n : (Date.parse(value) - now) / 1000;
+  if (!Number.isFinite(s) || s < 0) return undefined;
+  return Math.min(Math.ceil(s), 3600);
 }
 
 export const BARCODE_RE = /^[0-9]{6,14}$/;

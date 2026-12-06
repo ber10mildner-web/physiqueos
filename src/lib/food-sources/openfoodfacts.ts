@@ -9,7 +9,7 @@
  */
 import { NUTRIENTS, NUTRIENT_KEYS, type NutrientMap } from "@/lib/nutrition/nutrients";
 import { unitFactor } from "@/lib/nutrition/nutrients";
-import { BARCODE_RE, SourceUnavailableError, type FoodCandidate } from "./types";
+import { BARCODE_RE, parseRetryAfter, SourceUnavailableError, type FoodCandidate } from "./types";
 
 const BASE = "https://world.openfoodfacts.org";
 export const OFF_FIELDS = [
@@ -104,18 +104,23 @@ const RETRY_DELAY_MS = 600;
  */
 export async function offGet(url: string, timeoutMs: number, revalidate: number, fetchImpl: typeof fetch = fetch): Promise<Response> {
   let last = "";
+  let status: number | undefined;
+  let retryAfter: number | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
     try {
       const res = await fetchImpl(url, { headers: headers(), signal: AbortSignal.timeout(timeoutMs), next: { revalidate } } as RequestInit);
       if (res.ok || res.status === 404) return res;
       last = `HTTP ${res.status}`;
+      status = res.status;
+      if (res.status === 429) retryAfter = parseRetryAfter(res.headers.get("retry-after")) ?? 60;
       if (res.status === 429 || res.status < 500) break;
     } catch (e) {
       last = (e as Error).message;
+      status = undefined;
     }
   }
-  throw new SourceUnavailableError("openfoodfacts", last);
+  throw new SourceUnavailableError("openfoodfacts", last, status, retryAfter);
 }
 
 /** Live lookup (no cache). Use lookupOffProduct from off-cache.ts in the app. */
@@ -141,7 +146,7 @@ export async function searchOff(query: string, locale: "de" | "en" = "de", pageS
     fields: OFF_FIELDS,
   });
   const res = await offGet(`${BASE}/cgi/search.pl?${params}`, 7000, 3600);
-  if (!res.ok) throw new SourceUnavailableError("openfoodfacts", `HTTP ${res.status}`);
+  if (!res.ok) throw new SourceUnavailableError("openfoodfacts", `HTTP ${res.status}`, res.status);
   const body = (await res.json()) as { products?: OffProduct[] };
   return (body.products ?? [])
     .map((p) => mapOffProduct(p, undefined, locale))
