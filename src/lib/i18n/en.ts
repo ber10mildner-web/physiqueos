@@ -623,7 +623,7 @@ const en: Dictionary = {
     stravaViaClaude: "Get Strava runs via Claude",
     addCardio: "Log a session",
     customSports: "Your sports",
-    newSport: "+ Own sport …",
+    newSport: "+ Own sport",
     newSportName: "Name of the sport",
     newSportPlaceholder: "e.g. volleyball",
     activity: "Activity",

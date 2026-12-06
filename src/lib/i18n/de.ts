@@ -626,7 +626,7 @@ const de = {
     stravaViaClaude: "Strava-Läufe über Claude holen",
     addCardio: "Einheit eintragen",
     customSports: "Deine Sportarten",
-    newSport: "+ Eigene Sportart …",
+    newSport: "+ Sportart",
     newSportName: "Name der Sportart",
     newSportPlaceholder: "z. B. Volleyball",
     activity: "Aktivität",
