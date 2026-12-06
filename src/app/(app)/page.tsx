@@ -47,6 +47,8 @@ import { redirect } from "next/navigation";
 import { getTourDone } from "@/lib/data/tour";
 import { AppTour } from "@/components/app-tour";
 import { LearnCard } from "@/components/learn-card";
+import { FirstSteps } from "@/components/first-steps";
+import { createClient } from "@/lib/supabase/server";
 import { allLessons, dayNumber, lessonList } from "@/lib/learn/pick";
 
 export default async function DashboardPage() {
@@ -71,6 +73,11 @@ export default async function DashboardPage() {
     getTourDone(),
   ]);
   const { plans, templates, sessions } = sportDay;
+  // first steps for new accounts (hidden once done, or two weeks after sign-up)
+  const newAccount = profile?.onboarded_at ? Date.now() - new Date(profile.onboarded_at).getTime() < 14 * 86_400_000 : false;
+  const hasClaude = newAccount
+    ? ((await (await createClient()).from("api_tokens").select("id", { count: "exact", head: true }).is("revoked_at", null)).count ?? 0) > 0
+    : true;
   const workouts = sportDay.workouts.filter((w) => w.workout_date >= monday);
   // from yesterday on: a planned run done a day early still counts
   const cardio = sportDay.cardio.filter((c) => c.session_date >= addDays(today, -1));
@@ -178,7 +185,8 @@ export default async function DashboardPage() {
         </Card>
       </>
     ),
-    burn: (
+    // cards without any data are left out instead of each saying "no data yet"
+    burn: !burns[yesterday] && !burns[today] && !garmin ? null : (
       <>
         <Card>
           <SectionTitle>{t.burn.title}</SectionTitle>
@@ -201,7 +209,7 @@ export default async function DashboardPage() {
         )}
       </>
     ),
-    week: (
+    week: weekDays.length === 0 && workouts.length === 0 ? null : (
       <>
         <Link href="/week" className="block">
           <Card className="flex items-center gap-3 transition hover:bg-surface-2/60">
@@ -223,7 +231,8 @@ export default async function DashboardPage() {
         </Link>
       </>
     ),
-    gaps: (
+    // only when something could be judged; "too few values" is shown in the weekly review
+    gaps: !gaps.enoughDays || gaps.rated.length === 0 ? null : (
       <>
         <Card>
           <SectionTitle>{t.gaps.title}</SectionTitle>
@@ -231,7 +240,7 @@ export default async function DashboardPage() {
         </Card>
       </>
     ),
-    weight: (
+    weight: !latest ? null : (
       <>
         <Link href="/body" className="block">
           <Card className="transition hover:bg-surface-2/60">
@@ -272,7 +281,7 @@ export default async function DashboardPage() {
     ),
     coach: plan.pro ? <CoachCard coach={coach} /> : null,
     // Sundays only (weekly check-in) and Sundays/Mondays (plan vs. done), in their own fixed slot
-    checkin: plan.pro && progress ? <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" /> : null,
+    checkin: plan.pro && progress && progress.verdict !== "needs_data" ? <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" /> : null,
     planCheck: planCheck && planCheck.totals.planned > 0 ? <PlanReviewCard review={planCheck} today={today} t={t} locale={locale} compact /> : null,
     claude: (
       <Card>
@@ -281,14 +290,12 @@ export default async function DashboardPage() {
             <Sparkles className="size-4 text-accent" /> {t.askClaude.title}
           </span>
         </SectionTitle>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {(
             [
               [t.askClaude.week, t.askClaude.weekPrompt],
               [t.askClaude.training, t.askClaude.trainingPrompt],
               [t.askClaude.food, t.askClaude.foodPrompt],
-              ...(profile?.show_wellbeing ? ([[t.askClaude.skin, t.askClaude.skinPrompt]] as const) : []),
-              ...(enduranceFirst(sportType) ? ([[t.askClaude.strava, t.askClaude.stravaPrompt]] as const) : []),
             ] as const
           ).map(([label, prompt]) => (
             <a key={label} href={claudeLink(prompt)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
@@ -300,6 +307,14 @@ export default async function DashboardPage() {
       </Card>
     ),
   };
+  const firstSteps = newAccount
+    ? [
+        { key: "goal" as const, done: Boolean(goal), href: "/settings/goals" },
+        { key: "claude" as const, done: hasClaude, href: "/settings/connect" },
+        { key: "food" as const, done: entries.length > 0, href: "/nutrition/add" },
+        { key: "weight" as const, done: weights.length > 0, href: "/body" },
+      ]
+    : null;
   // Only the "losing too fast" warning sits on top; everything else keeps its fixed slot.
   const alerts =
     progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" ? (
@@ -322,6 +337,7 @@ export default async function DashboardPage() {
 
       <div className="space-y-4">
         {alerts}
+        {firstSteps && <FirstSteps steps={firstSteps} t={t} />}
         {order.map((k) => (cards[k] ? <Fragment key={k}>{cards[k]}</Fragment> : null))}
       </div>
       <AppTour autoStart={!tourDone} sportType={sportType} />

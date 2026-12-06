@@ -1,8 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-const PREFIX = "pos_";
+const PREFIX = "vis_";
 
-/** A new personal access token: "pos_" + 32 random bytes (base64url). */
+/** A new personal access token: "vis_" + 32 random bytes (base64url). Older tokens start with "pos_" (PhysiqueOS) and keep working. */
 export function generateToken(): string {
   return PREFIX + randomBytes(32).toString("base64url");
 }
@@ -12,7 +12,7 @@ export function hashToken(token: string): string {
 }
 
 export function isTokenFormat(token: string): boolean {
-  return /^pos_[A-Za-z0-9_-]{43}$/.test(token);
+  return /^(vis|pos)_[A-Za-z0-9_-]{43}$/.test(token);
 }
 
 export function safeEqualHex(a: string, b: string): boolean {

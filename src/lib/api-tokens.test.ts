@@ -8,6 +8,9 @@ describe("api tokens", () => {
     expect(a).not.toBe(b);
     expect(isTokenFormat(a)).toBe(true);
     expect(isTokenFormat("pos_short")).toBe(false);
+    expect(a.startsWith("vis_")).toBe(true);
+    // connectors created before the rename keep working
+    expect(isTokenFormat("pos_" + a.slice(4))).toBe(true);
     expect(tokenPrefix(a)).toBe(a.slice(0, 8));
   });
 

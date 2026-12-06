@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { getGoalOn, getProfile } from "@/lib/data";
+import { getGoalOn, getLatestWeight, getProfile } from "@/lib/data";
 import { getToday } from "@/lib/auth";
 import { vapidPublicKey } from "@/lib/push";
 import { Onboarding } from "./onboarding";
@@ -13,6 +13,14 @@ export const metadata = { title: "Willkommen" };
  */
 export default async function WelcomePage() {
   await requireUser();
-  const [profile, goal] = await Promise.all([getProfile(), getGoalOn(await getToday())]);
-  return <Onboarding weeklyEnabled={profile?.weekly_summary ?? false} vapidKey={vapidPublicKey()} hasGoal={Boolean(goal)} />;
+  const [profile, goal, weight] = await Promise.all([getProfile(), getGoalOn(await getToday()), getLatestWeight()]);
+  return (
+    <Onboarding
+      weeklyEnabled={profile?.weekly_summary ?? false}
+      vapidKey={vapidPublicKey()}
+      hasGoal={Boolean(goal)}
+      profile={profile}
+      weightKg={weight?.weight_kg ?? null}
+    />
+  );
 }

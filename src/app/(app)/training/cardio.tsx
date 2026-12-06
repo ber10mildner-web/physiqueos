@@ -140,7 +140,8 @@ export function CardioList({
       itemClassName="py-3"
       render={(c) => {
         const machineEmpty = !hasMachineData(c);
-        const showEstimate = c.estimate && c.estimate.sources.length > 1;
+        // one calorie value per row: the entered/watch value, else Visely's estimate (the comparison sits in the details)
+        const showEstimate = c.kcal === null && c.estimate && c.estimate.sources.length > 1;
         return (
           <>
             <div className="flex items-center gap-3">

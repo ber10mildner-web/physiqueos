@@ -8,16 +8,31 @@ import { Button, Card, cx } from "@/components/ui";
 import { QuickConnect } from "@/components/claude-connect";
 import { WeeklySummaryToggle } from "@/components/weekly-summary-toggle";
 import { finishOnboarding } from "./actions";
+import { AboutYou } from "./about-you";
+import type { Profile } from "@/lib/data/types";
 
-const STEPS = 4;
+const STEPS = 5;
 const POINT_ICONS = [ScanBarcode, Camera, BarChart3];
 
-export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled: boolean; vapidKey: string; hasGoal: boolean }) {
+export function Onboarding({
+  weeklyEnabled,
+  vapidKey,
+  hasGoal: initialHasGoal,
+  profile,
+  weightKg,
+}: {
+  weeklyEnabled: boolean;
+  vapidKey: string;
+  hasGoal: boolean;
+  profile: Profile | null;
+  weightKg: number | null;
+}) {
   const { t } = useI18n();
   const o = t.onboarding;
   const [step, setStep] = useState(0);
+  const [hasGoal, setHasGoal] = useState(initialHasGoal);
   const [pending, start] = useTransition();
-  const finish = (next: "/" | "/settings/goals" = "/") => start(() => finishOnboarding(next));
+  const finish = () => start(() => finishOnboarding("/"));
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -64,6 +79,25 @@ export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled
         {step === 1 && (
           <>
             <div>
+              <h1 className="text-[26px] font-semibold tracking-tight">{o.aboutTitle}</h1>
+              <p className="mt-1 text-muted">{o.aboutText}</p>
+            </div>
+            <Card>
+              <AboutYou
+                profile={profile}
+                weightKg={weightKg}
+                onDone={() => {
+                  setHasGoal(true);
+                  setStep(2);
+                }}
+              />
+            </Card>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <div>
               <h1 className="flex items-center gap-2 text-[26px] font-semibold tracking-tight">
                 <Sparkles className="size-6 text-[#d97757]" /> {o.connectTitle}
               </h1>
@@ -78,7 +112,7 @@ export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled
           </>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <>
             <div>
               <h1 className="text-[26px] font-semibold tracking-tight">{o.examplesTitle}</h1>
@@ -97,7 +131,7 @@ export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled
           </>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <>
             <div>
               <h1 className="text-[26px] font-semibold tracking-tight">{o.weeklyTitle}</h1>
@@ -112,19 +146,24 @@ export function Onboarding({ weeklyEnabled, vapidKey, hasGoal }: { weeklyEnabled
       </div>
 
       <div className="mt-8 space-y-2">
-        {step < STEPS - 1 ? (
+        {step === 1 ? (
+          // the form has its own save button; voice setup through Claude is the alternative
+          <Button type="button" variant="ghost" className="w-full" onClick={() => setStep(2)}>
+            {hasGoal ? o.next : o.aboutLater}
+          </Button>
+        ) : step < STEPS - 1 ? (
           <>
             <Button type="button" className="w-full" onClick={() => setStep(step + 1)}>
               {o.next}
             </Button>
-            {step === 1 && (
+            {step === 2 && (
               <Button type="button" variant="ghost" className="w-full" onClick={() => setStep(step + 1)}>
                 {o.later}
               </Button>
             )}
           </>
         ) : (
-          <Button type="button" className="w-full" disabled={pending} onClick={() => finish(hasGoal ? "/" : "/settings/goals")}>
+          <Button type="button" className="w-full" disabled={pending} onClick={() => finish()}>
             {o.finish}
           </Button>
         )}

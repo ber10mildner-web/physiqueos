@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { Button, EmptyState, Field, Input, Notice, cx } from "@/components/ui";
 import { createConnection, revokeConnection } from "./actions";
 import { ConnectorUrl } from "@/components/claude-connect";
+import { Sparkles } from "lucide-react";
 
 export function ConnectForm() {
   const { t } = useI18n();
@@ -27,24 +28,31 @@ export function ConnectForm() {
           const res = await createConnection(name, canWrite);
           if (res.ok) {
             setUrl(res.url);
+            await navigator.clipboard?.writeText(res.url).catch(() => {});
           } else setError(true);
         });
       }}
     >
-      <Field label={t.connect.name}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.connect.namePlaceholder} maxLength={60} />
-      </Field>
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-2 p-1">
-        {[true, false].map((w) => (
-          <button key={String(w)} type="button" onClick={() => setCanWrite(w)} className={cx("h-10 rounded-xl text-sm font-medium", canWrite === w ? "bg-surface-3 text-text" : "text-muted")}>
-            {w ? t.connect.readWrite : t.connect.readOnly}
-          </button>
-        ))}
-      </div>
       {error && <Notice tone="error">{t.common.error}</Notice>}
+      {/* same one button as in the first-start guide; name and read-only are for people who want several connections */}
       <Button type="submit" className="w-full" disabled={pending}>
-        {t.connect.create}
+        <Sparkles className="size-4" /> {t.onboarding.create}
       </Button>
+      <details className="text-sm">
+        <summary className="cursor-pointer text-muted">{t.connect.moreOptions}</summary>
+        <div className="mt-3 space-y-3">
+          <Field label={t.connect.name}>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.connect.namePlaceholder} maxLength={60} />
+          </Field>
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-2 p-1">
+            {[true, false].map((w) => (
+              <button key={String(w)} type="button" onClick={() => setCanWrite(w)} className={cx("h-10 rounded-xl text-sm font-medium", canWrite === w ? "bg-surface-3 text-text" : "text-muted")}>
+                {w ? t.connect.readWrite : t.connect.readOnly}
+              </button>
+            ))}
+          </div>
+        </div>
+      </details>
     </form>
   );
 }

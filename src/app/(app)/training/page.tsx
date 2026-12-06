@@ -187,9 +187,12 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
               </summary>
               <CardioForm today={today} customSports={sport.custom_sports} />
             </details>
-            <a href={claudeLink(t.askClaude.stravaPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("ghost", "sm")} mt-2 w-full gap-1.5`}>
-              <Sparkles className="size-4" /> {t.training.stravaViaClaude}
-            </a>
+            {/* only for endurance: Strava in Claude needs a Strava account (and subscription) most gym users don't have */}
+            {sport.sport_types.includes("endurance") || sport.sport_type === "hybrid" || sport.sport_type === "endurance" ? (
+              <a href={claudeLink(t.askClaude.stravaPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("ghost", "sm")} mt-2 w-full gap-1.5`}>
+                <Sparkles className="size-4" /> {t.training.stravaViaClaude}
+              </a>
+            ) : null}
             <div className="mt-5 border-t border-line pt-4">
               <div className="mb-1 text-sm font-medium">{t.training.recentCardio}</div>
               <CardioList sessions={shown} userId={ctx.userId} photoUrls={photoUrls} hasWeight={Boolean(latestWeight)} strava={Boolean(stravaConn)} routes={routes} />

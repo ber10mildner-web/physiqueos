@@ -42,4 +42,18 @@ describe("daily tips", () => {
     });
     expect(tips).toHaveLength(3);
   });
+
+  it("treats a long easy run as long, not hard", () => {
+    const y = { protein: 150, proteinGoal: 150, carbs: 150, carbsGoal: 300, fiber: 30, fiberGoal: 30 };
+    const keys = dailyTips({ ...base, todayPlanned: [{ activity: "run", intensity: "easy", minutes: 90 }], yesterday: y }).map((t) => t.key);
+    expect(keys).toContain("carbsBeforeLong");
+    expect(keys).toContain("longEasy");
+    expect(keys).not.toContain("carbsBeforeHard");
+  });
+
+  it("skips the fibre tip when too few foods had a fibre value", () => {
+    const y = { protein: 150, proteinGoal: 150, carbs: 300, carbsGoal: 300, fiber: null, fiberGoal: 30 };
+    expect(dailyTips({ ...base, yesterday: y }).map((t) => t.key)).not.toContain("fiberLow");
+    expect(dailyTips({ ...base, yesterday: { ...y, fiber: 10 } }).map((t) => t.key)).toContain("fiberLow");
+  });
 });

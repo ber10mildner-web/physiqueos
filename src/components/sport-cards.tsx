@@ -46,9 +46,13 @@ export function GoalCountdownCard({ day, t }: { day: SportDay; t: Dictionary }) 
       {planWeek.planned > 0 ? (
         <div className="mt-3">
           <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round((planWeek.done / planWeek.planned) * 100)}%` }} />
+            <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round((planWeek.done / (planWeek.due || planWeek.planned)) * 100)}%` }} />
           </div>
-          <p className="num mt-1.5 text-xs text-muted">{fmt(t.plan.weekProgress, { done: planWeek.done, planned: planWeek.planned })}</p>
+          <p className="num mt-1.5 text-xs text-muted">
+            {planWeek.due > 0
+              ? [fmt(t.plan.weekProgress, { done: planWeek.done, due: planWeek.due }), planWeek.open > 0 ? fmt(t.plan.weekOpen, { n: planWeek.open }) : null].filter(Boolean).join(" · ")
+              : fmt(t.planReview.summaryNoneDue, { planned: planWeek.planned })}
+          </p>
         </div>
       ) : day.upcoming.length === 0 ? (
         <div className="mt-3 space-y-2">
@@ -106,8 +110,9 @@ export function RecoveryCard({ day, t, locale }: { day: SportDay; t: Dictionary;
   );
 }
 
-/** Up to three rule-based tips for today. */
+/** Up to three rule-based tips for today; no card at all when there is nothing to say. */
 export function TipsCard({ day, t }: { day: SportDay; t: Dictionary }) {
+  if (day.tips.length === 0) return null;
   return (
     <Card>
       <SectionTitle>
@@ -115,17 +120,13 @@ export function TipsCard({ day, t }: { day: SportDay; t: Dictionary }) {
           <Lightbulb className="size-4 text-accent" /> {t.tips.title}
         </span>
       </SectionTitle>
-      {day.tips.length === 0 ? (
-        <p className="text-sm text-muted">{t.tips.none}</p>
-      ) : (
-        <ul className="space-y-2">
-          {day.tips.map((tip) => (
-            <li key={tip.key} className="rounded-2xl bg-surface-2 px-3.5 py-2.5 text-sm leading-snug">
-              {tipText(tip, t)}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="space-y-2">
+        {day.tips.map((tip) => (
+          <li key={tip.key} className="rounded-2xl bg-surface-2 px-3.5 py-2.5 text-sm leading-snug">
+            {tipText(tip, t)}
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }

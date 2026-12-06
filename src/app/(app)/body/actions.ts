@@ -4,21 +4,26 @@ import { getToday, requireUser } from "@/lib/auth";
 import { upsertWeight } from "@/lib/data/mutations";
 import { upsertHealth } from "@/lib/data/health";
 import { deleteWaist, saveBodyGoal, upsertWaist, type BodyGoal } from "@/lib/data/body-goal";
+import { ensureGoalTargets } from "@/lib/body/auto-goal";
 import { archiveMedication, saveMedication, setMedicationTaken, upsertSkin } from "@/lib/data/wellbeing";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 /** One weight per day: logging again on the same date replaces the value. */
 export async function saveWeight(formData: FormData): Promise<ActionResult> {
+  const ctx = await requireUser();
   const res = await upsertWeight(
     {
       date: String(formData.get("entry_date") ?? ""),
       weight_kg: Number(String(formData.get("weight_kg") ?? "").replace(",", ".")),
       note: String(formData.get("note") ?? "").trim() || null,
     },
-    await requireUser(),
+    ctx,
   );
-  if (res.ok) revalidatePath("/", "layout");
+  if (res.ok) {
+    await ensureGoalTargets(ctx, await getToday()).catch(() => false);
+    revalidatePath("/", "layout");
+  }
   return res;
 }
 
@@ -93,8 +98,13 @@ export async function archiveMedicationAction(id: string): Promise<ActionResult>
 
 /** The body goal: goal type, training level, pace, optional goal weight and the user's own description. */
 export async function saveBodyGoalAction(input: BodyGoal): Promise<ActionResult> {
-  const res = await saveBodyGoal(input, await requireUser());
-  if (res.ok) revalidatePath("/", "layout");
+  const ctx = await requireUser();
+  const res = await saveBodyGoal(input, ctx);
+  if (res.ok) {
+    // first goal: calories and macros follow right away (existing targets stay as they are)
+    await ensureGoalTargets(ctx, await getToday()).catch(() => false);
+    revalidatePath("/", "layout");
+  }
   return res;
 }
 
