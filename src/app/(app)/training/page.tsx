@@ -43,7 +43,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
   const from = typeof fromId === "string" ? cardio.find((c) => c.id === fromId) : undefined;
   const prefill = from
     ? {
-        name: from.template_id && from.notes ? from.notes : t.training.activities[from.activity],
+        name: from.template_id && from.notes ? from.notes : (from.sport_name ?? t.training.activities[from.activity]),
         activity: from.activity,
         duration_min: from.duration_min,
         distance_km: from.distance_km,
@@ -185,7 +185,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
               <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface-2 text-sm font-medium text-muted group-open:mb-3">
                 <Plus className="size-4" /> {t.training.addCardio}
               </summary>
-              <CardioForm today={today} />
+              <CardioForm today={today} customSports={sport.custom_sports} />
             </details>
             <a href={claudeLink(t.askClaude.stravaPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("ghost", "sm")} mt-2 w-full gap-1.5`}>
               <Sparkles className="size-4" /> {t.training.stravaViaClaude}

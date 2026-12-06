@@ -204,6 +204,8 @@ export interface CardioSession {
   id: string;
   session_date: string;
   activity: CardioActivity;
+  /** Own sport such as "Volleyball" (activity is then "other"); null for the built-in ones. */
+  sport_name: string | null;
   duration_min: number;
   distance_km: number | null;
   avg_hr: number | null;

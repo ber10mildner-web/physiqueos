@@ -165,6 +165,8 @@ export async function logCardioTemplateAction(id: string): Promise<R> {
 export async function addCardioAction(input: {
   date: string;
   activity: string;
+  /** Own sport, e.g. "Volleyball". */
+  sport_name?: string | null;
   duration_min: number;
   distance_km: number | null;
   avg_hr: number | null;

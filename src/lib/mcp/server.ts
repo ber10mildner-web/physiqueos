@@ -5,7 +5,19 @@ import { GOAL_TYPES, TRAINING_LEVELS, proteinPerKg, type GoalType, type Training
 import { patchBodyGoal, saveNutritionTargets, saveProfilePatch, suggestedTargets } from "@/lib/data/profile-setup";
 import type { ActivityLevel } from "@/lib/nutrition/energy";
 import { deletePlannedSessions, getSportProfile, listPlannedSessions, savePlannedSessions, saveSportProfile } from "@/lib/data/sport";
-import { INTENSITIES, PLANNED_ACTIVITIES, SPORT_TYPES, daysUntil, weeksUntil, type PlannedSession, type SportType } from "@/lib/sport";
+import {
+  INTENSITIES,
+  MAX_CUSTOM_SPORTS,
+  PLANNED_ACTIVITIES,
+  SPORT_TYPES,
+  combinedSport,
+  daysUntil,
+  normalizeCustomSports,
+  normalizeSportTypes,
+  weeksUntil,
+  type PlannedSession,
+  type SportType,
+} from "@/lib/sport";
 import { loadPlanReview, loadSportDay } from "@/lib/sport-data";
 import { tipText } from "@/lib/sport/tip-text";
 import "server-only";
@@ -74,7 +86,7 @@ Meals: slots are breakfast, pre_workout, post_workout, lunch, dinner, snack. The
 
 Body goal: get_overview -> coach.body_goal has what the user is after (goal_type: fat_loss = lose fat while keeping muscle, recomp, muscle_gain, maintain), their training level and their own description of their situation (situation_note). Judge progress against that goal, not against the scale alone: in a cut, a falling waist with stable strength is success even when the weight moves slowly. coach.progress is Visely's weekly check-in (weight trend vs. planned pace, waist change, strength change as median best estimated 1RM of the last 2 weeks vs. the 4 weeks before, protein vs. target, last progress photo) with a verdict. When the user tells you their waist measurement, save it with log_waist.
 
-Sport and goal: get_overview -> sport has the user's kind of sport (type: gym, endurance = running/cycling/swimming/triathlon, hybrid = strength + endurance, team = team/ball sports, general = general fitness), their exact goal in their own words (goal, e.g. "run 50 km within 3 months"), an optional target date with days/weeks left, and extra details (training days, current level, injuries, equipment). When the user asks for a training plan, build it from this together with get_training (what they did so far, records, cardio) and get_period_summary (sleep, HRV, resting pulse, nutrition): week by week until the target date, progress carefully (endurance volume roughly +10 % per week at most, with a lighter week every 3-4 weeks), include rest days and match the training days they gave. Weigh recovery more for endurance and hybrid athletes. Ask for missing details instead of guessing, say that the plan is a suggestion and does not replace a coach or doctor for injuries. When the user tells you their sport, goal or details in chat, offer to save them with set_sport_profile. After the user agrees to a plan, enter it with plan_sessions (one entry per session, rest days as activity "rest"); Visely shows it on the start page, ticks sessions off when matching training is logged and shows plan progress (sport.plan_this_week). To adjust a plan, read get_planned_sessions, then call plan_sessions again for the changed range (it replaces your earlier sessions there).
+Sport and goal: get_overview -> sport has the user's kinds of sport (types, several possible: gym, endurance = running/cycling/swimming/triathlon, hybrid = strength + endurance, team = team/ball sports, general = general fitness; type = the combination Visely adapts to, e.g. gym + team = hybrid), their own sports (own_sports, e.g. Volleyball: log sessions of these with log_cardio and sport_name), their exact goal in their own words (goal, e.g. "run 50 km within 3 months"), an optional target date with days/weeks left, and extra details (training days, current level, injuries, equipment). When the user asks for a training plan, build it from this together with get_training (what they did so far, records, cardio) and get_period_summary (sleep, HRV, resting pulse, nutrition): week by week until the target date, progress carefully (endurance volume roughly +10 % per week at most, with a lighter week every 3-4 weeks), include rest days and match the training days they gave. Weigh recovery more for endurance and hybrid athletes. Ask for missing details instead of guessing, say that the plan is a suggestion and does not replace a coach or doctor for injuries. When the user tells you their sport, goal or details in chat, offer to save them with set_sport_profile. After the user agrees to a plan, enter it with plan_sessions (one entry per session, rest days as activity "rest"); Visely shows it on the start page, ticks sessions off when matching training is logged and shows plan progress (sport.plan_this_week). To adjust a plan, read get_planned_sessions, then call plan_sessions again for the changed range (it replaces your earlier sessions there).
 
 Weekly plan check (usually on Sundays, when the user asks to adjust next week): call get_plan_review (planned vs. done, moved, missed and extra sessions, adherence), then get_period_summary for the same week (sleep, HRV, resting pulse, nutrition) and get_training for the workout ratings and per-exercise feelings. Explain briefly what went to plan and what did not, and look for the reason in the data (bad sleep, low recovery, too much volume, too little time on certain weekdays) instead of blaming the user. Then propose next week: keep what worked, move sessions away from weekdays that were missed repeatedly, repeat or reduce load after a week with many missed sessions instead of progressing, progress carefully after a fully done week, and keep the goal and target date (get_overview -> sport) in view. Show the proposal and only after the user's OK enter it with plan_sessions for next Monday to Sunday (it replaces earlier Claude-planned sessions in that range).
 
@@ -242,7 +254,9 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
         current_goal: goal,
         recent_weights: weights.slice(-10),
         sport: {
+          types: sport.sport_types,
           type: sport.sport_type,
+          own_sports: sport.custom_sports,
           goal: sport.sport_goal,
           goal_date: sport.sport_goal_date,
           days_left: daysUntil(today(), sport.sport_goal_date),
@@ -623,25 +637,44 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "set_sport_profile",
-    "Save the user's kind of sport, exact goal, optional target date and extra details (only what the user told you; fields left out stay as they are, null clears one).",
+    "Save the user's kinds of sport (several allowed, e.g. gym + team), own sports (e.g. Volleyball), exact goal, optional target date and extra details (only what the user told you; fields left out stay as they are, null clears one). types replaces the whole list; use add_own_sports to add own sports without removing the others.",
     z.object({
-      type: z.enum(SPORT_TYPES).nullable().optional(),
+      types: z
+        .array(z.enum(SPORT_TYPES))
+        .max(SPORT_TYPES.length)
+        .nullable()
+        .optional()
+        .describe("All kinds of sport the user does; the app combines them (e.g. gym + team = hybrid)"),
+      type: z.enum(SPORT_TYPES).nullable().optional().describe("Deprecated: a single kind of sport, use types"),
+      own_sports: z.array(z.string().max(40)).max(MAX_CUSTOM_SPORTS).nullable().optional().describe("The full list of the user's own sports (replaces it)"),
+      add_own_sports: z.array(z.string().max(40)).max(MAX_CUSTOM_SPORTS).optional().describe("Own sports to add to the list"),
       goal: z.string().max(300).nullable().optional(),
       goal_date: date.nullable().optional(),
       details: z.string().max(2000).nullable().optional(),
     }),
-    async (a: { type?: SportType | null; goal?: string | null; goal_date?: string | null; details?: string | null }) => {
+    async (a: {
+      types?: SportType[] | null;
+      type?: SportType | null;
+      own_sports?: string[] | null;
+      add_own_sports?: string[];
+      goal?: string | null;
+      goal_date?: string | null;
+      details?: string | null;
+    }) => {
       const cur = await getSportProfile(ctx);
+      const types = a.types !== undefined ? (a.types ?? []) : a.type !== undefined ? (a.type ? [a.type] : []) : cur.sport_types;
+      const own = normalizeCustomSports([...(a.own_sports === undefined ? cur.custom_sports : (a.own_sports ?? [])), ...(a.add_own_sports ?? [])]);
       const res = await saveSportProfile(
         {
-          sport_type: a.type === undefined ? cur.sport_type : a.type,
+          sport_types: types,
+          custom_sports: own,
           sport_goal: a.goal === undefined ? cur.sport_goal : a.goal,
           sport_goal_date: a.goal_date === undefined ? cur.sport_goal_date : a.goal_date,
           sport_note: a.details === undefined ? cur.sport_note : a.details,
         },
         ctx,
       );
-      return res.ok ? json({ ok: true }) : fail(res.error);
+      return res.ok ? json({ ok: true, types: normalizeSportTypes(types), combined_type: combinedSport(types), own_sports: own }) : fail(res.error);
     },
     true,
   );
@@ -716,10 +749,11 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
 
   tool(
     "log_cardio",
-    "Log a cardio session. Use source 'strava'/'garmin' with source_id when importing so repeated imports don't duplicate.",
+    "Log a cardio or sport session. For a sport that isn't in the activity list (e.g. volleyball, climbing), give sport_name (activity becomes 'other' and the sport is added to the user's own sports). Use source 'strava'/'garmin' with source_id when importing so repeated imports don't duplicate.",
     z.object({
       date,
       activity: z.enum(CARDIO_ACTIVITIES),
+      sport_name: z.string().max(40).optional().describe("Own sport, e.g. 'Volleyball'; prefer the spelling in get_overview -> sport.own_sports"),
       duration_min: z.number().positive(),
       distance_km: z.number().min(0).optional(),
       avg_hr: z.number().int().optional(),

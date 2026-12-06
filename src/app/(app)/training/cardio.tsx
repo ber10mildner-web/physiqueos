@@ -23,10 +23,15 @@ const optNum = (v: FormDataEntryValue | null) => {
   return s === "" ? null : Number(s);
 };
 
-export function CardioForm({ today }: { today: string }) {
+/** Select value of an own sport ("sport:Volleyball") and of the "add own sport" entry. */
+const OWN = "sport:";
+const NEW_SPORT = "new-sport";
+
+export function CardioForm({ today, customSports = [] }: { today: string; customSports?: string[] }) {
   const { t } = useI18n();
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [choice, setChoice] = useState("run");
   return (
     <form
       className="space-y-3"
@@ -34,9 +39,13 @@ export function CardioForm({ today }: { today: string }) {
         start(async () => {
           const avg = optNum(fd.get("avg_hr"));
           const kcal = optNum(fd.get("kcal"));
+          const picked = String(fd.get("activity"));
+          const sportName = picked === NEW_SPORT ? String(fd.get("sport_name") ?? "").trim() : picked.startsWith(OWN) ? picked.slice(OWN.length) : null;
+          if (picked === NEW_SPORT && !sportName) return setStatus("error");
           const res = await addCardioAction({
             date: String(fd.get("date")),
-            activity: String(fd.get("activity")),
+            activity: sportName ? "other" : picked,
+            sport_name: sportName,
             duration_min: Number(optNum(fd.get("duration_min"))),
             distance_km: optNum(fd.get("distance_km")),
             avg_hr: avg === null ? null : Math.round(avg),
@@ -45,22 +54,38 @@ export function CardioForm({ today }: { today: string }) {
             speed_kmh: optNum(fd.get("speed_kmh")),
           });
           setStatus(res.ok ? "saved" : "error");
+          if (res.ok && sportName) setChoice(`${OWN}${sportName}`);
         })
       }
     >
       <div className="grid grid-cols-2 gap-3">
         <Field label={t.training.activity}>
-          <Select name="activity" defaultValue="run">
+          <Select name="activity" value={choice} onChange={(e) => setChoice(e.target.value)}>
             {CARDIO_ACTIVITIES.map((a) => (
               <option key={a} value={a}>
                 {t.training.activities[a]}
               </option>
             ))}
+            {customSports.length > 0 && (
+              <optgroup label={t.training.customSports}>
+                {customSports.map((name) => (
+                  <option key={name} value={`${OWN}${name}`}>
+                    {name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <option value={NEW_SPORT}>{t.training.newSport}</option>
           </Select>
         </Field>
         <Field label={t.body.date}>
           <Input name="date" type="date" defaultValue={today} max={today} required />
         </Field>
+        {choice === NEW_SPORT && (
+          <Field label={t.training.newSportName} className="col-span-2">
+            <Input name="sport_name" maxLength={40} placeholder={t.training.newSportPlaceholder} required autoFocus />
+          </Field>
+        )}
         <Field label={t.training.durationMin}>
           <Input name="duration_min" type="number" inputMode="decimal" min={1} max={1440} step="any" required className="num" />
         </Field>
@@ -121,7 +146,7 @@ export function CardioList({
             <div className="flex items-center gap-3">
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
                 <div className="flex items-center gap-1.5 font-medium">
-                  {t.training.activities[c.activity]}
+                  {c.sport_name ?? t.training.activities[c.activity]}
                   {routes[c.id] && <RouteIcon className="size-3.5 text-accent" aria-label={t.strava.card.hasRoute} />}
                   {SOURCE_LABELS[c.source] && <span className="text-xs font-normal text-faint">· {SOURCE_LABELS[c.source]}</span>}
                   {c.template_id && c.notes && <span className="truncate text-xs font-normal text-faint">· {c.notes}</span>}

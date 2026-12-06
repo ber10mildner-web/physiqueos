@@ -31,3 +31,7 @@ export function check(error: { code?: string; message?: string } | null, web = t
 
 export const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 export { sanitizeNutrients };
+
+/** A column the code asks for isn't there yet (its migration hasn't run). */
+export const missingColumn = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === "42703" || e.code === "PGRST204" || /column .* does not exist/i.test(e.message ?? ""));
