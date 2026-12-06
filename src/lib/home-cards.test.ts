@@ -19,6 +19,18 @@ describe("home cards", () => {
     // "actions" follows "tips" by default
     expect(order.indexOf("actions")).toBe(order.indexOf("tips") + 1);
   });
+  it("gives the weekly check-in and plan check a fixed slot, not the top", () => {
+    for (const sport of ["gym", "hybrid", "endurance", null] as const) {
+      const order = homeOrder(sport, null);
+      expect(order.indexOf("checkin")).toBe(order.indexOf("coach") + 1);
+      expect(order.indexOf("planCheck")).toBe(order.indexOf("checkin") + 1);
+    }
+    // a saved layout from before these cards existed keeps its own order
+    const saved = homeOrder("gym", { order: ["weight", "summary", "coach", "claude"], hidden: [] });
+    expect(saved[0]).toBe("weight");
+    expect(saved.indexOf("summary")).toBeLessThan(saved.indexOf("coach"));
+    expect(saved.indexOf("checkin")).toBe(saved.indexOf("coach") + 1);
+  });
   it("parses only known cards", () => {
     expect(parseHomeLayout({ order: ["summary", "nope", "summary"], hidden: ["gaps", 3] })).toEqual({ order: ["summary"], hidden: ["gaps"] });
     expect(parseHomeLayout(null)).toBeNull();

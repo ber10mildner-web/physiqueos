@@ -271,6 +271,9 @@ export default async function DashboardPage() {
       />
     ),
     coach: plan.pro ? <CoachCard coach={coach} /> : null,
+    // Sundays only (weekly check-in) and Sundays/Mondays (plan vs. done), in their own fixed slot
+    checkin: plan.pro && progress ? <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" /> : null,
+    planCheck: planCheck && planCheck.totals.planned > 0 ? <PlanReviewCard review={planCheck} today={today} t={t} locale={locale} compact /> : null,
     claude: (
       <Card>
         <SectionTitle>
@@ -297,19 +300,14 @@ export default async function DashboardPage() {
       </Card>
     ),
   };
-  // Warnings always show, on top: losing too fast, and the check-in on Sundays.
-  const alerts = (
-    <>
-      {/* on Sundays the check-in already says "too fast" */}
-      {progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" && (
-        <Link href="/body" className="block">
-          <FastLossWarning warning={coach.fastLoss} t={t} locale={locale} compact />
-        </Link>
-      )}
-      {plan.pro && progress && <CheckinCard progress={progress} goalLabel={goalLabel(coach.goal, t)} t={t} locale={locale} variant="sunday" />}
-      {planCheck && planCheck.totals.planned > 0 && <PlanReviewCard review={planCheck} today={today} t={t} locale={locale} compact />}
-    </>
-  );
+  // Only the "losing too fast" warning sits on top; everything else keeps its fixed slot.
+  const alerts =
+    progress?.verdict !== "too_fast" && progress?.verdict !== "muscle_risk" ? (
+      // on Sundays the check-in already says "too fast"
+      <Link href="/body" className="block">
+        <FastLossWarning warning={coach.fastLoss} t={t} locale={locale} compact />
+      </Link>
+    ) : null;
   // Order: the user's own layout (Settings > Startseite anpassen), else by kind of sport.
   const order = homeOrder(sportType, homeLayout);
 

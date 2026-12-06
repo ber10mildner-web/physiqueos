@@ -1189,7 +1189,7 @@ const de = {
   homeLayout: {
     title: "Startseite anpassen",
     hubHint: "Karten ein- und ausblenden, Reihenfolge",
-    intro: "Wähle, welche Karten deine Startseite zeigt und in welcher Reihenfolge. Hinweise wie „zu schnell abgenommen“ und der Sonntags-Check-in erscheinen immer.",
+    intro: "Wähle, welche Karten deine Startseite zeigt und in welcher Reihenfolge. Die Reihenfolge bleibt jeden Tag gleich. Nur der Hinweis „zu schnell abgenommen“ erscheint immer ganz oben.",
     hint: "Ohne eigene Auswahl ordnet Visely die Karten nach deiner Sportart.",
     up: "Nach oben",
     down: "Nach unten",
@@ -1211,6 +1211,8 @@ const de = {
       gaps: "Nährstoff-Hinweise",
       weight: "Gewicht",
       coach: "Kalorien-Check",
+      checkin: "Wochen-Check-in (sonntags)",
+      planCheck: "Wochenplan-Abgleich (So & Mo)",
       claude: "Mit Claude auswerten",
       learn: "Wissen des Tages",
     },
