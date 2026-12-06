@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { requireUser } from "@/lib/auth";
@@ -8,6 +9,8 @@ import { StravaConnectButton, StravaDisconnect } from "./strava-form";
 const ERRORS = ["server", "denied", "scope", "state", "exchange", "save"] as const;
 
 export default async function StravaPage({ searchParams }: PageProps<"/settings/strava">) {
+  // Strava is off unless the operator set up a Strava API app (paid Strava subscription): no page, no menu entry.
+  if (!isStravaConfigured()) redirect("/settings");
   const { t } = await getI18n();
   const { supabase, userId } = await requireUser();
   const sp = await searchParams;
@@ -24,7 +27,6 @@ export default async function StravaPage({ searchParams }: PageProps<"/settings/
         </Card>
         {sp.verbunden && conn && <Notice tone="success">{s.justConnected}</Notice>}
         {errorKey && <Notice tone="error">{s.errors[errorKey]}</Notice>}
-        {!isStravaConfigured() && !errorKey && <Notice tone="error">{s.errors.server}</Notice>}
         {conn ? (
           <Card>
             <SectionTitle>{s.connected}</SectionTitle>
