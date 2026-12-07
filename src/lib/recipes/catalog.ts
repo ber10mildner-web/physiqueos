@@ -15,6 +15,7 @@ import { getBasicFood } from "@/lib/food-sources/basic";
 import type { FoodCandidate } from "@/lib/food-sources/types";
 import { FAMILY_SERVINGS, formatTm, renderStep, scaleAmount, type TmSetting } from "./thermomix-format";
 import { THERMOMIX_IDEAS } from "./thermomix-ideas";
+import { AIRFRYER_IDEAS } from "./airfryer-ideas";
 
 type L = { de: string; en: string };
 
@@ -29,6 +30,8 @@ export interface IdeaDef {
   steps: (L & { tm?: TmSetting })[];
   /** Written for a Thermomix. */
   thermomix?: boolean;
+  /** Written for an airfryer (hot-air fryer). */
+  airfryer?: boolean;
   /** Estimated water that boils off while simmering (grams, for the recipe's own servings). */
   evaporatesG?: number;
 }
@@ -230,6 +233,7 @@ const IDEAS: IdeaDef[] = [
     steps: [{ de: "Linsen abkühlen lassen, mit Paprika, Frühlingszwiebel und Rucola mischen, mit Öl und Zitrone anmachen, Kürbiskerne darüber.", en: "Let the lentils cool, mix with pepper, spring onion and rocket, dress with oil and lemon, top with pumpkin seeds." }],
   },
   ...THERMOMIX_IDEAS,
+  ...AIRFRYER_IDEAS,
 ];
 
 export interface RecipeIdea {
@@ -244,6 +248,7 @@ export interface RecipeIdea {
   /** Thermomix setting per step ("5 Sek. / Stufe 5"), null where the step has none. */
   stepSettings: (string | null)[];
   thermomix: boolean;
+  airfryer: boolean;
   /** Makes at least FAMILY_SERVINGS servings. */
   family: boolean;
   ingredients: { food: FoodCandidate; amount_g: number; loss: number }[];
@@ -273,6 +278,7 @@ function build(def: IdeaDef, locale: "de" | "en", servings?: number): RecipeIdea
     steps: def.steps.map((s) => renderStep(s[locale], f)),
     stepSettings: def.steps.map((s) => (s.tm ? formatTm(s.tm, locale) : null)),
     thermomix: def.thermomix ?? false,
+    airfryer: def.airfryer ?? false,
     family: target >= FAMILY_SERVINGS,
     ingredients,
     cookedWeightG: lossG > 0 ? Math.round(raw - lossG) : null,

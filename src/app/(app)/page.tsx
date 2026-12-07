@@ -50,6 +50,7 @@ import { LearnCard } from "@/components/learn-card";
 import { FirstSteps } from "@/components/first-steps";
 import { createClient } from "@/lib/supabase/server";
 import { allLessons, dayNumber, lessonList } from "@/lib/learn/pick";
+import { articleForLesson } from "@/lib/learn/articles";
 
 export default async function DashboardPage() {
   const { t, locale } = await getI18n();
@@ -274,7 +275,7 @@ export default async function DashboardPage() {
     ),
     learn: (
       <LearnCard
-        items={allLessons().map((l) => ({ id: l.id, topic: l.topic, ...l[lang] }))}
+        items={allLessons().map((l) => ({ id: l.id, topic: l.topic, ...l[lang], article: articleForLesson(l.id)?.slug ?? null }))}
         forYou={lessonList({ sport: sportType, goal: coach.goal.goal_type, text: `${sportDay.sport.sport_goal ?? ""} ${sportDay.sport.sport_note ?? ""}` }).map((l) => l.id)}
         day={dayNumber(today)}
       />

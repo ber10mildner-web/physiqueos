@@ -1,5 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { BookOpen, ChevronRight, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
@@ -12,6 +13,8 @@ export interface LearnItem {
   topic: LessonTopic;
   title: string;
   text: string;
+  /** Slug of the longer article behind this lesson ("Mehr erfahren"). */
+  article?: string | null;
 }
 
 const TOPICS: LessonTopic[] = ["nutrition", "strength", "endurance", "recovery"];
@@ -75,6 +78,11 @@ export function LearnCard({ items, forYou, day }: { items: LearnItem[]; forYou: 
       <p className="text-xs uppercase tracking-wide text-faint">{t.learn.topics[lesson.topic]}</p>
       <p className="mt-0.5 font-medium leading-snug">{lesson.title}</p>
       <p className="mt-1.5 text-sm leading-relaxed text-muted">{lesson.text}</p>
+      {lesson.article && (
+        <Link href={`/nutrition/recipes/wissen/${lesson.article}`} className="mt-1.5 inline-flex items-center gap-0.5 text-sm font-medium text-accent">
+          {t.learn.more} <ChevronRight className="size-4" />
+        </Link>
+      )}
       <div className="mt-3 flex gap-2">
         <a
           href={claudeLink(fmt(t.learn.prompt, { title: lesson.title, text: lesson.text }))}

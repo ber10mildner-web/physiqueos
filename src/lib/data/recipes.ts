@@ -167,7 +167,7 @@ export async function saveRecipeIdea(idea: RecipeIdea, sourceNote: string, ctx?:
   const existing = (await listRecipes({}, c)).find((r) => r.name.trim().toLowerCase() === idea.name.toLowerCase());
   if (existing) return { ok: true, id: existing.id, existed: true };
   const steps = idea.steps.map((s, i) => `${i + 1}. ${s}${idea.stepSettings[i] ? ` [${idea.stepSettings[i]}]` : ""}`);
-  const notes = [...(idea.thermomix ? ["Thermomix", ""] : []), ...steps, "", sourceNote].join("\n").slice(0, 2000);
+  const notes = [...(idea.thermomix ? ["Thermomix", ""] : idea.airfryer ? ["Airfryer", ""] : []), ...steps, "", sourceNote].join("\n").slice(0, 2000);
   const res = await saveRecipe(
     {
       name: idea.name,

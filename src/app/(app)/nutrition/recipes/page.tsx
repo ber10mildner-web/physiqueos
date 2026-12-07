@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Plus, Star } from "lucide-react";
+import { BookOpen, ChevronRight, Clock, Plus, Star } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { listRecipes } from "@/lib/data/recipes";
@@ -11,12 +11,15 @@ import { currentGapKeys } from "@/lib/recipes/gap-keys";
 import { fitsGoal, goalLimits } from "@/lib/recipes/goal-fit";
 import { FAMILY_SERVINGS } from "@/lib/recipes/thermomix-format";
 import { getGoalOn } from "@/lib/data";
+import { ARTICLES } from "@/lib/learn/articles";
 import { getToday } from "@/lib/auth";
 import { TagPills } from "@/components/recipe-insights";
 import { Card, EmptyState, Page, PageHeader, SegmentLinks, buttonClass, cx } from "@/components/ui";
 
-/** Kind filters (Thermomix, family, own goal) come first, then the nutrient tags. */
-const KINDS = ["goal", "tm", "family"] as const;
+/** Kind filters (own goal, kitchen gadget, family, quick) come first, then the nutrient tags. */
+const KINDS = ["goal", "tm", "airfryer", "family", "quick"] as const;
+/** "Quick" = ready in at most this many minutes. */
+const QUICK_MINUTES = 15;
 type Kind = (typeof KINDS)[number];
 const FILTERS = [...KINDS, "gaps", ...RECIPE_TAGS] as const;
 type Filter = (typeof FILTERS)[number];
@@ -54,6 +57,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
     const kinds: Kind[] = [];
     if (perServing && fitsGoal(perServing, goal)) kinds.push("goal");
     if (/thermomix|varoma/i.test(rec.notes ?? "")) kinds.push("tm");
+    if (/airfryer|heißluftfritteuse|air fryer/i.test(rec.notes ?? "")) kinds.push("airfryer");
     if ((rec.servings ?? 0) >= FAMILY_SERVINGS) kinds.push("family");
     return { rec, n, kinds, ins: recipeInsights(rec.ingredients, rec.cooked_weight_g, rec.servings) };
   });
@@ -64,7 +68,9 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
     const kinds: Kind[] = [];
     if (fitsGoal(perServing, goal)) kinds.push("goal");
     if (idea.thermomix) kinds.push("tm");
+    if (idea.airfryer) kinds.push("airfryer");
     if (idea.family) kinds.push("family");
+    if (idea.minutes <= QUICK_MINUTES) kinds.push("quick");
     return { idea, n, kinds, ins: recipeInsights(ings, idea.cookedWeightG, idea.servings) };
   });
   const matches = (m: { kinds: Kind[]; ins: Parameters<typeof matchesFilters>[0] }) =>
@@ -77,7 +83,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
   const why = (f: Filter) => {
     if (f === "gaps") return gapKeys.length ? fmt(r.gapsWhy, { list: gapKeys.map((k) => t.nutrients[k]).join(", ") }) : r.noGaps;
     if (f === "goal") return limits ? fmt(r.kindWhy.goal, { kcal: formatNumber(limits.kcal, locale), protein: formatNumber(limits.protein, locale) }) : r.kindWhy.noGoal;
-    if (f === "tm" || f === "family") return r.kindWhy[f];
+    if (f === "tm" || f === "family" || f === "airfryer" || f === "quick") return r.kindWhy[f];
     return r.tagWhy[f as RecipeTag];
   };
 
@@ -100,6 +106,33 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
           { href: href("ideas", filters), label: `${r.tabIdeas} (${ideasShown.length})`, active: tab === "ideas" },
         ]}
       />
+
+      {tab === "ideas" && filters.length === 0 && (
+        <section className="mb-4" aria-label={t.articles.title}>
+          <div className="mb-2 flex items-baseline justify-between px-1">
+            <h2 className="inline-flex items-center gap-1.5 text-[15px] font-medium">
+              <BookOpen className="size-4 text-accent" /> {t.articles.title}
+            </h2>
+            <span className="text-xs text-faint">{t.articles.hint}</span>
+          </div>
+          <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {ARTICLES.map((a) => (
+              <Link
+                key={a.slug}
+                href={`/nutrition/recipes/wissen/${a.slug}`}
+                className="flex w-[200px] shrink-0 snap-start flex-col rounded-2xl border border-line bg-surface p-3 hover:bg-surface-2/60"
+              >
+                <span className="text-[11px] uppercase tracking-wide text-faint">{t.learn.topics[a.topic]}</span>
+                <span className="mt-0.5 line-clamp-2 text-[14px] font-medium leading-snug">{a[locale].title}</span>
+                <span className="mt-1 line-clamp-2 text-xs leading-snug text-muted">{a[locale].teaser}</span>
+                <span className="mt-auto inline-flex items-center gap-0.5 pt-2 text-xs text-accent">
+                  {fmt(t.articles.readTime, { n: a.minutes })} <ChevronRight className="size-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <nav aria-label={r.filter} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         <Link
@@ -201,6 +234,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/nutritio
                             {protein !== null && <> · {formatNumber(protein, locale)} g {t.nutrients.protein_g}</>}
                             {idea.family && <> · {fmt(r.servings, { n: idea.servings })}</>}
                             {idea.thermomix && <> · Thermomix</>}
+                            {idea.airfryer && <> · Airfryer</>}
                           </div>
                           <TagPills tags={ins.tags} t={t} highlight={filters} />
                         </div>

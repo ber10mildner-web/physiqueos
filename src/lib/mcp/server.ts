@@ -98,7 +98,7 @@ Nutrition goals can differ by weekday (e.g. more calories on cardio days): get_d
 
 Cardio machine photos: when the user asks you to read their machine/Stairmaster photos, call list_cardio_photos, look at each with get_cardio_photo, read only values that are visible on the display (time, level, floors, steps, speed, incline, resistance, watts, metres, kcal), and save them with set_cardio_machine_data. Visely then combines them with the Garmin data into a best calorie estimate ("kcal_estimate" in get_training).
 
-Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes, plus family recipes for the Thermomix (thermomix: true, 4 servings, each step with its setting like "5 Sek. / Stufe 5"). Suggest ones that fit the user's goals (per serving vs. their daily targets) or nutrient gaps; for parents or "what can we cook for the family" suggest the Thermomix ones. add_recipe_idea copies one into their recipes (ask first; servings scales it; cooked_weight_g if they weighed the finished dish), then log_recipe with the grams they ate. Visely cannot send recipes to a Thermomix or Cookidoo (no open API). Say that bioavailability notes are rough rules of thumb.
+Recipe ideas: list_recipe_ideas has simple dishes with tags (protein, fiber, light, skin, iron, omega3, calcium, vitamin_d, vegetarian, vegan) and short learning notes, plus family recipes for the Thermomix (thermomix: true, 4 servings, each step with its setting like "5 Sek. / Stufe 5"). Suggest ones that fit the user's goals (per serving vs. their daily targets) or nutrient gaps; for parents or "what can we cook for the family" suggest the Thermomix ones; airfryer: true marks recipes for an airfryer. add_recipe_idea copies one into their recipes (ask first; servings scales it; cooked_weight_g if they weighed the finished dish), then log_recipe with the grams they ate. Visely cannot send recipes to a Thermomix or Cookidoo (no open API). Say that bioavailability notes are rough rules of thumb.
 
 Setup by voice: new users often send one long voice message or text about themselves (age, height, weight, everyday activity, sport, goal, training days, injuries). Pull everything out of it, show a short list of what you understood and ask only for what is missing. After they agree, save it: set_profile (body data + body goal), log_weight (today's weight), set_sport_profile (sport, goal, target date, details) and finally set_nutrition_targets (without numbers it uses Visely's own calculation; show the targets first). Mention that everything can be changed later in the app under Profil.
 
@@ -391,10 +391,11 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
   tool(
     "list_recipe_ideas",
     "Visely's bundled recipe ideas (simple dishes; nutrient values from USDA SR28, never estimated) with filter tags, nutrients per serving and short learning notes (e.g. bioavailability rules of thumb). Optionally filter by tags (all must match). Use it to suggest dishes that fit the user's goals or nutrient gaps; add_recipe_idea copies one into the user's recipes.",
-    z.object({ tags: z.array(z.enum(RECIPE_TAGS)).optional(), thermomix: z.boolean().optional().describe("true = only Thermomix family recipes"), family: z.boolean().optional().describe("true = only recipes with at least 4 servings") }),
-    async ({ tags, thermomix, family }: { tags?: string[]; thermomix?: boolean; family?: boolean }) => {
+    z.object({ tags: z.array(z.enum(RECIPE_TAGS)).optional(), thermomix: z.boolean().optional().describe("true = only Thermomix family recipes"), family: z.boolean().optional().describe("true = only recipes with at least 4 servings"), airfryer: z.boolean().optional().describe("true = only airfryer recipes") }),
+    async ({ tags, thermomix, family, airfryer }: { tags?: string[]; thermomix?: boolean; family?: boolean; airfryer?: boolean }) => {
       const out = listRecipeIdeas("de").flatMap((idea) => {
         if (thermomix && !idea.thermomix) return [];
+        if (airfryer && !idea.airfryer) return [];
         if (family && !idea.family) return [];
         const ings = ideaIngredients(idea);
         const ins = recipeInsights(ings, idea.cookedWeightG, idea.servings);
@@ -409,6 +410,7 @@ export function registerTools(server: any, ctx: Ctx, canWrite: boolean, timeZone
           ingredients: idea.ingredients.map((i) => `${i.amount_g} g ${i.food.name}`),
           steps: idea.steps.map((st, i) => (idea.stepSettings[i] ? `${st} [${idea.stepSettings[i]}]` : st)),
           thermomix: idea.thermomix,
+          airfryer: idea.airfryer,
           family: idea.family,
           estimated_cooked_weight_g: idea.cookedWeightG,
           per_serving: perServing,
