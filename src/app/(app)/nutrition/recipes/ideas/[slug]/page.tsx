@@ -47,6 +47,11 @@ export default async function RecipeIdeaPage({ params, searchParams }: PageProps
             <CookingPot className="size-3.5" /> Thermomix
           </span>
         )}
+        {idea.airfryer && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[12px] text-text">
+            <CookingPot className="size-3.5" /> Airfryer
+          </span>
+        )}
       </div>
 
       <div className="space-y-4">
