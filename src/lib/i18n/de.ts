@@ -1183,6 +1183,15 @@ const de = {
     unknown: "Nicht bewertet, weil für viele Lebensmittel Werte fehlen: {list}.",
     disclaimer: "Vergleich mit den DGE-Referenzwerten für Erwachsene. Nur eine Orientierung, kein ärztlicher Rat.",
   },
+  install: {
+    title: "Visely installieren",
+    lead: "Als App auf dem Startbildschirm, ohne Browserleiste.",
+    iosLead: "Als App auf den Home-Bildschirm legen:",
+    install: "Installieren",
+    close: "Schließen",
+    iosStep1: "Auf Teilen tippen",
+    iosStep2: "„Zum Home-Bildschirm“ wählen",
+  },
   offline: {
     offline: "Offline",
     syncing: "Wird gesendet …",

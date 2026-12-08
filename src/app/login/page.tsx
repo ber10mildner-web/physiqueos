@@ -2,13 +2,14 @@ import { getI18n } from "@/lib/i18n/server";
 import { LoginForm } from "./login-form";
 import { Logo } from "@/components/logo";
 import { ClearOfflinePages } from "@/components/offline-sync";
+import { InstallPrompt } from "@/components/install-prompt";
 import { LegalLinks } from "@/components/legal/legal-page";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { t } = await getI18n();
   const { error, confirmed, deleted } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 pt-12 pb-40">
       <ClearOfflinePages />
       <div className="mb-10 animate-fade-up">
         <Logo className="mb-6 size-14" />
@@ -17,6 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
       <LoginForm initialError={error === "confirm" ? t.auth.confirmFailed : undefined} initialInfo={deleted ? t.auth.accountDeleted : confirmed ? t.auth.confirmedSignIn : undefined} />
       <LegalLinks className="mt-12 justify-center" />
+      <InstallPrompt />
     </main>
   );
 }
