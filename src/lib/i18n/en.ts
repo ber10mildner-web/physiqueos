@@ -1180,6 +1180,15 @@ const en: Dictionary = {
     unknown: "Not judged because many foods have no values: {list}.",
     disclaimer: "Compared with the DGE reference values for adults. Guidance only, not medical advice.",
   },
+  install: {
+    title: "Install Visely",
+    lead: "As an app on your home screen, without the browser bar.",
+    iosLead: "Add it to your home screen as an app:",
+    install: "Install",
+    close: "Close",
+    iosStep1: "Tap Share",
+    iosStep2: "Choose “Add to Home Screen”",
+  },
   offline: {
     offline: "Offline",
     syncing: "Sending …",

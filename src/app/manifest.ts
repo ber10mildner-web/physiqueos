@@ -2,7 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Visely",
+    lang: "de",
+    scope: "/",
     short_name: "Visely",
     description: "Nutrition, training, body and progress in one place.",
     start_url: "/",

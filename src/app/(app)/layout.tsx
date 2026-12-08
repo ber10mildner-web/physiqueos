@@ -7,6 +7,7 @@ import { getProfile } from "@/lib/data";
 import { mealSlotsOf } from "@/lib/nutrition/meal-slots";
 import { getI18n } from "@/lib/i18n/server";
 import { Splash } from "@/components/splash";
+import { InstallPrompt } from "@/components/install-prompt";
 import { DeviceHealthSync } from "@/components/device-health-sync";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -19,6 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <DeviceHealthSync />
       {children}
       <BottomNav />
+      <InstallPrompt aboveNav />
     </MealsProvider>
   );
 }
