@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { CalendarArrowUp, Check, CircleCheck, Trash2 } from "lucide-react";
+import { CalendarArrowUp, Check, CircleCheck, Play, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { addDays, formatDate } from "@/lib/dates";
@@ -8,7 +8,13 @@ import { formatNumber } from "@/lib/format";
 import { paceLabel } from "@/lib/training/pace";
 import type { PlannedSession } from "@/lib/sport";
 import { Button, Input, cx } from "@/components/ui";
-import { deletePlannedSessionAction, logPlannedSessionAction, movePlannedSessionAction } from "./actions";
+import {
+  completePlannedStrengthAction,
+  deletePlannedSessionAction,
+  logPlannedSessionAction,
+  movePlannedSessionAction,
+  startPlannedStrengthAction,
+} from "./actions";
 
 export interface PlannedItem {
   session: PlannedSession;
@@ -17,7 +23,7 @@ export interface PlannedItem {
   doneOn?: string;
 }
 
-/** Cardio-like sessions can be logged with one tap; strength is logged through a workout. */
+/** Cardio-like sessions are logged with their minutes/km; strength by starting a workout or with one tap ("Erledigt"). */
 const loggable = (s: PlannedSession) => s.activity !== "strength" && s.activity !== "rest";
 
 /**
@@ -25,7 +31,7 @@ const loggable = (s: PlannedSession) => s.activity !== "strength" && s.activity 
  * ones of the last week first, then the next two weeks. Open sessions up to today
  * can be logged as done with the planned values, or moved by a day.
  */
-export function PlannedSessions({ items, today }: { items: PlannedItem[]; today: string }) {
+export function PlannedSessions({ items, today, hasActive = false }: { items: PlannedItem[]; today: string; hasActive?: boolean }) {
   const { t } = useI18n();
   if (!items.length) return <p className="text-sm text-muted">{t.plan.upcomingEmpty}</p>;
   const missed = items.filter((i) => i.status === "missed");
@@ -37,7 +43,7 @@ export function PlannedSessions({ items, today }: { items: PlannedItem[]; today:
           <p className="mb-1.5 text-xs font-medium text-warn">{t.plan.missedTitle}</p>
           <ul className="space-y-2">
             {missed.map((i) => (
-              <Row key={i.session.id} item={i} today={today} />
+              <Row key={i.session.id} item={i} today={today} hasActive={hasActive} />
             ))}
           </ul>
         </div>
@@ -45,7 +51,7 @@ export function PlannedSessions({ items, today }: { items: PlannedItem[]; today:
       {rest.length > 0 && (
         <ul className="space-y-2">
           {rest.map((i) => (
-            <Row key={i.session.id} item={i} today={today} />
+            <Row key={i.session.id} item={i} today={today} hasActive={hasActive} />
           ))}
         </ul>
       )}
@@ -53,7 +59,7 @@ export function PlannedSessions({ items, today }: { items: PlannedItem[]; today:
   );
 }
 
-function Row({ item, today }: { item: PlannedItem; today: string }) {
+function Row({ item, today, hasActive }: { item: PlannedItem; today: string; hasActive: boolean }) {
   const { t, locale } = useI18n();
   const [pending, start] = useTransition();
   const [logging, setLogging] = useState(false);
@@ -71,6 +77,7 @@ function Row({ item, today }: { item: PlannedItem; today: string }) {
     .filter(Boolean)
     .join(" · ");
   const canLog = item.status !== "done" && loggable(s) && s.session_date <= today;
+  const canDoStrength = item.status !== "done" && s.activity === "strength" && s.session_date <= today;
   const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
   const run = (fn: () => Promise<unknown>) => start(async () => void (await fn()));
 
@@ -100,8 +107,18 @@ function Row({ item, today }: { item: PlannedItem; today: string }) {
           <Trash2 className="size-4" />
         </button>
       </div>
-      {item.status !== "done" && s.activity !== "rest" && !logging && (canLog || item.status === "missed" || s.session_date === today) && (
+      {item.status !== "done" && s.activity !== "rest" && !logging && (canLog || canDoStrength || item.status === "missed" || s.session_date === today) && (
         <div className="mt-2 flex flex-wrap gap-2">
+          {canDoStrength && (
+            <>
+              <Button type="button" size="sm" disabled={pending || hasActive} onClick={() => run(() => startPlannedStrengthAction(s.id))} className="gap-1.5">
+                <Play className="size-4" /> {t.plan.startWorkout}
+              </Button>
+              <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={() => run(() => completePlannedStrengthAction(s.id))} className="gap-1.5">
+                <Check className="size-4" /> {t.plan.markDone}
+              </Button>
+            </>
+          )}
           {canLog && (
             <Button type="button" size="sm" onClick={() => setLogging(true)} disabled={pending} className="gap-1.5">
               <Check className="size-4" /> {t.plan.logDone}

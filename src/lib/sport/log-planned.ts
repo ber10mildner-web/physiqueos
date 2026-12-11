@@ -36,3 +36,20 @@ export function plannedAsCardio(
     notes: s.title,
   };
 }
+
+/**
+ * A planned strength session as a finished workout ("Erledigt" without logging sets).
+ * Ends now when done today, otherwise at noon (UTC) of that day; starts the planned
+ * minutes earlier (no planned minutes: 0 min, so no made-up training time). Pure (tested).
+ */
+export function plannedAsWorkout(
+  s: Pick<PlannedSession, "activity" | "title" | "duration_min">,
+  date: string,
+  today: string,
+  now: Date = new Date(),
+) {
+  if (s.activity !== "strength") return null;
+  const end = date === today ? now : new Date(`${date}T12:00:00Z`);
+  const start = new Date(end.getTime() - Math.max(0, s.duration_min ?? 0) * 60_000);
+  return { name: s.title.slice(0, 100), workout_date: date, started_at: start.toISOString(), finished_at: end.toISOString() };
+}

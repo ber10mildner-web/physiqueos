@@ -1363,6 +1363,8 @@ const en: Dictionary = {
     logDone: "Log as done",
     moveToday: "Move to today",
     moveTomorrow: "Move to tomorrow",
+    startWorkout: "Start workout",
+    markDone: "Done",
     minutes: "Minutes",
     km: "km (optional)",
     doneOn: "done on {day}",

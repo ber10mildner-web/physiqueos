@@ -1366,6 +1366,8 @@ const de = {
     logDone: "Erledigt eintragen",
     moveToday: "Auf heute",
     moveTomorrow: "Auf morgen",
+    startWorkout: "Training starten",
+    markDone: "Erledigt",
     minutes: "Minuten",
     km: "km (optional)",
     doneOn: "erledigt am {day}",

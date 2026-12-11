@@ -103,7 +103,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
           <div id="plan" className="scroll-mt-4">
             <Card>
               <SectionTitle>{t.plan.upcoming}</SectionTitle>
-              <PlannedSessions items={plannedItems} today={today} />
+              <PlannedSessions items={plannedItems} today={today} hasActive={Boolean(active)} />
               {plannedItems.length === 0 && sport.sport_goal && (
                 <a href={claudeLink(t.sport.planPrompt)} target="_blank" rel="noreferrer" className={`${buttonClass("secondary", "sm")} mt-3 w-full`}>
                   {t.plan.makePlan}

@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getToday, requireUser } from "@/lib/auth";
 import { deletePlannedSessions, getPlannedSession, movePlannedSession } from "@/lib/data/sport";
-import { plannedAsCardio } from "@/lib/sport/log-planned";
+import { plannedAsCardio, plannedAsWorkout } from "@/lib/sport/log-planned";
+import { weekdayOf } from "@/lib/dates";
 import { getI18n } from "@/lib/i18n/server";
 import {
   addCardio,
@@ -239,4 +240,40 @@ export async function logPlannedSessionAction(id: string, actual: { duration_min
   const res = await addCardio(entry, ctx);
   if (res.ok) revalidatePath("/", "layout");
   return res;
+}
+
+/** "Erledigt" on a planned gym session: saves it as a finished workout (without sets) on its day. */
+export async function completePlannedStrengthAction(id: string) {
+  const ctx = await requireUser();
+  const s = await getPlannedSession(id, ctx);
+  if (!s) return { ok: false as const, error: "not_found" };
+  const today = await getToday();
+  const w = plannedAsWorkout(s, s.session_date > today ? today : s.session_date, today);
+  if (!w) return { ok: false as const, error: "invalid" };
+  const { error } = await ctx.supabase.from("workouts").insert({ user_id: ctx.userId, plan_id: null, ...w });
+  if (error) return { ok: false as const, error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: true as const };
+}
+
+/**
+ * "Training starten" on a planned gym session: starts a workout today named like the session
+ * (moved to today first if it was planned for another day). Uses the user's own training plan
+ * of the same name for its exercises, unless that plan is already scheduled for today on its own.
+ */
+export async function startPlannedStrengthAction(id: string) {
+  const ctx = await requireUser();
+  const s = await getPlannedSession(id, ctx);
+  if (!s || s.activity !== "strength") return { ok: false as const, error: "not_found" };
+  const today = await getToday();
+  if (s.session_date !== today) {
+    const moved = await movePlannedSession(id, today, ctx);
+    if (!moved.ok) return moved;
+  }
+  const name = s.title.trim().toLowerCase();
+  const plan = (await listPlans(ctx)).find((p) => p.name.trim().toLowerCase() === name && !p.schedule_days.includes(weekdayOf(today)));
+  const res = await startWorkout({ planId: plan?.id ?? null, date: today, name: s.title.slice(0, 100) }, ctx);
+  if (!res.ok) return res;
+  revalidatePath("/", "layout");
+  redirect(`/training/workout/${res.id}`);
 }
