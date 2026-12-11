@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { cleanAnswers } from "./options";
+import { cleanCampaign, cleanSource } from "@/lib/attribution";
 
 export type WaitlistState = { ok?: true; error?: string } | undefined;
 
@@ -9,6 +10,7 @@ const schema = z.object({
   email: z.string().trim().toLowerCase().max(254).email(),
   consent: z.literal("on"),
   source: z.string().optional(),
+  campaign: z.string().optional(),
   ai_use: z.string().optional(),
   current_app: z.string().optional(),
   // Honeypot: hidden from people, bots tend to fill it in.
@@ -26,14 +28,13 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
   }
   const supabase = await createClient();
   const { aiUse, currentApp } = cleanAnswers(parsed.data.ai_use, parsed.data.current_app);
-  let { error } = await supabase.rpc("join_waitlist", {
-    p_email: parsed.data.email,
-    p_source: parsed.data.source || null,
-    p_ai_use: aiUse,
-    p_current_app: currentApp,
-  });
-  // Until the waitlist-questions migration has run, the function only takes email and source.
-  if (error?.code === "PGRST202") ({ error } = await supabase.rpc("join_waitlist", { p_email: parsed.data.email, p_source: parsed.data.source || null }));
+  const base = { p_email: parsed.data.email, p_source: cleanSource(parsed.data.source) ?? null };
+  const answers = { ...base, p_ai_use: aiUse, p_current_app: currentApp };
+  let { error } = await supabase.rpc("join_waitlist", { ...answers, p_campaign: cleanCampaign(parsed.data.campaign) ?? null });
+  // Older databases: before the traffic-sources migration there is no campaign, before the
+  // waitlist-questions migration the function only takes email and source.
+  if (error?.code === "PGRST202") ({ error } = await supabase.rpc("join_waitlist", answers));
+  if (error?.code === "PGRST202") ({ error } = await supabase.rpc("join_waitlist", base));
   if (error) {
     console.error("join_waitlist failed", error.message);
     return { error: "Das hat gerade nicht geklappt. Versuch es bitte gleich noch einmal." };

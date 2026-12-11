@@ -20,6 +20,7 @@ import {
   HeartPulse,
   Compass,
   Gem,
+  ChartColumn,
 } from "lucide-react";
 import { billingOn, getPlan } from "@/lib/billing/server";
 import { getI18n } from "@/lib/i18n/server";
@@ -33,10 +34,11 @@ import { LegalLinks } from "@/components/legal/legal-page";
 import { SettingsGroup as Group } from "./settings-group";
 import { TOUR_PARAM } from "@/lib/tour";
 import { isStravaConfigured } from "@/lib/strava/client";
+import { isAppAdmin } from "@/lib/admin";
 
 export default async function SettingsPage() {
   const [{ t, locale }, profile, today, { email }, sport] = await Promise.all([getI18n(), getProfile(), getToday(), requireUser(), getSportProfile()]);
-  const [goal, plan] = await Promise.all([getGoalOn(today), getPlan()]);
+  const [goal, plan, admin] = await Promise.all([getGoalOn(today), getPlan(), isAppAdmin()]);
   const proHint =
     plan.reason === "comp" ? t.billing.hubComp : plan.reason === "trial" ? fmt(t.billing.hubTrial, { days: plan.trialDaysLeft ?? 0 }) : plan.pro ? t.billing.hubActive : t.billing.hubFree;
   const themeCookie = (await cookies()).get(THEME_COOKIE)?.value;
@@ -121,6 +123,8 @@ export default async function SettingsPage() {
             { href: "/settings/account", icon: ShieldCheck, title: h.accountTitle, hint: h.accountHint },
           ]}
         />
+
+        {admin && <Group title={h.groupOwner} rows={[{ href: "/settings/herkunft", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint }]} />}
 
         <LegalLinks className="justify-center" />
       </div>

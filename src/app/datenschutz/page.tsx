@@ -30,7 +30,7 @@ export default function DatenschutzPage() {
       <H2>2. Kurz gesagt</H2>
       <List>
         <li>Deine Daten liegen in einer Datenbank in Frankfurt am Main. Jeder Nutzer sieht nur seine eigenen Daten.</li>
-        <li>Wir verkaufen keine Daten, zeigen keine Werbung und nutzen keine Analyse- oder Tracking-Dienste.</li>
+        <li>Wir verkaufen keine Daten, zeigen keine Werbung, setzen keine Tracking-Cookies und nutzen keine Analyse-Dienste anderer Anbieter.</li>
         <li>Gesundheitsdaten verarbeiten wir nur mit deiner ausdrücklichen Einwilligung. Du kannst sie jederzeit widerrufen.</li>
         <li>Fotos gehen nur an eine KI, wenn du selbst ein Foto auswerten lässt.</li>
       </List>
@@ -141,20 +141,30 @@ export default function DatenschutzPage() {
         </>
       )}
 
-      <H2>10. Cookies und Speicher auf deinem Gerät</H2>
+      <H2>10. Woher Besucher kommen</H2>
+      <p>
+        Um zu sehen, welche Beiträge (z. B. auf Pinterest, Instagram oder TikTok) Menschen zu Visely bringen, zählen wir beim ersten Aufruf von visely.de, der
+        Anmeldeseite oder der Warteliste, über welchen Link oder von welcher Website (Plattform und Beitrag) du gekommen bist. Gespeichert wird dabei nur der Tag, die
+        Plattform, der Beitrag und die aufgerufene Seite, ohne IP-Adresse, ohne Gerätedaten und ohne Cookie oder sonstige Speicherung auf deinem Gerät; ein einzelner
+        Besuch lässt sich keiner Person zuordnen. Legst du danach ein Konto an oder trägst dich auf der Warteliste ein, speichern wir Plattform und Beitrag zusammen mit
+        deinem Konto bzw. Eintrag. Wir werten das nur gesammelt aus, um zu entscheiden, wo es sich lohnt, Visely vorzustellen (Art. 6 Abs. 1 lit. f DSGVO). Du kannst
+        dem jederzeit widersprechen; dann löschen wir die Angabe bei deinem Konto.
+      </p>
+
+      <H2>11. Cookies und Speicher auf deinem Gerät</H2>
       <p>
         Visely setzt nur technisch notwendige Cookies: für die Anmeldung und für die gewählte Sprache. Damit die App ohne Netz funktioniert, speichert sie besuchte
         Seiten und noch nicht gesendete Einträge (z. B. Wasser, Gewicht) auf deinem Gerät, bis sie übertragen sind. Es gibt keine Tracking- oder Werbe-Cookies
         (§ 25 Abs. 2 TDDDG).
       </p>
 
-      <H2>11. Wie lange wir Daten speichern</H2>
+      <H2>12. Wie lange wir Daten speichern</H2>
       <p>
         Deine Daten speichern wir, solange du dein Konto hast. Löschst du dein Konto, löschen wir alle Einträge, Fotos und Verbindungen. Server-Protokolle der
         Hosting-Anbieter werden nach deren Fristen automatisch gelöscht. Gesetzliche Aufbewahrungspflichten (z. B. für Rechnungen) bleiben unberührt.
       </p>
 
-      <H2>12. Deine Rechte</H2>
+      <H2>13. Deine Rechte</H2>
       <List>
         <li>Auskunft über deine Daten (Art. 15 DSGVO)</li>
         <li>Berichtigung (Art. 16) und Löschung (Art. 17)</li>
@@ -166,7 +176,7 @@ export default function DatenschutzPage() {
       </List>
       <p>Schreib uns dafür an die Adresse in Abschnitt 1.</p>
 
-      <H2>13. Kein Medizinprodukt</H2>
+      <H2>14. Kein Medizinprodukt</H2>
       <p>
         Visely trifft keine Entscheidungen über dich und stellt keine Diagnosen. Kalorien- und Nährstoffhinweise sind Schätzungen auf Basis deiner Einträge und
         ersetzen keine ärztliche Beratung.
