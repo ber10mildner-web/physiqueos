@@ -3,6 +3,7 @@ import { Activity, Barcode, Camera, ChefHat, Leaf, Sparkles, type LucideIcon } f
 import { Logo } from "@/components/logo";
 import { WaitlistForm } from "./waitlist-form";
 import { LegalLinks } from "@/components/legal/legal-page";
+import { attributionFromParams } from "@/lib/attribution";
 
 // Public page, no login. German only on purpose: it is the launch page for German social media.
 
@@ -56,14 +57,8 @@ const features: { icon: LucideIcon; title: string; text: string; color: string }
   },
 ];
 
-function cleanSource(ref: string | string[] | undefined) {
-  const v = (Array.isArray(ref) ? ref[0] : ref)?.trim().toLowerCase();
-  return v && /^[a-z0-9_-]{1,40}$/.test(v) ? v : undefined;
-}
-
 export default async function WaitlistPage({ searchParams }: PageProps<"/warteliste">) {
-  const { ref } = await searchParams;
-  const source = cleanSource(ref);
+  const from = attributionFromParams(await searchParams);
   const contact = process.env.NEXT_PUBLIC_WAITLIST_CONTACT || undefined;
 
   return (
@@ -88,7 +83,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/warteli
           Sei beim Start dabei
         </h2>
         <p className="mt-1 mb-4 text-sm text-muted">Trag dich ein und bekomm als eine der ersten Personen Zugang.</p>
-        <WaitlistForm source={source} contact={contact} />
+        <WaitlistForm source={from?.source} campaign={from?.campaign} contact={contact} />
       </section>
 
       <section className="mt-12" aria-labelledby="features">

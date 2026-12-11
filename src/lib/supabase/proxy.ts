@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseEnv } from "./env";
+import { CMP_PARAM, landingAttribution, SRC_PARAM } from "@/lib/attribution";
 
 const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/warteliste", "/impressum", "/datenschutz", "/agb", "/widerruf", "/kuendigen", "/manifest.webmanifest", "/icons"];
 
@@ -13,6 +14,22 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/callback";
     return NextResponse.redirect(url);
+  }
+
+  // Someone arriving from a social post or another website: count one anonymous visit and
+  // swap the utm parameters for our short src/cmp ones, which the sign-up forms pick up.
+  const arrival = request.method === "GET" ? landingAttribution(request.nextUrl, request.headers) : undefined;
+  if (arrival && isSupabaseConfigured()) {
+    const { url, key } = supabaseEnv();
+    const counter = createServerClient(url, key, { cookies: { getAll: () => [], setAll: () => {} } });
+    const { error } = await counter.rpc("log_visit", {
+      p_source: arrival.attribution.source,
+      p_campaign: arrival.attribution.campaign ?? null,
+      p_landing: arrival.landing,
+    });
+    // Before the migration has run the function is missing: never block the visitor for a statistic.
+    if (error && error.code !== "PGRST202") console.error("log_visit failed", error.message);
+    return NextResponse.redirect(arrival.next);
   }
 
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
@@ -47,6 +64,11 @@ export async function updateSession(request: NextRequest) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
+    // Keep where a new visitor came from, so the sign-up form can save it.
+    for (const k of [SRC_PARAM, CMP_PARAM]) {
+      const v = request.nextUrl.searchParams.get(k);
+      if (v) loginUrl.searchParams.set(k, v);
+    }
     return NextResponse.redirect(loginUrl);
   }
   return response;

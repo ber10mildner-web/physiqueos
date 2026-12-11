@@ -5,7 +5,7 @@ import { joinWaitlist, type WaitlistState } from "./actions";
 import { Button, Input, Notice, inputClass, cx } from "@/components/ui";
 import { AI_USE_OPTIONS, CURRENT_APP_OPTIONS } from "./options";
 
-export function WaitlistForm({ source, contact }: { source?: string; contact?: string }) {
+export function WaitlistForm({ source, campaign, contact }: { source?: string; campaign?: string; contact?: string }) {
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, undefined);
 
   if (state?.ok) {
@@ -28,6 +28,7 @@ export function WaitlistForm({ source, contact }: { source?: string; contact?: s
   return (
     <form action={action} className="space-y-3">
       {source && <input type="hidden" name="source" value={source} />}
+      {campaign && <input type="hidden" name="campaign" value={campaign} />}
       <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
         <label>
           Website

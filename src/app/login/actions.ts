@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
+import { cleanCampaign, cleanSource } from "@/lib/attribution";
 
 export type AuthState = { error?: string; info?: string } | undefined;
 
@@ -12,6 +13,8 @@ const schema = z.object({
   password: z.string().min(8),
   mode: z.enum(["signin", "signup"]),
   consent: z.string().optional(),
+  src: z.string().optional(),
+  cmp: z.string().optional(),
 });
 
 export async function authenticate(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -21,7 +24,7 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
     const pwIssue = parsed.error.issues.some((i) => i.path[0] === "password");
     return { error: pwIssue ? t.auth.passwordTooShort : t.errors.invalidInput };
   }
-  const { email, password, mode, consent } = parsed.data;
+  const { email, password, mode, consent, src, cmp } = parsed.data;
   const supabase = await createClient();
 
   if (mode === "signin") {
@@ -38,7 +41,7 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback`, data: { locale, health_consent_at: new Date().toISOString() } },
+    options: { emailRedirectTo: `${origin}/auth/callback`, data: { locale, health_consent_at: new Date().toISOString(), src: cleanSource(src), cmp: cleanCampaign(cmp) } },
   });
   if (error) return { error: error.message };
   // If email confirmation is disabled in Supabase, the user is signed in right away.
