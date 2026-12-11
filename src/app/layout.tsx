@@ -18,6 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: { capable: true, title: t.meta.appName, statusBarStyle: "black-translucent" },
     formatDetection: { telephone: false },
     icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+    // Pinterest website claim for visely.de (Pinterest business account).
+    other: { "p:domain_verify": "8592202deed5d1544f68f829e698832d" },
   };
 }
 
