@@ -4,7 +4,7 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
-import { formatNumber } from "@/lib/format";
+import { formatKg, formatNumber } from "@/lib/format";
 import type { StrengthHistory, StrengthPoint } from "@/lib/training/calc";
 import { cx } from "@/components/ui";
 
@@ -95,7 +95,7 @@ export function StrengthChart({ history, today, compact = false }: { history: St
                 return (
                   <div className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs shadow-xl">
                     <div className="mb-1 text-muted">{r.today ? t.training.chartToday : formatDate(r.date, locale)}</div>
-                    <div className="num text-text">{reps ? `${r.reps} ${t.training.reps}` : `${formatNumber(r.weight_kg, locale, 1)} kg × ${r.reps}`}</div>
+                    <div className="num text-text">{reps ? `${r.reps} ${t.training.reps}` : `${formatKg(r.weight_kg, locale)} kg × ${r.reps}`}</div>
                     {!reps && (
                       <div className="num text-muted">
                         ≈ {value(r.value)} {t.training.chartMaxShort}
@@ -130,7 +130,7 @@ export function StrengthChart({ history, today, compact = false }: { history: St
       {!reps && (
         <p className="num mt-1 px-1 text-[11px] leading-snug text-muted">
           {fmt(last.today ? t.training.chartBasisToday : t.training.chartBasis, {
-            set: `${formatNumber(last.weight_kg, locale, 1)} kg × ${last.reps} (≈ ${value(last.value)})`,
+            set: `${formatKg(last.weight_kg, locale)} kg × ${last.reps} (≈ ${value(last.value)})`,
           })}
         </p>
       )}

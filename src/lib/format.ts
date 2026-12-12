@@ -9,3 +9,8 @@ export function formatNutrient(key: NutrientKey, value: number, locale: string, 
   const n = formatNumber(value, locale, def.decimals);
   return withUnit ? `${n} ${def.unit}` : n;
 }
+
+/** Lifting weight in kg: up to two decimals (13,75), no trailing zeros. */
+export function formatKg(value: number, locale: string): string {
+  return formatNumber(value, locale, 2);
+}

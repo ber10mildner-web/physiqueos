@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { getI18n } from "@/lib/i18n/server";
 import { formatDate } from "@/lib/dates";
-import { formatNumber } from "@/lib/format";
+import { formatKg, formatNumber } from "@/lib/format";
 import { getExerciseSets, listExercises } from "@/lib/data/training";
 import { estimate1RM, records, strengthHistory } from "@/lib/training/calc";
 import { CollapsibleItems } from "@/components/collapsible-list";
@@ -43,7 +43,7 @@ export default async function ExercisePage({ params }: PageProps<"/training/exer
               <div className="rounded-2xl bg-surface-2 px-3 py-2.5">
                 <div className="text-xs text-muted">{t.training.best}</div>
                 <div className="num text-lg font-semibold">
-                  {rec.bestWeight ? `${formatNumber(rec.bestWeight.weight_kg, locale, 1)} kg × ${rec.bestWeight.reps}` : "–"}
+                  {rec.bestWeight ? `${formatKg(rec.bestWeight.weight_kg, locale)} kg × ${rec.bestWeight.reps}` : "–"}
                 </div>
               </div>
               <div className="rounded-2xl bg-surface-2 px-3 py-2.5">
@@ -71,7 +71,7 @@ export default async function ExercisePage({ params }: PageProps<"/training/exer
                   <Fragment key={i}>
                     <span className="text-muted">{formatDate(r.date, locale)}</span>
                     <span>
-                      {formatNumber(r.best.weight_kg, locale, 1)} kg × {r.best.reps}
+                      {formatKg(r.best.weight_kg, locale)} kg × {r.best.reps}
                     </span>
                     <span className="w-24 text-right text-muted">{r.best.e1rm ? `≈ ${formatNumber(r.best.e1rm, locale, 1)}` : "–"}</span>
                   </Fragment>
