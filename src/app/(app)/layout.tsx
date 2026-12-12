@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <OfflineSync userId={userId} />
       <DeviceHealthSync />
       {children}
-      <BottomNav />
+      <BottomNav nutrition={profile?.nutrition_tracking ?? true} />
       <InstallPrompt aboveNav />
     </MealsProvider>
   );

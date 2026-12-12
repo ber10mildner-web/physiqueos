@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseEnv } from "./env";
 import { CMP_PARAM, landingAttribution, SRC_PARAM } from "@/lib/attribution";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/warteliste", "/impressum", "/datenschutz", "/agb", "/widerruf", "/kuendigen", "/manifest.webmanifest", "/icons"];
+const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/warteliste", "/impressum", "/datenschutz", "/agb", "/widerruf", "/kuendigen", "/newsletter", "/e/", "/manifest.webmanifest", "/icons"];
 
 /** Refreshes the auth session on every request and redirects signed-out users to /login. */
 export async function updateSession(request: NextRequest) {

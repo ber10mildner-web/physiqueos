@@ -10,6 +10,9 @@ import { WeeklySummaryToggle } from "@/components/weekly-summary-toggle";
 import { finishOnboarding } from "./actions";
 import { AboutYou } from "./about-you";
 import type { Profile } from "@/lib/data/types";
+import { NutritionModeChoice } from "@/components/nutrition-mode";
+import { NewsletterCard } from "@/components/newsletter-card";
+import type { NewsletterStatus } from "@/lib/newsletter/server";
 
 const STEPS = 5;
 const POINT_ICONS = [ScanBarcode, Camera, BarChart3];
@@ -20,12 +23,14 @@ export function Onboarding({
   hasGoal: initialHasGoal,
   profile,
   weightKg,
+  news,
 }: {
   weeklyEnabled: boolean;
   vapidKey: string;
   hasGoal: boolean;
   profile: Profile | null;
   weightKg: number | null;
+  news: NewsletterStatus;
 }) {
   const { t } = useI18n();
   const o = t.onboarding;
@@ -73,6 +78,10 @@ export function Onboarding({
                 );
               })}
             </ul>
+            <div>
+              <h2 className="mb-2 text-base font-semibold">{t.sportMode.choiceTitle}</h2>
+              <NutritionModeChoice initial={profile?.nutrition_tracking ?? true} />
+            </div>
           </>
         )}
 
@@ -140,6 +149,11 @@ export function Onboarding({
             <Card>
               <WeeklySummaryToggle enabled={weeklyEnabled} vapidKey={vapidKey} />
             </Card>
+            {news !== "unavailable" && (
+              <Card>
+                <NewsletterCard initial={news} />
+              </Card>
+            )}
             {!hasGoal && <p className="text-sm text-muted">{o.goalHint}</p>}
           </>
         )}

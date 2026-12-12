@@ -143,12 +143,14 @@ export default async function DashboardPage() {
 
   // The order of the cards follows the kind of sport (Settings > Sport & Ziel).
   const showRecovery = enduranceFirst(sportType) || sportType === "hybrid" || (profile?.show_health ?? false);
+  // Sport mode (Settings > Extras): no calorie, nutrient or meal cards, the rest keeps its slot.
+  const nutritionOn = profile?.nutrition_tracking ?? true;
   const cards: Record<HomeCard, React.ReactNode> = {
     goal: <GoalCountdownCard day={sportDay} t={t} />,
     recovery: showRecovery ? <RecoveryCard day={sportDay} t={t} locale={locale} /> : null,
     tips: <TipsCard day={sportDay} t={t} />,
     volume: sportType && sportType !== "gym" && sportType !== "general" ? <VolumeCard day={sportDay} t={t} locale={locale} /> : null,
-    summary: (
+    summary: !nutritionOn ? null : (
       <>
         <Card>
           <DaySummary totals={totals} goal={goal} t={t} locale={locale} entries={todays.map(({ food_name, amount_g, nutrients_per_100g }) => ({ food_name, amount_g, nutrients_per_100g }))} />
@@ -187,7 +189,7 @@ export default async function DashboardPage() {
       </>
     ),
     // cards without any data are left out instead of each saying "no data yet"
-    burn: !burns[yesterday] && !burns[today] && !garmin ? null : (
+    burn: !nutritionOn || (!burns[yesterday] && !burns[today] && !garmin) ? null : (
       <>
         <Card>
           <SectionTitle>{t.burn.title}</SectionTitle>
@@ -210,7 +212,7 @@ export default async function DashboardPage() {
         )}
       </>
     ),
-    week: weekDays.length === 0 && workouts.length === 0 ? null : (
+    week: (nutritionOn ? weekDays.length === 0 : true) && workouts.length === 0 ? null : (
       <>
         <Link href="/week" className="block">
           <Card className="flex items-center gap-3 transition hover:bg-surface-2/60">
@@ -220,11 +222,13 @@ export default async function DashboardPage() {
             <div className="min-w-0 flex-1">
               <div className="font-medium">{t.week.title}</div>
               <div className="num truncate text-xs text-muted">
-                {fmt(t.week.teaser, {
-                  days: weekDays.length,
-                  kcal: weekKcal === null ? "–" : formatNumber(weekKcal, locale),
-                  workouts: workouts.length,
-                })}
+                {nutritionOn
+                  ? fmt(t.week.teaser, {
+                      days: weekDays.length,
+                      kcal: weekKcal === null ? "–" : formatNumber(weekKcal, locale),
+                      workouts: workouts.length,
+                    })
+                  : fmt(t.sportMode.weekTeaser, { workouts: workouts.length })}
               </div>
             </div>
             <ChevronRight className="size-5 text-faint" />
@@ -233,7 +237,7 @@ export default async function DashboardPage() {
       </>
     ),
     // only when something could be judged; "too few values" is shown in the weekly review
-    gaps: !gaps.enoughDays || gaps.rated.length === 0 ? null : (
+    gaps: !nutritionOn || !gaps.enoughDays || gaps.rated.length === 0 ? null : (
       <>
         <Card>
           <SectionTitle>{t.gaps.title}</SectionTitle>
@@ -296,7 +300,7 @@ export default async function DashboardPage() {
             [
               [t.askClaude.week, t.askClaude.weekPrompt],
               [t.askClaude.training, t.askClaude.trainingPrompt],
-              [t.askClaude.food, t.askClaude.foodPrompt],
+              nutritionOn ? [t.askClaude.food, t.askClaude.foodPrompt] : [t.sportMode.claudeRecovery, t.sportMode.claudeRecoveryPrompt],
             ] as const
           ).map(([label, prompt]) => (
             <a key={label} href={claudeLink(prompt)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
@@ -314,7 +318,7 @@ export default async function DashboardPage() {
         { key: "claude" as const, done: hasClaude, href: "/settings/connect" },
         { key: "food" as const, done: entries.length > 0, href: "/nutrition/add" },
         { key: "weight" as const, done: weights.length > 0, href: "/body" },
-      ]
+      ].filter((s) => nutritionOn || (s.key !== "goal" && s.key !== "food"))
     : null;
   // Only the "losing too fast" warning sits on top; everything else keeps its fixed slot.
   const alerts =
@@ -341,7 +345,7 @@ export default async function DashboardPage() {
         {firstSteps && <FirstSteps steps={firstSteps} t={t} />}
         {order.map((k) => (cards[k] ? <Fragment key={k}>{cards[k]}</Fragment> : null))}
       </div>
-      <AppTour autoStart={!tourDone} sportType={sportType} />
+      <AppTour autoStart={!tourDone} sportType={sportType} nutrition={nutritionOn} />
     </Page>
   );
 }

@@ -28,6 +28,7 @@ const NAMES: Record<string, string> = {
   google: "Google",
   suche: "Andere Suchmaschine",
   "andere-seite": "Andere Website",
+  freunde: "Freunde (Einladungslink)",
   direkt: "Direkt / unbekannt",
 };
 

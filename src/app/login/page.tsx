@@ -5,6 +5,8 @@ import { ClearOfflinePages } from "@/components/offline-sync";
 import { InstallPrompt } from "@/components/install-prompt";
 import { LegalLinks } from "@/components/legal/legal-page";
 import { attributionFromParams } from "@/lib/attribution";
+import { REFERRAL_SOURCE } from "@/lib/referral";
+import { Notice } from "@/components/ui";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { t } = await getI18n();
@@ -19,6 +21,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <h1 className="text-3xl font-semibold tracking-tight">{t.auth.title}</h1>
         <p className="mt-2 text-muted">{t.auth.subtitle}</p>
       </div>
+      {from?.source === REFERRAL_SOURCE && (
+        <div className="mb-5">
+          <Notice tone="success">{t.referral.invited}</Notice>
+        </div>
+      )}
       <LoginForm initialError={error === "confirm" ? t.auth.confirmFailed : undefined} initialInfo={deleted ? t.auth.accountDeleted : confirmed ? t.auth.confirmedSignIn : undefined} from={from} />
       <LegalLinks className="mt-12 justify-center" />
       <InstallPrompt />
