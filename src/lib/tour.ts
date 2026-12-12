@@ -5,6 +5,9 @@
  */
 import type { SportType } from "@/lib/sport";
 
+/** sessionStorage key: "Später" was tapped, don't start the tour again in this app session. */
+export const TOUR_SNOOZE_KEY = "visely-tour-later";
+
 export const TOUR_TARGETS = ["home", "nutrition", "training", "body", "settings"] as const;
 export type TourTarget = (typeof TOUR_TARGETS)[number];
 

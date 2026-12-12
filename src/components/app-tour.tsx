@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { Compass, Mic, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
-import { TOUR_PARAM, TOUR_STEPS, TOUR_STEPS_SPORT, trainingVariant } from "@/lib/tour";
+import { TOUR_PARAM, TOUR_SNOOZE_KEY, TOUR_STEPS, TOUR_STEPS_SPORT, trainingVariant } from "@/lib/tour";
 import type { SportType } from "@/lib/sport";
 import { finishTour } from "@/app/(app)/tour-actions";
 import { Button, buttonClass, cx } from "./ui";
@@ -17,7 +17,8 @@ const PAD = 4;
  * Short guided tour over the real app: dims the screen and points at one tab of
  * the bottom bar per step. Starts by itself on the first visit of the start page
  * (after the splash) and again from Profile -> Help (?tour=1). Finishing or
- * skipping stores tour_done_at for the user.
+ * skipping stores tour_done_at for the user. "Später" only hides it for this
+ * app session (sessionStorage), so it comes back the next time the app is opened.
  */
 export function AppTour({ autoStart, sportType, nutrition = true }: { autoStart: boolean; sportType: SportType | null; nutrition?: boolean }) {
   const steps = nutrition ? TOUR_STEPS : TOUR_STEPS_SPORT;
@@ -25,6 +26,8 @@ export function AppTour({ autoStart, sportType, nutrition = true }: { autoStart:
   const { t } = useI18n();
   const tt = t.tour;
   const [open, setOpen] = useState(false);
+  // started by itself (not from the replay link): only then "Später" makes sense
+  const [auto, setAuto] = useState(false);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const [, start] = useTransition();
@@ -36,9 +39,11 @@ export function AppTour({ autoStart, sportType, nutrition = true }: { autoStart:
   // Start: replay link (?tour=1) or first visit; on the first visit wait for the splash to fade out.
   useEffect(() => {
     if (!replay && !autoStart) return;
+    if (!replay && snoozed()) return;
     const splash = !replay && !document.documentElement.classList.contains("no-splash");
     const id = window.setTimeout(() => {
       setStep(0);
+      setAuto(!replay);
       setOpen(true);
       // drop ?tour=1 so a reload doesn't start it again
       if (replay) router.replace("/", { scroll: false });
@@ -69,6 +74,15 @@ export function AppTour({ autoStart, sportType, nutrition = true }: { autoStart:
   const close = useCallback(() => {
     setOpen(false);
     start(() => finishTour());
+  }, []);
+
+  const later = useCallback(() => {
+    setOpen(false);
+    try {
+      sessionStorage.setItem(TOUR_SNOOZE_KEY, "1");
+    } catch {
+      // private mode without storage: it simply shows again on the next visit of the start page
+    }
   }, []);
 
   useEffect(() => {
@@ -159,9 +173,16 @@ export function AppTour({ autoStart, sportType, nutrition = true }: { autoStart:
                 </Link>
               </>
             ) : (
-              <Button type="button" size="sm" onClick={() => setStep(step + 1)}>
-                {step === 0 ? tt.start : tt.next}
-              </Button>
+              <>
+                {step === 0 && auto && (
+                  <Button type="button" variant="ghost" size="sm" onClick={later}>
+                    {tt.later}
+                  </Button>
+                )}
+                <Button type="button" size="sm" onClick={() => setStep(step + 1)}>
+                  {step === 0 ? tt.start : tt.next}
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -175,4 +196,12 @@ export function AppTour({ autoStart, sportType, nutrition = true }: { autoStart:
       </div>
     </div>
   );
+}
+
+function snoozed(): boolean {
+  try {
+    return sessionStorage.getItem(TOUR_SNOOZE_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
