@@ -51,7 +51,7 @@ on conflict do nothing;
 insert into public.activity_days (user_id, day, via)
 select distinct a.user_id, (a.last_used_at at time zone 'Europe/Berlin')::date, 'claude'
 from public.api_tokens a
-where a.last_used_at is not null and coalesce(a.scope, 'mcp') = 'mcp'
+where a.last_used_at is not null and coalesce(to_jsonb(a) ->> 'scope', 'mcp') = 'mcp'
   and exists (select 1 from public.profiles p where p.id = a.user_id)
 on conflict do nothing;
 
@@ -76,7 +76,7 @@ begin
     select p.id,
            (p.created_at at time zone 'Europe/Berlin')::date as signup,
            coalesce(p.signup_source, 'direkt') as source,
-           exists (select 1 from public.api_tokens a where a.user_id = p.id and a.revoked_at is null and coalesce(a.scope, 'mcp') = 'mcp') as claude
+           exists (select 1 from public.api_tokens a where a.user_id = p.id and a.revoked_at is null and coalesce(to_jsonb(a) ->> 'scope', 'mcp') = 'mcp') as claude
     from public.profiles p
     where p_include_admins or not exists (select 1 from public.app_admins x where x.user_id = p.id)
   ),
