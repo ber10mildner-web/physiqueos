@@ -124,7 +124,7 @@ export default async function SettingsPage() {
           ]}
         />
 
-        {admin && <Group title={h.groupOwner} rows={[{ href: "/settings/herkunft", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint }]} />}
+        {admin && <Group title={h.groupOwner} rows={[{ href: "/admin", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint }]} />}
 
         <LegalLinks className="justify-center" />
       </div>
