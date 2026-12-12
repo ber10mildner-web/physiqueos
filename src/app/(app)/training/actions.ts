@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getToday, requireUser } from "@/lib/auth";
-import { deletePlannedSessions, getPlannedSession, movePlannedSession } from "@/lib/data/sport";
+import { deletePlannedSessions, getPlannedSession, movePlannedSession, updatePlannedSession } from "@/lib/data/sport";
 import { plannedAsCardio, plannedAsWorkout } from "@/lib/sport/log-planned";
 import { weekdayOf } from "@/lib/dates";
 import { getI18n } from "@/lib/i18n/server";
@@ -225,6 +225,13 @@ export async function deletePlannedSessionAction(id: string) {
 /** Moves a planned session to another day (missed run to today, today's run to tomorrow). */
 export async function movePlannedSessionAction(id: string, date: string) {
   const res = await movePlannedSession(id, date, await requireUser());
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
+}
+
+/** "Bearbeiten": changes a planned session's day, title, duration, intensity or notes. */
+export async function updatePlannedSessionAction(id: string, patch: Parameters<typeof updatePlannedSession>[1]) {
+  const res = await updatePlannedSession(id, patch, await requireUser());
   if (res.ok) revalidatePath("/", "layout");
   return res;
 }

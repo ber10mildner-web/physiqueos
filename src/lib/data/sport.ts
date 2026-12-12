@@ -176,6 +176,29 @@ export async function movePlannedSession(id: string, date: string, ctx?: Ctx): P
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+/** Edits a planned session (date, activity, title, details, duration, distance, intensity) from the app. */
+export async function updatePlannedSession(id: string, patch: z.input<typeof plannedSessionSchema>, ctx?: Ctx): Promise<Result> {
+  if (!z.string().uuid().safeParse(id).success) return { ok: false, error: "invalid" };
+  const parsed = plannedSessionSchema.safeParse(patch);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "invalid" };
+  const s = parsed.data;
+  const { supabase, userId } = await ctxOr(ctx);
+  const { error } = await supabase
+    .from("planned_sessions")
+    .update({
+      session_date: s.date,
+      activity: s.activity,
+      title: s.title,
+      details: s.details || null,
+      duration_min: s.duration_min ?? null,
+      distance_km: s.distance_km === null || s.distance_km === undefined ? null : Math.round(s.distance_km * 100) / 100,
+      intensity: s.intensity ?? null,
+    })
+    .eq("user_id", userId)
+    .eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 export async function getPlannedSession(id: string, ctx?: Ctx): Promise<PlannedSession | null> {
   if (!z.string().uuid().safeParse(id).success) return null;
   const { supabase, userId } = await ctxOr(ctx);
