@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronRight, LineChart, Plus, TrendingUp, Trophy, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
-import { formatNumber } from "@/lib/format";
+import { formatKg, formatNumber } from "@/lib/format";
 import type { Exercise, ExerciseNote, Workout, WorkoutSet } from "@/lib/data/types";
 import { coachNext, estimate1RM, repRecords, strengthHistory, volume } from "@/lib/training/calc";
 import type { ExerciseHint } from "@/lib/training/hints";
@@ -171,7 +171,7 @@ export function ExerciseBlock({
     const h = strengthHistory(sets.map((s) => ({ ...s, workout_id: workoutId, workout_date: workoutDate })));
     return h.metric === metric ? (h.points[0] ?? null) : null;
   };
-  const kgText = (v: number) => formatNumber(v, locale, 1);
+  const kgText = (v: number) => formatKg(v, locale);
   const suggestionText = !suggestion
     ? null
     : suggestion.kind === "first"
@@ -198,7 +198,7 @@ export function ExerciseBlock({
             </div>
             {!open && workingSets.length > 0 && (
               <div className="num mt-0.5 truncate text-xs text-text">
-                {workingSets.map((x) => `${formatNumber(x.weight_kg, locale, 1)}×${x.reps}`).join(", ")}
+                {workingSets.map((x) => `${formatKg(x.weight_kg, locale)}×${x.reps}`).join(", ")}
               </div>
             )}
           </div>
@@ -239,7 +239,7 @@ export function ExerciseBlock({
           {fmt(t.training.lastTime, {
             sets: hint.lastSets
               .filter((s) => !s.is_warmup)
-              .map((s) => `${formatNumber(s.weight_kg, locale, 1)}×${s.reps}`)
+              .map((s) => `${formatKg(s.weight_kg, locale)}×${s.reps}`)
               .join(", "),
           })}
         </p>
@@ -269,7 +269,7 @@ export function ExerciseBlock({
             <li key={s.id} className={cx("flex items-center gap-3 rounded-xl px-3 py-2", s.is_warmup ? "bg-surface-2/50 text-muted" : "bg-surface-2")}>
               <span className="w-5 text-xs text-faint">{s.is_warmup ? "W" : i + 1 - sets.slice(0, i).filter((x) => x.is_warmup).length}</span>
               <span className="num flex-1">
-                {formatNumber(s.weight_kg, locale, 1)} kg × {s.reps}
+                {formatKg(s.weight_kg, locale)} kg × {s.reps}
               </span>
               <button
                 type="button"
@@ -293,7 +293,7 @@ export function ExerciseBlock({
           {weightRecords.map((w) => (
             <li key={w.weight_kg} className="num flex items-center gap-1.5 px-1 text-xs text-accent">
               <Trophy className="size-3.5 shrink-0" aria-hidden="true" />
-              {fmt(t.training.repRecord, { set: `${formatNumber(w.weight_kg, locale, 1)} kg × ${w.reps}` })}
+              {fmt(t.training.repRecord, { set: `${formatKg(w.weight_kg, locale)} kg × ${w.reps}` })}
             </li>
           ))}
         </ul>
