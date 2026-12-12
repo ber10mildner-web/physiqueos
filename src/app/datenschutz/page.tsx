@@ -165,6 +165,12 @@ export default function DatenschutzPage() {
         deinem Konto bzw. Eintrag. Wir werten das nur gesammelt aus, um zu entscheiden, wo es sich lohnt, Visely vorzustellen (Art. 6 Abs. 1 lit. f DSGVO). Du kannst
         dem jederzeit widersprechen; dann löschen wir die Angabe bei deinem Konto.
       </p>
+      <p>
+        Damit wir sehen, wie viele Menschen Visely regelmäßig nutzen und welche Funktionen gebraucht werden, speichern wir zu deinem Konto, an welchen Tagen du die App
+        geöffnet oder Visely über Claude genutzt hast. Gespeichert wird nur das Datum und ob es die App oder Claude war, keine Uhrzeit, keine aufgerufenen Seiten und keine
+        Klicks. Ausgewertet wird das nur als Summe über alle Konten (z. B. „120 aktive Nutzer diese Woche“), nie für einzelne Personen, und nur vom Betreiber
+        (Art. 6 Abs. 1 lit. f DSGVO). Die Angaben werden mit deinem Konto gelöscht; du kannst auch hier jederzeit widersprechen.
+      </p>
       <H3>Freunde einladen</H3>
       <p>
         Jedes Konto hat einen persönlichen Einladungslink. Meldet sich jemand über diesen Link an, speichern wir beim neuen Konto den Code des Links (wie bei

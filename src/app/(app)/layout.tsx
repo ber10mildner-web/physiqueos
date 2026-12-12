@@ -1,5 +1,6 @@
 import { BottomNav } from "@/components/bottom-nav";
 import { TimeZoneSync } from "@/components/timezone-sync";
+import { ActivityPing } from "@/components/activity-ping";
 import { OfflineSync } from "@/components/offline-sync";
 import { MealsProvider } from "@/components/meals-context";
 import { requireUser } from "@/lib/auth";
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <MealsProvider slots={mealSlotsOf(profile)}>
       <Splash slogan={t.splash.slogan} />
       <TimeZoneSync />
+      <ActivityPing />
       <OfflineSync userId={userId} />
       <DeviceHealthSync />
       {children}

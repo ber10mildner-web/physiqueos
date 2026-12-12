@@ -132,7 +132,7 @@ export default async function SettingsPage() {
           <Group
             title={h.groupOwner}
             rows={[
-              { href: "/settings/herkunft", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint },
+              { href: "/admin", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint },
               { href: "/settings/newsletter", icon: Mail, title: "E-Mail-News senden", hint: "Nur an bestätigte Abonnenten" },
             ]}
           />

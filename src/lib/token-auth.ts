@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hashToken, isTokenFormat } from "@/lib/api-tokens";
-import { isValidTimeZone } from "@/lib/dates";
+import { isValidTimeZone, todayIn } from "@/lib/dates";
 
 const DEFAULT_TIME_ZONE = "Europe/Berlin";
 
@@ -40,5 +40,11 @@ export async function resolveToken(
   // profiles has no time zone column; the Garmin connection stores the user's zone
   const { data: garmin } = await admin.from("garmin_connections").select("time_zone").eq("user_id", row.user_id).maybeSingle();
   const timeZone = isValidTimeZone(garmin?.time_zone) ? garmin.time_zone : DEFAULT_TIME_ZONE;
+  if (scope === "mcp") {
+    // Day of use through Claude for the owner dashboard (only the day; fails silently before the migration).
+    await admin
+      .from("activity_days")
+      .upsert({ user_id: row.user_id, day: todayIn("Europe/Berlin"), via: "claude" }, { onConflict: "user_id,day,via", ignoreDuplicates: true });
+  }
   return { ok: true, admin, userId: row.user_id, canWrite: row.can_write && scope === "mcp", timeZone };
 }
