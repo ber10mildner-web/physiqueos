@@ -1061,6 +1061,7 @@ const de = {
     dialog: "App-Tour",
     step: "Schritt {n} von {total}",
     skip: "Überspringen",
+    later: "Später",
     back: "Zurück",
     next: "Weiter",
     start: "Tour starten",

@@ -1058,6 +1058,7 @@ const en: Dictionary = {
     dialog: "App tour",
     step: "Step {n} of {total}",
     skip: "Skip",
+    later: "Later",
     back: "Back",
     next: "Next",
     start: "Start tour",
