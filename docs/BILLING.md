@@ -64,3 +64,9 @@ Empfohlen, bevor Fremde zahlen: Rechtstexte (AGB, Datenschutz) von einer Fachper
 - AGB und Widerruf sind ein Entwurf auf Basis des MoR-Modells: Link ist Verkäufer, deshalb gilt dessen Widerrufsbelehrung; Visely erstattet zusätzlich freiwillig 14 Tage nach der ersten Zahlung.
 - Jahresabo: Nach dem ersten Jahr monatlich kündbar mit anteiliger Erstattung (§ 309 Nr. 9 BGB). Die Erstattung macht man von Hand in Stripe.
 - § 312k BGB: Ob der Knopf bei einem MoR beim App-Anbieter oder beim Verkäufer Pflicht ist, ist nicht abschließend geklärt. Visely hat ihn vorsorglich.
+
+## Dankeschön für Einladungen (beim Start von Pro einlösen)
+
+In der App (Profil → Freunde einladen) steht: „Wenn Visely Pro startet, bekommst du für jeden Freund, der Visely aktiv nutzt, zusätzlich 1 Monat Pro geschenkt (höchstens 12 Monate).“
+„Aktiv“ = das eingeladene Konto hat selbst etwas eingetragen (siehe `my_referrals()` in `20261212000000_newsletter_referral_sport_mode.sql`).
+Beim Einschalten der Bezahlung pro Konto `least(12, aktive Freunde)` Monate auf das Probe-/Abo-Ende rechnen, z. B. per SQL über `profiles.referral_code` und `signup_campaign = 'r-' || referral_code`.

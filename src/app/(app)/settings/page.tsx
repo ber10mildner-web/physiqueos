@@ -21,6 +21,8 @@ import {
   Compass,
   Gem,
   ChartColumn,
+  Gift,
+  Mail,
 } from "lucide-react";
 import { billingOn, getPlan } from "@/lib/billing/server";
 import { getI18n } from "@/lib/i18n/server";
@@ -64,12 +66,13 @@ export default async function SettingsPage() {
         <Group
           title={h.groupMe}
           rows={[
-            {
+            // Sport mode: no calorie goals
+            ...(profile?.nutrition_tracking === false ? [] : [{
               href: "/settings/goals",
               icon: Target,
               title: h.goalsTitle,
               hint: goal ? fmt(h.goalsValue, { kcal: goal.energy_kcal, protein: goal.protein_g }) : h.goalsNone,
-            },
+            }]),
             {
               href: "/settings/sport",
               icon: Activity,
@@ -89,8 +92,8 @@ export default async function SettingsPage() {
           title={h.groupApp}
           rows={[
             { href: "/settings/home", icon: LayoutDashboard, title: t.homeLayout.title, hint: t.homeLayout.hubHint },
-            { href: "/settings/meals", icon: UtensilsCrossed, title: t.mealSetup.title, hint: h.mealsHint },
-            { href: "/settings/extras", icon: ToggleRight, title: h.extrasTitle, hint: h.extrasHint },
+            ...(profile?.nutrition_tracking === false ? [] : [{ href: "/settings/meals", icon: UtensilsCrossed, title: t.mealSetup.title, hint: h.mealsHint }]),
+            { href: "/settings/extras", icon: ToggleRight, title: h.extrasTitle, hint: profile?.nutrition_tracking === false ? t.sportMode.hubOn : h.extrasHint },
             {
               href: "/settings/appearance",
               icon: Palette,
@@ -118,13 +121,22 @@ export default async function SettingsPage() {
         <Group
           title={h.groupHelp}
           rows={[
+            { href: "/settings/einladen", icon: Gift, title: t.referral.title, hint: t.referral.hubHint },
             { href: `/?${TOUR_PARAM}=1`, icon: Compass, title: h.tourTitle, hint: h.tourHint },
             { href: "/settings/feedback", icon: MessageSquare, title: t.feedback.title, hint: h.feedbackHint },
             { href: "/settings/account", icon: ShieldCheck, title: h.accountTitle, hint: h.accountHint },
           ]}
         />
 
-        {admin && <Group title={h.groupOwner} rows={[{ href: "/settings/herkunft", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint }]} />}
+        {admin && (
+          <Group
+            title={h.groupOwner}
+            rows={[
+              { href: "/settings/herkunft", icon: ChartColumn, title: h.trafficTitle, hint: h.trafficHint },
+              { href: "/settings/newsletter", icon: Mail, title: "E-Mail-News senden", hint: "Nur an bestätigte Abonnenten" },
+            ]}
+          />
+        )}
 
         <LegalLinks className="justify-center" />
       </div>

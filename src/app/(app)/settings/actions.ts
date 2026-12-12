@@ -11,6 +11,7 @@ import { parseMealSlots } from "@/lib/nutrition/meal-slots";
 import { saveSportProfile, type SportProfile } from "@/lib/data/sport";
 import { saveHomeLayout } from "@/lib/data/home-layout";
 import type { HomeLayout } from "@/lib/home-cards";
+import { missingColumn } from "@/lib/data/core";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -144,6 +145,15 @@ export async function saveSportAction(input: SportProfile): Promise<ActionResult
 export async function saveHomeLayoutAction(layout: HomeLayout | null): Promise<ActionResult> {
   const res = await saveHomeLayout(layout, await requireUser());
   if (!res.ok) return { ok: false, error: res.error };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Sport mode: false hides nutrition (tab, cards, goals). Entries already made stay saved. */
+export async function setNutritionTracking(on: boolean): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase.from("profiles").update({ nutrition_tracking: on }).eq("id", userId);
+  if (error) return { ok: false, error: missingColumn(error) ? "migration" : error.message };
   revalidatePath("/", "layout");
   return { ok: true };
 }

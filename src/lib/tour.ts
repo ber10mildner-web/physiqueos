@@ -30,6 +30,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { key: "claude", target: null },
 ];
 
+/** In sport mode (no nutrition tab) the nutrition step is left out. */
+export const TOUR_STEPS_SPORT: readonly TourStep[] = TOUR_STEPS.filter((s) => s.key !== "nutrition");
+
 /** Which training text fits the user's sport (team sports and "not set" get the general one). */
 export function trainingVariant(sport: SportType | null): TrainingVariant {
   return sport === "gym" || sport === "endurance" || sport === "hybrid" ? sport : "general";
