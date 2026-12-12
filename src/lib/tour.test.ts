@@ -16,3 +16,10 @@ describe("app tour", () => {
     expect(trainingVariant(null)).toBe("general");
   });
 });
+
+describe("app tour in sport mode", () => {
+  it("leaves out only the nutrition step", async () => {
+    const { TOUR_STEPS, TOUR_STEPS_SPORT } = await import("./tour");
+    expect(TOUR_STEPS_SPORT.map((s) => s.key)).toEqual(TOUR_STEPS.map((s) => s.key).filter((k) => k !== "nutrition"));
+  });
+});

@@ -47,6 +47,7 @@ const SOURCES: Record<string, string> = {
   google: "Google",
   suche: "Andere Suchmaschine",
   "andere-seite": "Andere Website",
+  freunde: "Freunde (Einladungslink)",
   direkt: "Direkt / unbekannt",
 };
 const sourceName = (s: string) => SOURCES[s] ?? s;

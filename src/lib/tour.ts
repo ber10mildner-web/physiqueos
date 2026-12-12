@@ -5,6 +5,9 @@
  */
 import type { SportType } from "@/lib/sport";
 
+/** sessionStorage key: "Später" was tapped, don't start the tour again in this app session. */
+export const TOUR_SNOOZE_KEY = "visely-tour-later";
+
 export const TOUR_TARGETS = ["home", "nutrition", "training", "body", "settings"] as const;
 export type TourTarget = (typeof TOUR_TARGETS)[number];
 
@@ -26,6 +29,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { key: "settings", target: "settings" },
   { key: "claude", target: null },
 ];
+
+/** In sport mode (no nutrition tab) the nutrition step is left out. */
+export const TOUR_STEPS_SPORT: readonly TourStep[] = TOUR_STEPS.filter((s) => s.key !== "nutrition");
 
 /** Which training text fits the user's sport (team sports and "not set" get the general one). */
 export function trainingVariant(sport: SportType | null): TrainingVariant {

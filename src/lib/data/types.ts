@@ -35,6 +35,8 @@ export interface Profile {
   show_wellbeing: boolean;
   /** Extra: sleep/health values and the Garmin link (off for new accounts). */
   show_health: boolean;
+  /** false = sport mode: no nutrition tab, cards or goals (only training, body, recovery). */
+  nutrition_tracking: boolean;
 }
 
 export interface NutritionGoal {

@@ -55,6 +55,11 @@ export default function DatenschutzPage() {
         Für ein Konto speichern wir deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). Im Profil kannst du Geschlecht, Geburtsdatum, Größe,
         Aktivitätsniveau, Sprache und Zeitzone angeben, damit Visely deinen Bedarf schätzen kann. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
       </p>
+      <p>
+        E-Mails zu deinem Konto (z. B. der Bestätigungslink bei der Anmeldung) verschicken wir über den Dienst <strong className="text-text">Resend</strong> (Resend,
+        Inc., USA) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Inhalt der E-Mail übertragen. Grundlage sind ein Vertrag zur
+        Auftragsverarbeitung und Standardvertragsklauseln der EU-Kommission (Art. 6 Abs. 1 lit. b DSGVO).
+      </p>
 
       <H2>5. Was du in Visely einträgst</H2>
       <H3>Ernährung und Training</H3>
@@ -141,6 +146,16 @@ export default function DatenschutzPage() {
         </>
       )}
 
+      <H3>E-Mail-News</H3>
+      <p>
+        Setzt du in der App den Haken für E-Mail-News, speichern wir deine E-Mail-Adresse, den Zeitpunkt und den Wortlaut deiner Einwilligung. Danach schicken wir
+        dir eine E-Mail mit einem Bestätigungslink; erst wenn du ihn bestätigst, bekommst du News (Double-Opt-in). Den Zeitpunkt der Bestätigung speichern wir als
+        Nachweis. Die News handeln nur von Visely: neue Funktionen, Tipps zu Training und Ernährung und Angebote. Versandt wird über Resend (siehe Abschnitt 4).
+        Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 UWG). Du kannst sie jederzeit widerrufen, über den Abmeldelink in jeder
+        E-Mail oder in der App unter Benachrichtigungen. Nach der Abmeldung verschicken wir nichts mehr; den Nachweis der Einwilligung bewahren wir bis zu drei
+        Jahre auf, um belegen zu können, dass wir nur mit Einwilligung geschrieben haben, und löschen ihn spätestens mit deinem Konto.
+      </p>
+
       <H2>10. Woher Besucher kommen</H2>
       <p>
         Um zu sehen, welche Beiträge (z. B. auf Pinterest, Instagram oder TikTok) Menschen zu Visely bringen, zählen wir beim ersten Aufruf von visely.de, der
@@ -155,6 +170,12 @@ export default function DatenschutzPage() {
         geöffnet oder Visely über Claude genutzt hast. Gespeichert wird nur das Datum und ob es die App oder Claude war, keine Uhrzeit, keine aufgerufenen Seiten und keine
         Klicks. Ausgewertet wird das nur als Summe über alle Konten (z. B. „120 aktive Nutzer diese Woche“), nie für einzelne Personen, und nur vom Betreiber
         (Art. 6 Abs. 1 lit. f DSGVO). Die Angaben werden mit deinem Konto gelöscht; du kannst auch hier jederzeit widersprechen.
+      </p>
+      <H3>Freunde einladen</H3>
+      <p>
+        Jedes Konto hat einen persönlichen Einladungslink. Meldet sich jemand über diesen Link an, speichern wir beim neuen Konto den Code des Links (wie bei
+        den Beiträgen oben). Wer eingeladen hat, sieht nur, wie viele Konten über seinen Link entstanden sind und wie viele davon schon etwas eingetragen haben,
+        nicht wer sie sind. Wir nutzen das, um Einladungen zu zählen und ein angekündigtes Dankeschön zu vergeben (Art. 6 Abs. 1 lit. b und f DSGVO).
       </p>
 
       <H2>11. Cookies und Speicher auf deinem Gerät</H2>

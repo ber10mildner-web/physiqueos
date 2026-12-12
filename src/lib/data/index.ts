@@ -4,7 +4,7 @@ import "server-only";
  * client additionally runs under Row Level Security. The MCP server for Claude
  * reuses these functions with its own context.
  */
-import { ctxOr, check, type Ctx } from "./core";
+import { ctxOr, check, missingColumn, type Ctx } from "./core";
 import { sanitizeNutrients } from "@/lib/nutrition/nutrients";
 import { altTargets, targetsOn, type GoalRow } from "@/lib/nutrition/goal-days";
 import { parseMealSlots } from "@/lib/nutrition/meal-slots";
@@ -16,13 +16,14 @@ const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 export async function getProfile(ctx?: Ctx): Promise<Profile | null> {
   const { supabase, userId } = await ctxOr(ctx);
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, display_name, locale, sex, birth_date, height_cm, activity_level, water_target_ml, water_tracking, meal_slots, weekly_summary, onboarded_at, show_wellbeing, show_health")
-    .eq("id", userId)
-    .maybeSingle();
+  const base = "id, display_name, locale, sex, birth_date, height_cm, activity_level, water_target_ml, water_tracking, meal_slots, weekly_summary, onboarded_at, show_wellbeing, show_health";
+  const full = await supabase.from("profiles").select(`${base}, nutrition_tracking`).eq("id", userId).maybeSingle();
+  // Before the sport-mode migration has run the column is missing: nutrition stays on.
+  const { data, error } = missingColumn(full.error) ? await supabase.from("profiles").select(base).eq("id", userId).maybeSingle() : full;
   check(error, !ctx);
-  return data ? ({ ...data, height_cm: num(data.height_cm), meal_slots: data.meal_slots ? parseMealSlots(data.meal_slots) : null } as Profile) : null;
+  return data
+    ? ({ ...data, nutrition_tracking: (data as { nutrition_tracking?: boolean }).nutrition_tracking !== false, height_cm: num(data.height_cm), meal_slots: data.meal_slots ? parseMealSlots(data.meal_slots) : null } as Profile)
+    : null;
 }
 
 /** The goal in effect on `date` (latest valid_from <= date). */
